@@ -1,0 +1,199 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import "./services.css";
+
+export const metadata: Metadata = {
+  title: "Services — App, Web, Social & Strategy | Sanad Production",
+  description: "App design, web design, social media management, marketing strategy, branding, UI/UX and more — delivered with a premium, end-to-end approach.",
+  alternates: {
+    canonical: "https://sanadproduction.com/services",
+  },
+};
+
+export default function ServicesPage() {
+  return (
+    <main>
+      <header className="page-hero" data-screen-label="Services Hero">
+        <div className="wrap">
+          <div className="crumbs">
+            <Link href="/">Home</Link>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M9 6l6 6-6 6" />
+            </svg>
+            <span>Services</span>
+          </div>
+          <span className="eyebrow">What we do</span>
+          <h1>Everything your brand needs, <span className="it or">under one roof</span></h1>
+          <p>From first sketch to launch and beyond — strategy, identity, product and content, delivered by one tight-knit team.</p>
+        </div>
+      </header>
+
+      {/* marquee */}
+      <div className="marquee" aria-hidden="true">
+        <div className="marquee-track" id="marquee">
+          <span>App Design <span className="sep"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z" /></svg></span></span>
+          <span>Web Design <span className="sep"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z" /></svg></span></span>
+          <span>Social Media <span className="sep"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z" /></svg></span></span>
+          <span>Marketing Strategy <span className="sep"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z" /></svg></span></span>
+          <span>Branding <span className="sep"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z" /></svg></span></span>
+          <span>UI/UX <span className="sep"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z" /></svg></span></span>
+        </div>
+      </div>
+
+      {/* DETAILED SERVICES */}
+      <section className="pad-sm bg-white">
+        <div className="wrap">
+
+          <article className="svc-detail reveal" id="app">
+            <div className="sd-body">
+              <span className="num-tag">01 · App Design</span>
+              <h2>App Design &amp; UI</h2>
+              <p>Intuitive, beautiful mobile products that users understand instantly — from first wireframe to a polished, ship-ready interface.</p>
+              <div className="sd-cols">
+                <div>
+                  <h4>Who it&apos;s for</h4>
+                  <ul>
+                    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M5 12l5 5L20 7" /></svg>Startups launching a new app</li>
+                    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M5 12l5 5L20 7" /></svg>Teams redesigning a clunky product</li>
+                  </ul>
+                </div>
+                <div>
+                  <h4>What&apos;s included</h4>
+                  <ul>
+                    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M5 12l5 5L20 7" /></svg>UX flows &amp; wireframes</li>
+                    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M5 12l5 5L20 7" /></svg>Hi-fi UI &amp; prototype</li>
+                    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M5 12l5 5L20 7" /></svg>Design system &amp; handoff</li>
+                  </ul>
+                </div>
+              </div>
+              <div className="sd-steps"><span className="sd-step"><b>1</b> Research</span><span className="sd-step"><b>2</b> Wireframe</span><span className="sd-step"><b>3</b> UI Design</span><span className="sd-step"><b>4</b> Prototype</span><span className="sd-step"><b>5</b> Handoff</span></div>
+              <Link href="/contact" className="btn btn-primary btn-sm">Book a Call</Link>
+              <p className="sd-related">Related work: <Link href="/work/signal">Signal Vault →</Link></p>
+            </div>
+            <div className="sd-media"><div className="ph"><div className="ph-label"><b>App Design</b>UI screens mockup<br />drop 1200 × 900px</div></div></div>
+          </article>
+
+          <article className="svc-detail reveal" id="web">
+            <div className="sd-body">
+              <span className="num-tag">02 · Web Design</span>
+              <h2>Web Design &amp; Development</h2>
+              <p>Fast, conversion-focused websites with a premium edge — designed to be remembered and built to perform.</p>
+              <div className="sd-cols">
+                <div>
+                  <h4>Who it&apos;s for</h4>
+                  <ul>
+                    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M5 12l5 5L20 7" /></svg>Brands needing a flagship site</li>
+                    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M5 12l5 5L20 7" /></svg>Companies tired of a dated web presence</li>
+                  </ul>
+                </div>
+                <div>
+                  <h4>What&apos;s included</h4>
+                  <ul>
+                    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M5 12l5 5L20 7" /></svg>Responsive design</li>
+                    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M5 12l5 5L20 7" /></svg>Copy &amp; SEO foundation</li>
+                    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M5 12l5 5L20 7" /></svg>Build &amp; launch</li>
+                  </ul>
+                </div>
+              </div>
+              <div className="sd-steps"><span className="sd-step"><b>1</b> Discover</span><span className="sd-step"><b>2</b> Structure</span><span className="sd-step"><b>3</b> Design</span><span className="sd-step"><b>4</b> Build</span><span className="sd-step"><b>5</b> Launch</span></div>
+              <Link href="/contact" className="btn btn-primary btn-sm">Book a Call</Link>
+              <p className="sd-related">Related work: <Link href="/work/signal">Signal Vault →</Link></p>
+            </div>
+            <div className="sd-media"><div className="ph"><div className="ph-label"><b>Web Design</b>website mockup<br />drop 1200 × 900px</div></div></div>
+          </article>
+
+          <article className="svc-detail reveal" id="social">
+            <div className="sd-body">
+              <span className="num-tag">03 · Social Media</span>
+              <h2>Social Media Management</h2>
+              <p>Always-on content, community and campaigns that grow your audience and keep your brand top of feed.</p>
+              <div className="sd-cols">
+                <div>
+                  <h4>Who it&apos;s for</h4>
+                  <ul>
+                    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M5 12l5 5L20 7" /></svg>Brands with no time to post consistently</li>
+                    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M5 12l5 5L20 7" /></svg>Teams wanting a sharper feed</li>
+                  </ul>
+                </div>
+                <div>
+                  <h4>What&apos;s included</h4>
+                  <ul>
+                    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M5 12l5 5L20 7" /></svg>Content calendar</li>
+                    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M5 12l5 5L20 7" /></svg>Design &amp; copywriting</li>
+                    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M5 12l5 5L20 7" /></svg>Community &amp; reporting</li>
+                  </ul>
+                </div>
+              </div>
+              <div className="sd-steps"><span className="sd-step"><b>1</b> Audit</span><span className="sd-step"><b>2</b> Strategy</span><span className="sd-step"><b>3</b> Create</span><span className="sd-step"><b>4</b> Publish</span><span className="sd-step"><b>5</b> Optimize</span></div>
+              <Link href="/contact" className="btn btn-primary btn-sm">Book a Call</Link>
+              <p className="sd-related">Related work: <Link href="/work/miso">Miso &amp; Morning →</Link></p>
+            </div>
+            <div className="sd-media"><div className="ph"><div className="ph-label"><b>Social Media</b>content grid mockup<br />drop 1200 × 900px</div></div></div>
+          </article>
+
+          <article className="svc-detail reveal" id="strategy">
+            <div className="sd-body">
+              <span className="num-tag">04 · Strategy</span>
+              <h2>Marketing Strategy</h2>
+              <p>Positioning, messaging and growth roadmaps grounded in research — so every move compounds over time.</p>
+              <div className="sd-cols">
+                <div>
+                  <h4>Who it&apos;s for</h4>
+                  <ul>
+                    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M5 12l5 5L20 7" /></svg>Brands unsure how to position themselves</li>
+                    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M5 12l5 5L20 7" /></svg>Teams needing a growth roadmap</li>
+                  </ul>
+                </div>
+                <div>
+                  <h4>What&apos;s included</h4>
+                  <ul>
+                    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M5 12l5 5L20 7" /></svg>Market &amp; audience research</li>
+                    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M5 12l5 5L20 7" /></svg>Positioning &amp; messaging</li>
+                    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M5 12l5 5L20 7" /></svg>Channel &amp; growth plan</li>
+                  </ul>
+                </div>
+              </div>
+              <div className="sd-steps"><span className="sd-step"><b>1</b> Research</span><span className="sd-step"><b>2</b> Position</span><span className="sd-step"><b>3</b> Message</span><span className="sd-step"><b>4</b> Plan</span><span className="sd-step"><b>5</b> Measure</span></div>
+              <Link href="/contact" className="btn btn-primary btn-sm">Book a Call</Link>
+              <p className="sd-related">Related work: <Link href="/work/haven">Haven &amp; Hill →</Link></p>
+            </div>
+            <div className="sd-media"><div className="ph"><div className="ph-label"><b>Marketing Strategy</b>strategy board mockup<br />drop 1200 × 900px</div></div></div>
+          </article>
+
+        </div>
+      </section>
+
+      {/* SECONDARY SERVICES GRID */}
+      <section className="pad bg-off">
+        <div className="wrap">
+          <div className="sec-head center reveal">
+            <span className="eyebrow">More capabilities</span>
+            <h2>Secondary <span className="it or">services</span></h2>
+          </div>
+          <div className="svc-grid cols-3">
+            <div className="svc-card reveal d1"><div className="svc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M12 2l2.5 6.5L21 9l-5 4.5L17.5 21 12 17l-5.5 4L8 13.5 3 9l6.5-.5z" /></svg></div><h3>Branding</h3><p>Logo, identity systems and brand guidelines that make you instantly recognizable.</p><Link href="/contact" className="svc-more">Request service <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M5 12h14M13 6l6 6-6 6" /></svg></Link></div>
+            <div className="svc-card reveal d2"><div className="svc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18M9 21V9" /></svg></div><h3>UI/UX Design</h3><p>Research-led interface design for products that feel effortless to use.</p><Link href="/contact" className="svc-more">Request service <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M5 12h14M13 6l6 6-6 6" /></svg></Link></div>
+            <div className="svc-card reveal d3"><div className="svc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M4 4h16v6H4zM4 14h10v6H4z" /></svg></div><h3>Landing Pages</h3><p>High-converting single pages built for launches, campaigns and ads.</p><Link href="/contact" className="svc-more">Request service <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M5 12h14M13 6l6 6-6 6" /></svg></Link></div>
+            <div className="svc-card reveal d1"><div className="svc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="9" cy="21" r="1" /><circle cx="18" cy="21" r="1" /><path d="M3 3h2l2.5 13h11L21 7H6" /></svg></div><h3>E-commerce</h3><p>Storefronts designed to sell — fast, trustworthy and conversion-optimized.</p><Link href="/contact" className="svc-more">Request service <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M5 12h14M13 6l6 6-6 6" /></svg></Link></div>
+            <div className="svc-card reveal d2"><div className="svc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M21 12a9 9 0 11-6.2-8.5" /><path d="M21 3v6h-6" /></svg></div><h3>Website Redesign</h3><p>Modernize an existing site without losing what already works.</p><Link href="/contact" className="svc-more">Request service <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M5 12h14M13 6l6 6-6 6" /></svg></Link></div>
+            <div className="svc-card reveal d3"><div className="svc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M12 19l7-7 3 3-7 7-3-3zM18 13l-1.5-7.5L2 2l3.5 14.5L13 18z" /><path d="M2 2l7.6 7.6" /><circle cx="11" cy="11" r="2" /></svg></div><h3>Graphic Design</h3><p>Decks, print, packaging and campaign assets — polished and on-brand.</p><Link href="/contact" className="svc-more">Request service <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M5 12h14M13 6l6 6-6 6" /></svg></Link></div>
+          </div>
+        </div>
+      </section>
+
+      {/* CTA band */}
+      <section className="contact pad">
+        <div className="wrap" style={{ textAlign: "center", position: "relative", zIndex: 2 }}>
+          <div className="reveal">
+            <span className="eyebrow" style={{ justifyContent: "center" }}>Ready when you are</span>
+            <h2 style={{ color: "#fff", fontSize: "clamp(2rem,4vw,3rem)", maxWidth: "20ch", margin: "18px auto" }}>Not sure which service you need?</h2>
+            <p style={{ color: "rgba(255,255,255,.75)", maxWidth: "46ch", margin: "0 auto 30px" }}>Book a free 30-minute call and we&apos;ll help you map the right path for your brand.</p>
+            <Link href="/contact" className="btn btn-primary btn-arrow" style={{ margin: "0 auto" }}>
+              Book a Call <span className="circ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M7 17L17 7M17 7H8M17 7v9" /></svg></span>
+            </Link>
+          </div>
+        </div>
+      </section>
+    </main>
+  );
+}

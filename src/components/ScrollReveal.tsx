@@ -1,8 +1,11 @@
 "use client";
 
 import { useEffect } from "react";
+import { usePathname } from "next/navigation";
 
 export function ScrollReveal() {
+  const pathname = usePathname();
+
   useEffect(() => {
     // 1. Reveal
     const revObs = new IntersectionObserver(
@@ -84,7 +87,7 @@ export function ScrollReveal() {
       if (procObs && proc) procObs.unobserve(proc);
       window.removeEventListener("load", checkFailsafe);
     };
-  }, []);
+  }, [pathname]);
 
   return null;
 }
