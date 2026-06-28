@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 
 export function Testimonials() {
+  const t = useTranslations("TestimonialsCarousel");
   const [activeIndex, setActiveIndex] = useState(0);
   const slides = 2; // Two slides in the original markup
 
@@ -28,19 +30,20 @@ export function Testimonials() {
           <div className="tst-card">
             <div className="tst-stars">★★★★★</div>
             <p className="tst-quote">
-              <span className="mark">“</span>Sanad rebuilt our café brand from
-              scratch and our weekend covers doubled within two months. They
-              just <em>get</em> hospitality.<span className="mark">”</span>
+              {t.rich("items.maya.quote", {
+                mark: (chunks) => <span className="mark">{chunks}</span>,
+                em: (chunks) => <em>{chunks}</em>
+              })}
             </p>
             <div className="tst-by">
               <div className="tst-av ph">
                 <div className="ph-label" style={{ fontSize: ".55rem" }}>
-                  avatar
+                  {t("avatar")}
                 </div>
               </div>
               <div>
                 <b>Maya R.</b>
-                <span>Owner</span>
+                <span>{t("items.maya.role")}</span>
               </div>
               <span className="brand">Miso & Morning</span>
             </div>
@@ -48,19 +51,19 @@ export function Testimonials() {
           <div className="tst-card">
             <div className="tst-stars">★★★★★</div>
             <p className="tst-quote">
-              <span className="mark">“</span>The strategy work alone paid for
-              itself. Our listings now feel like a luxury brand, not a
-              real-estate flyer.<span className="mark">”</span>
+              {t.rich("items.daniel.quote", {
+                mark: (chunks) => <span className="mark">{chunks}</span>
+              })}
             </p>
             <div className="tst-by">
               <div className="tst-av ph">
                 <div className="ph-label" style={{ fontSize: ".55rem" }}>
-                  avatar
+                  {t("avatar")}
                 </div>
               </div>
               <div>
                 <b>Daniel K.</b>
-                <span>Managing Partner</span>
+                <span>{t("items.daniel.role")}</span>
               </div>
               <span className="brand">Haven & Hill</span>
             </div>
@@ -70,19 +73,19 @@ export function Testimonials() {
           <div className="tst-card">
             <div className="tst-stars">★★★★★</div>
             <p className="tst-quote">
-              <span className="mark">“</span>They translated a complex security
-              product into a dashboard our customers actually understand.
-              Conversions are up 41%.<span className="mark">”</span>
+              {t.rich("items.priya.quote", {
+                mark: (chunks) => <span className="mark">{chunks}</span>
+              })}
             </p>
             <div className="tst-by">
               <div className="tst-av ph">
                 <div className="ph-label" style={{ fontSize: ".55rem" }}>
-                  avatar
+                  {t("avatar")}
                 </div>
               </div>
               <div>
                 <b>Priya N.</b>
-                <span>VP Product</span>
+                <span>{t("items.priya.role")}</span>
               </div>
               <span className="brand">Signal Vault</span>
             </div>
@@ -90,19 +93,19 @@ export function Testimonials() {
           <div className="tst-card">
             <div className="tst-stars">★★★★★</div>
             <p className="tst-quote">
-              <span className="mark">“</span>Responsive, sharp and genuinely
-              creative. Working with Sanad feels like having an in-house studio
-              without the overhead.<span className="mark">”</span>
+              {t.rich("items.omar.quote", {
+                mark: (chunks) => <span className="mark">{chunks}</span>
+              })}
             </p>
             <div className="tst-by">
               <div className="tst-av ph">
                 <div className="ph-label" style={{ fontSize: ".55rem" }}>
-                  avatar
+                  {t("avatar")}
                 </div>
               </div>
               <div>
                 <b>Omar S.</b>
-                <span>Founder</span>
+                <span>{t("items.omar.role")}</span>
               </div>
               <span className="brand">Northbeam</span>
             </div>
@@ -113,7 +116,7 @@ export function Testimonials() {
         <button
           className="tst-arrow"
           id="tstPrev"
-          aria-label="Previous"
+          aria-label={t("prev")}
           onClick={() => go(activeIndex - 1)}
         >
           <svg viewBox="0 0 24 24" width="20" fill="none" stroke="currentColor" strokeWidth="2.2">
@@ -132,7 +135,7 @@ export function Testimonials() {
         <button
           className="tst-arrow"
           id="tstNext"
-          aria-label="Next"
+          aria-label={t("next")}
           onClick={() => go(activeIndex + 1)}
         >
           <svg viewBox="0 0 24 24" width="20" fill="none" stroke="currentColor" strokeWidth="2.2">

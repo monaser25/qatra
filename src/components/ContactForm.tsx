@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 
 export function ContactForm() {
+  const t = useTranslations("ContactForm");
   const [showSuccess, setShowSuccess] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState<{ [key: string]: boolean }>({});
@@ -79,7 +81,7 @@ export function ContactForm() {
     <form className="form reveal d2" id="contactForm" noValidate onSubmit={handleSubmit}>
       <div className="honeypot">
         <label>
-          Leave blank
+          {t("honeypot")}
           <input type="text" name="company_url" tabIndex={-1} autoComplete="off" />
         </label>
       </div>
@@ -90,37 +92,37 @@ export function ContactForm() {
       
       <div className="form-row">
         <div className={`field ${errors.name ? "err" : ""}`}>
-          <label>Name <span className="req">*</span></label>
-          <input type="text" name="name" placeholder="Jane Doe" onInput={() => handleInput('name')} />
-          <div className="msg">Please enter your name.</div>
+          <label>{t("labels.name")} <span className="req">*</span></label>
+          <input type="text" name="name" placeholder={t("placeholders.name")} onInput={() => handleInput('name')} />
+          <div className="msg">{t("errors.name")}</div>
         </div>
         <div className={`field ${errors.email ? "err" : ""}`}>
-          <label>Email <span className="req">*</span></label>
-          <input type="email" name="email" placeholder="jane@brand.com" onInput={() => handleInput('email')} />
-          <div className="msg">Enter a valid email.</div>
+          <label>{t("labels.email")} <span className="req">*</span></label>
+          <input type="email" name="email" placeholder={t("placeholders.email")} onInput={() => handleInput('email')} />
+          <div className="msg">{t("errors.email")}</div>
         </div>
       </div>
       <div className={`field ${errors.service ? "err" : ""}`}>
-        <label>Service of interest <span className="req">*</span></label>
+        <label>{t("labels.service")} <span className="req">*</span></label>
         <select name="service" onInput={() => handleInput('service')} defaultValue="">
-          <option value="" disabled>Select a service…</option>
-          <option value="App Design">App Design</option>
-          <option value="Web Design">Web Design</option>
-          <option value="Social Media Management">Social Media Management</option>
-          <option value="Marketing Strategy">Marketing Strategy</option>
-          <option value="Branding">Branding</option>
-          <option value="Full Brand Package">Full Brand Package</option>
+          <option value="" disabled>{t("options.select")}</option>
+          <option value="App Design">{t("options.appDesign")}</option>
+          <option value="Web Design">{t("options.webDesign")}</option>
+          <option value="Social Media Management">{t("options.socialMedia")}</option>
+          <option value="Marketing Strategy">{t("options.marketingStrategy")}</option>
+          <option value="Branding">{t("options.branding")}</option>
+          <option value="Full Brand Package">{t("options.fullBrandPackage")}</option>
         </select>
-        <div className="msg">Please choose a service.</div>
+        <div className="msg">{t("errors.service")}</div>
       </div>
       <div className={`field ${errors.message ? "err" : ""}`}>
-        <label>Message <span className="req">*</span></label>
-        <textarea name="message" placeholder="Tell us a little about your project and timeline…" onInput={() => handleInput('message')}></textarea>
-        <div className="msg">Tell us a bit about your project.</div>
+        <label>{t("labels.message")} <span className="req">*</span></label>
+        <textarea name="message" placeholder={t("placeholders.message")} onInput={() => handleInput('message')}></textarea>
+        <div className="msg">{t("errors.message")}</div>
       </div>
       
       <button type="submit" className="btn btn-primary btn-arrow" style={{ display: isSubmitting ? 'none' : '' }}>
-        Book a Call{" "}
+        {t("submit")}{" "}
         <span className="circ">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
             <path d="M7 17L17 7M17 7H8M17 7v9" />
@@ -132,7 +134,7 @@ export function ContactForm() {
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
           <path d="M5 12l5 5L20 7" />
         </svg>{" "}
-        Thanks! We&apos;ll be in touch within one business day.
+        {t("success")}
       </div>
     </form>
   );

@@ -833,5 +833,59 @@
       "home": "Home",
       "current": "Testimonials"
     }
+  },
+  "ContactForm": {
+    "honeypot": "Leave blank",
+    "labels": {
+      "name": "Name",
+      "email": "Email",
+      "service": "Service of interest",
+      "message": "Message"
+    },
+    "placeholders": {
+      "name": "Jane Doe",
+      "email": "jane@brand.com",
+      "message": "Tell us a little about your project and timeline…"
+    },
+    "options": {
+      "select": "Select a service…",
+      "appDesign": "App Design",
+      "webDesign": "Web Design",
+      "socialMedia": "Social Media Management",
+      "marketingStrategy": "Marketing Strategy",
+      "branding": "Branding",
+      "fullBrandPackage": "Full Brand Package"
+    },
+    "errors": {
+      "name": "Please enter your name.",
+      "email": "Enter a valid email.",
+      "service": "Please choose a service.",
+      "message": "Tell us a bit about your project."
+    },
+    "submit": "Book a Call",
+    "success": "Thanks! We'll be in touch within one business day."
+  },
+  "TestimonialsCarousel": {
+    "items": {
+      "maya": {
+        "quote": "<mark>“</mark>Sanad rebuilt our café brand from scratch and our weekend covers doubled within two months. They just <em>get</em> hospitality.<mark>”</mark>",
+        "role": "Owner"
+      },
+      "daniel": {
+        "quote": "<mark>“</mark>The strategy work alone paid for itself. Our listings now feel like a luxury brand, not a real-estate flyer.<mark>”</mark>",
+        "role": "Managing Partner"
+      },
+      "priya": {
+        "quote": "<mark>“</mark>They translated a complex security product into a dashboard our customers actually understand. Conversions are up 41%.<mark>”</mark>",
+        "role": "VP Product"
+      },
+      "omar": {
+        "quote": "<mark>“</mark>Responsive, sharp and genuinely creative. Working with Sanad feels like having an in-house studio without the overhead.<mark>”</mark>",
+        "role": "Founder"
+      }
+    },
+    "avatar": "avatar",
+    "prev": "Previous",
+    "next": "Next"
   }
 }
