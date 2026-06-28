@@ -1,9 +1,12 @@
 "use client";
 
-import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
+import { Link } from "@/i18n/navigation";
+
 export function CookieBanner() {
+  const t = useTranslations("Cookie");
   const [show, setShow] = useState(false);
 
   useEffect(() => {
@@ -23,15 +26,15 @@ export function CookieBanner() {
   return (
     <div className="cookie show" id="cookieBar">
       <p>
-        We use cookies to improve your experience and measure traffic. See our{" "}
-        <Link href="/cookies">Cookie Policy</Link>.
+        {t("messagePrefix")} <Link href="/cookies">{t("policyLink")}</Link>
+        {t("messageSuffix")}
       </p>
       <div className="cbtns">
         <button className="btn btn-ghost btn-sm" id="ckDecline" onClick={() => close("declined")}>
-          Decline
+          {t("decline")}
         </button>
         <button className="btn btn-primary btn-sm" id="ckAccept" onClick={() => close("accepted")}>
-          Accept
+          {t("accept")}
         </button>
       </div>
     </div>

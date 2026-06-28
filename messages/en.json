@@ -1,0 +1,74 @@
+{
+  "Nav": {
+    "brandName": "Sanad Production",
+    "brandTagline": "Creative Agency",
+    "links": {
+      "services": "Services",
+      "work": "Work",
+      "about": "About",
+      "process": "Process",
+      "pricing": "Pricing",
+      "blog": "Blog",
+      "faq": "FAQ",
+      "contact": "Contact"
+    },
+    "cta": {
+      "bookCall": "Book a Call"
+    },
+    "language": {
+      "switchTo": "Switch to {language}",
+      "locales": {
+        "en": "English",
+        "ar": "Arabic"
+      },
+      "short": {
+        "en": "EN",
+        "ar": "AR"
+      }
+    },
+    "menu": "Menu"
+  },
+  "Footer": {
+    "brandName": "Sanad Production",
+    "brandTagline": "Creative Agency",
+    "description": "A creative studio building brands people remember — through design, story and strategy.",
+    "social": {
+      "instagram": "Instagram",
+      "linkedin": "LinkedIn",
+      "x": "X",
+      "dribbble": "Dribbble"
+    },
+    "columns": {
+      "studio": "Studio",
+      "services": "Services",
+      "company": "Company"
+    },
+    "links": {
+      "about": "About",
+      "ourWork": "Our Work",
+      "process": "Process",
+      "testimonials": "Testimonials",
+      "blog": "Blog",
+      "appDesign": "App Design",
+      "webDesign": "Web Design",
+      "socialMedia": "Social Media",
+      "branding": "Branding",
+      "strategy": "Strategy",
+      "bookCall": "Book a Call",
+      "pricing": "Pricing",
+      "faq": "FAQ",
+      "privacy": "Privacy",
+      "terms": "Terms",
+      "cookies": "Cookies"
+    },
+    "copyright": "© 2026 Sanad Production. All rights reserved.",
+    "developedBy": "Developed by"
+  },
+  "Cookie": {
+    "messagePrefix": "We use cookies to improve your experience and measure traffic. See our",
+    "policyLink": "Cookie Policy",
+    "messageSuffix": ".",
+    "decline": "Decline",
+    "accept": "Accept"
+  }
+}

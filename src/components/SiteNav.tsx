@@ -1,14 +1,19 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
+import { Link, usePathname, useRouter } from "@/i18n/navigation";
+
 export function SiteNav() {
+  const locale = useLocale();
   const pathname = usePathname();
+  const router = useRouter();
+  const t = useTranslations("Nav");
   const [scrolled, setScrolled] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [isArabic, setIsArabic] = useState(false);
+  const targetLocale = locale === "ar" ? "en" : "ar";
+  const targetLanguage = t(`language.locales.${targetLocale}`);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 30 || document.body.dataset.solidNav === "1");
@@ -28,7 +33,10 @@ export function SiteNav() {
     document.body.style.overflow = "";
   };
 
-  const toggleLang = () => setIsArabic(!isArabic);
+  const toggleLang = () => {
+    router.replace(pathname, { locale: targetLocale });
+    closeDrawer();
+  };
 
   return (
     <>
@@ -37,39 +45,40 @@ export function SiteNav() {
           <Link href="/" className="logo">
             <span className="mark">S</span>
             <span>
-              Sanad Production<small>Creative Agency</small>
+              {t("brandName")}
+              <small>{t("brandTagline")}</small>
             </span>
           </Link>
           <nav>
             <ul className="nav-links">
               <li>
                 <Link href="/services" className={pathname === "/services" ? "active" : ""}>
-                  Services
+                  {t("links.services")}
                 </Link>
               </li>
               <li>
                 <Link href="/portfolio" className={pathname === "/portfolio" ? "active" : ""}>
-                  Work
+                  {t("links.work")}
                 </Link>
               </li>
               <li>
                 <Link href="/about" className={pathname === "/about" ? "active" : ""}>
-                  About
+                  {t("links.about")}
                 </Link>
               </li>
               <li>
                 <Link href="/process" className={pathname === "/process" ? "active" : ""}>
-                  Process
+                  {t("links.process")}
                 </Link>
               </li>
               <li>
                 <Link href="/pricing" className={pathname === "/pricing" ? "active" : ""}>
-                  Pricing
+                  {t("links.pricing")}
                 </Link>
               </li>
               <li>
                 <Link href="/blog" className={pathname === "/blog" ? "active" : ""}>
-                  Blog
+                  {t("links.blog")}
                 </Link>
               </li>
             </ul>
@@ -78,23 +87,23 @@ export function SiteNav() {
             <button
               className="lang"
               id="langBtn"
-              aria-label="Switch language"
-              title={isArabic ? "التبديل إلى الإنجليزية (RTL demo)" : "Switch to Arabic"}
+              aria-label={t("language.switchTo", { language: targetLanguage })}
+              title={t("language.switchTo", { language: targetLanguage })}
               onClick={toggleLang}
             >
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
                 <circle cx="12" cy="12" r="9" />
                 <path d="M3 12h18M12 3a15 15 0 010 18M12 3a15 15 0 000 18" />
               </svg>
-              <span id="langLabel">{isArabic ? "AR" : "EN"}</span>
+              <span id="langLabel">{t(`language.short.${targetLocale}`)}</span>
             </button>
             <Link href="/contact" className="btn btn-primary btn-sm">
-              Book a Call
+              {t("cta.bookCall")}
             </Link>
             <button
               className={`burger ${drawerOpen ? "open" : ""}`}
               id="burger"
-              aria-label="Menu"
+              aria-label={t("menu")}
               onClick={toggleDrawer}
             >
               <span></span>
@@ -105,16 +114,16 @@ export function SiteNav() {
         </div>
       </header>
       <div className={`drawer ${drawerOpen ? "open" : ""}`} id="drawer">
-        <Link href="/services" onClick={closeDrawer}>Services</Link>
-        <Link href="/portfolio" onClick={closeDrawer}>Work</Link>
-        <Link href="/about" onClick={closeDrawer}>About</Link>
-        <Link href="/process" onClick={closeDrawer}>Process</Link>
-        <Link href="/pricing" onClick={closeDrawer}>Pricing</Link>
-        <Link href="/blog" onClick={closeDrawer}>Blog</Link>
-        <Link href="/faq" onClick={closeDrawer}>FAQ</Link>
-        <Link href="/contact" onClick={closeDrawer}>Contact</Link>
+        <Link href="/services" onClick={closeDrawer}>{t("links.services")}</Link>
+        <Link href="/portfolio" onClick={closeDrawer}>{t("links.work")}</Link>
+        <Link href="/about" onClick={closeDrawer}>{t("links.about")}</Link>
+        <Link href="/process" onClick={closeDrawer}>{t("links.process")}</Link>
+        <Link href="/pricing" onClick={closeDrawer}>{t("links.pricing")}</Link>
+        <Link href="/blog" onClick={closeDrawer}>{t("links.blog")}</Link>
+        <Link href="/faq" onClick={closeDrawer}>{t("links.faq")}</Link>
+        <Link href="/contact" onClick={closeDrawer}>{t("links.contact")}</Link>
         <Link href="/contact" className="btn btn-primary" onClick={closeDrawer}>
-          Book a Call
+          {t("cta.bookCall")}
         </Link>
       </div>
     </>

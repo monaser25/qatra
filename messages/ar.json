@@ -1,0 +1,74 @@
+{
+  "Nav": {
+    "brandName": "Sanad Production",
+    "brandTagline": "وكالة إبداعية",
+    "links": {
+      "services": "الخدمات",
+      "work": "الأعمال",
+      "about": "من نحن",
+      "process": "آلية العمل",
+      "pricing": "الأسعار",
+      "blog": "المدونة",
+      "faq": "الأسئلة الشائعة",
+      "contact": "تواصل معنا"
+    },
+    "cta": {
+      "bookCall": "احجز مكالمة"
+    },
+    "language": {
+      "switchTo": "التبديل إلى {language}",
+      "locales": {
+        "en": "الإنجليزية",
+        "ar": "العربية"
+      },
+      "short": {
+        "en": "EN",
+        "ar": "AR"
+      }
+    },
+    "menu": "القائمة"
+  },
+  "Footer": {
+    "brandName": "Sanad Production",
+    "brandTagline": "وكالة إبداعية",
+    "description": "استوديو إبداعي يبني علامات تجارية لا تُنسى عبر التصميم والسرد والاستراتيجية.",
+    "social": {
+      "instagram": "Instagram",
+      "linkedin": "LinkedIn",
+      "x": "X",
+      "dribbble": "Dribbble"
+    },
+    "columns": {
+      "studio": "الاستوديو",
+      "services": "الخدمات",
+      "company": "الشركة"
+    },
+    "links": {
+      "about": "من نحن",
+      "ourWork": "أعمالنا",
+      "process": "آلية العمل",
+      "testimonials": "آراء العملاء",
+      "blog": "المدونة",
+      "appDesign": "تصميم التطبيقات",
+      "webDesign": "تصميم المواقع",
+      "socialMedia": "وسائل التواصل",
+      "branding": "الهوية التجارية",
+      "strategy": "الاستراتيجية",
+      "bookCall": "احجز مكالمة",
+      "pricing": "الأسعار",
+      "faq": "الأسئلة الشائعة",
+      "privacy": "الخصوصية",
+      "terms": "الشروط",
+      "cookies": "ملفات تعريف الارتباط"
+    },
+    "copyright": "© 2026 Sanad Production. جميع الحقوق محفوظة.",
+    "developedBy": "تم التطوير بواسطة"
+  },
+  "Cookie": {
+    "messagePrefix": "نستخدم ملفات تعريف الارتباط لتحسين تجربتك وقياس الزيارات. راجع",
+    "policyLink": "سياسة ملفات تعريف الارتباط",
+    "messageSuffix": ".",
+    "decline": "رفض",
+    "accept": "قبول"
+  }
+}
