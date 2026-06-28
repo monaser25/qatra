@@ -1453,6 +1453,31 @@
     "h2_5": "5. Updates",
     "p5": "We may update this policy as our practices evolve. Questions? Email "
   },
+  "Terms": {
+    "crumbs": {
+      "home": "Home",
+      "terms": "Terms of Use"
+    },
+    "title": "Terms of Use",
+    "updated": "Last updated: June 2026",
+    "intro": "These Terms of Use explain the rules for accessing the Sanad Production website and engaging with our creative services. By using this website or submitting a project inquiry, you agree to these terms.",
+    "h2_1": "1. Acceptance of Terms",
+    "p1": "By accessing our website, you confirm that you have read, understood and agree to these Terms of Use. If you are acting on behalf of a company or organization, you confirm that you are authorized to do so. If you do not agree with these terms, please do not use the website.",
+    "h2_2": "2. Use of Our Website & Services",
+    "p2": "You may use our website to learn about Sanad Production, review our work and contact us about potential projects. You agree not to misuse the website, interfere with its operation, submit unlawful content or attempt to access systems that are not intended for public use. Any service engagement will be governed by the written proposal, scope or agreement accepted by both parties.",
+    "h2_3": "3. Intellectual Property",
+    "p3": "The content on this website, including text, visuals, layouts, branding, case studies and interface elements, belongs to Sanad Production or its licensors unless stated otherwise. You may view and share public pages for informational purposes, but you may not copy, reproduce, modify or use our work commercially without written permission. Client project rights are handled separately in the relevant project agreement.",
+    "h2_4": "4. Project Inquiries & Communications",
+    "p4": "When you submit an inquiry, you are responsible for providing accurate information and confirming that you have the right to share any materials you send us. Submitting an inquiry does not create a client relationship, guarantee availability or obligate either party to proceed. We may contact you using the details provided to discuss your project, schedule calls or send relevant follow-up information.",
+    "h2_5": "5. Third-Party Links & Tools",
+    "p5": "Our website may reference third-party platforms, tools, embeds or links, including analytics, scheduling, portfolio and communication services. These services are controlled by their own providers and may have separate terms and privacy practices. We are not responsible for third-party websites or tools outside our control.",
+    "h2_6": "6. Limitation of Liability",
+    "p6": "We aim to keep the website accurate, secure and available, but we do not guarantee that it will be uninterrupted, error-free or suitable for every purpose. To the fullest extent permitted by law, Sanad Production will not be liable for indirect, incidental or consequential losses arising from your use of the website. Nothing in these terms limits liability that cannot legally be limited.",
+    "h2_7": "7. Changes to These Terms",
+    "p7": "We may update these Terms of Use from time to time to reflect changes in our services, website or legal requirements. The updated date above will show when the latest version took effect. Continued use of the website after updates means you accept the revised terms.",
+    "h2_8": "8. Contact",
+    "p8": "Questions about these terms? Please <link>contact us</link> and we will respond as soon as reasonably possible."
+  },
   "Meta": {
     "site": {
       "title": "Sanad Production — Creative Agency for Brands People Remember",
@@ -1529,6 +1554,10 @@
     "cookies": {
       "title": "Cookie Policy | Sanad Production",
       "description": "Cookie Policy for Sanad Production."
+    },
+    "terms": {
+      "title": "Terms of Use | Sanad Production",
+      "description": "Terms for using the Sanad Production website and engaging with our creative agency services."
     }
   }
 }
