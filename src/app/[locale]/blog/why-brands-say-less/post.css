@@ -4,5 +4,5 @@
 .post-head h1{font-size:clamp(2rem,4.4vw,3.2rem);margin:18px 0 20px;text-wrap:balance}
 .post-author{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:30px}
 .post-author .av{width:46px;height:46px;border-radius:50%;overflow:hidden;border:2px solid var(--orange-soft)}
-.post-author .ai b{color:var(--ink);font-size:.95rem;display:block;text-align:left}
+.post-author .ai b{color:var(--ink);font-size:.95rem;display:block;text-align:start}
 .post-author .ai span{font-size:.84rem;color:var(--slate-2)}

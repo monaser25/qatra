@@ -182,7 +182,7 @@ export default async function CaseSignalPage({ params }: { params: Promise<{ loc
               <div className="tst-av ph" style={{ borderColor: "rgba(255,255,255,.3)" }}>
                 <div className="ph-label" style={{ fontSize: ".55rem" }}>avatar</div>
               </div>
-              <div style={{ textAlign: "left" }}>
+              <div style={{ textAlign: "start" }}>
                 <b style={{ color: "#fff" }}>Priya N.</b>
                 <span style={{ color: "rgba(255,255,255,.7)" }}>{t("testimonial.role")}</span>
               </div>
