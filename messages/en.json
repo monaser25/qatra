@@ -240,5 +240,353 @@
         "email": "Email"
       }
     }
+  },
+  "About": {
+    "hero": {
+      "eyebrow": "Who we are",
+      "title": "A small studio with an <accent>outsized</accent> obsession for craft",
+      "description": "We're a tight-knit team of designers, strategists and storytellers who treat every project like our own."
+    },
+    "story": {
+      "eyebrow": "Our story",
+      "title": "Built on a simple belief",
+      "p1": "Sanad Production started with one idea: great brands aren't loud, they're <accent>clear</accent>. We saw too many ambitious companies hidden behind forgettable design — and decided to do something about it.",
+      "p2": "Today we partner with first-time founders and established names alike, blending strategy, design and storytelling into work that's as effective as it is beautiful.",
+      "stats": {
+        "team": "Specialists on the team",
+        "countries": "Countries served",
+        "rating": "Average client rating"
+      }
+    },
+    "philosophy": {
+      "eyebrow": "What drives us",
+      "title": "Vision, philosophy & <accent>what makes us different</accent>",
+      "cards": {
+        "vision": {
+          "title": "Our Vision",
+          "description": "A world where every ambitious brand — big or small — looks and feels exactly as remarkable as the work behind it."
+        },
+        "philosophy": {
+          "title": "Our Philosophy",
+          "description": "Clarity over noise. Substance over trends. We design for the long game — brands that still feel right years from now."
+        },
+        "different": {
+          "title": "What Makes Us Different",
+          "description": "Senior people on every project, strategy baked into design, and a genuine obsession with the details others skip."
+        }
+      },
+      "clients": {
+        "title": "Clients we love working with",
+        "items": {
+          "hospitality": "Hospitality & F&B",
+          "realEstate": "Real Estate",
+          "saas": "SaaS & Tech",
+          "retail": "Retail & E-commerce",
+          "services": "Professional Services",
+          "startups": "Startups & Founders"
+        }
+      }
+    },
+    "team": {
+      "eyebrow": "The people",
+      "title": "Meet the <accent>team</accent>",
+      "members": {
+        "founder": {
+          "name": "Founder Name",
+          "role": "Creative Director"
+        },
+        "lead": {
+          "name": "Lead Name",
+          "role": "Head of Strategy"
+        },
+        "designer": {
+          "name": "Designer Name",
+          "role": "Lead Product Designer"
+        },
+        "manager": {
+          "name": "Manager Name",
+          "role": "Social & Content Lead"
+        }
+      }
+    },
+    "stats": {
+      "projects": "Projects Delivered",
+      "brands": "Brands Partnered",
+      "years": "Years of Craft",
+      "retention": "Client Retention"
+    },
+    "cta": {
+      "title": "Let's build something worth remembering",
+      "button": "Book a Call"
+    },
+    "crumbs": {
+      "home": "Home",
+      "current": "About"
+    }
+  },
+  "Services": {
+    "hero": {
+      "eyebrow": "What we do",
+      "title": "Everything your brand needs, <accent>under one roof</accent>",
+      "description": "From first sketch to launch and beyond — strategy, identity, product and content, delivered by one tight-knit team."
+    },
+    "marquee": {
+      "appDesign": "App Design",
+      "webDesign": "Web Design",
+      "socialMedia": "Social Media",
+      "marketingStrategy": "Marketing Strategy",
+      "branding": "Branding",
+      "uiUx": "UI/UX"
+    },
+    "details": {
+      "whoItsFor": "Who it's for",
+      "whatsIncluded": "What's included",
+      "relatedWork": "Related work:",
+      "appDesign": {
+        "tag": "01 · App Design",
+        "title": "App Design & UI",
+        "description": "Intuitive, beautiful mobile products that users understand instantly — from first wireframe to a polished, ship-ready interface.",
+        "whoList": {
+          "startups": "Startups launching a new app",
+          "redesign": "Teams redesigning a clunky product"
+        },
+        "includedList": {
+          "ux": "UX flows & wireframes",
+          "hifi": "Hi-fi UI & prototype",
+          "system": "Design system & handoff"
+        },
+        "steps": {
+          "s1": "Research",
+          "s2": "Wireframe",
+          "s3": "UI Design",
+          "s4": "Prototype",
+          "s5": "Handoff"
+        }
+      },
+      "webDesign": {
+        "tag": "02 · Web Design",
+        "title": "Web Design & Development",
+        "description": "Fast, conversion-focused websites with a premium edge — designed to be remembered and built to perform.",
+        "whoList": {
+          "flagship": "Brands needing a flagship site",
+          "dated": "Companies tired of a dated web presence"
+        },
+        "includedList": {
+          "responsive": "Responsive design",
+          "copy": "Copy & SEO foundation",
+          "build": "Build & launch"
+        },
+        "steps": {
+          "s1": "Discover",
+          "s2": "Structure",
+          "s3": "Design",
+          "s4": "Build",
+          "s5": "Launch"
+        }
+      },
+      "socialMedia": {
+        "tag": "03 · Social Media",
+        "title": "Social Media Management",
+        "description": "Always-on content, community and campaigns that grow your audience and keep your brand top of feed.",
+        "whoList": {
+          "noTime": "Brands with no time to post consistently",
+          "sharper": "Teams wanting a sharper feed"
+        },
+        "includedList": {
+          "calendar": "Content calendar",
+          "design": "Design & copywriting",
+          "community": "Community & reporting"
+        },
+        "steps": {
+          "s1": "Audit",
+          "s2": "Strategy",
+          "s3": "Create",
+          "s4": "Publish",
+          "s5": "Optimize"
+        }
+      },
+      "strategy": {
+        "tag": "04 · Strategy",
+        "title": "Marketing Strategy",
+        "description": "Positioning, messaging and growth roadmaps grounded in research — so every move compounds over time.",
+        "whoList": {
+          "unsure": "Brands unsure how to position themselves",
+          "roadmap": "Teams needing a growth roadmap"
+        },
+        "includedList": {
+          "research": "Market & audience research",
+          "messaging": "Positioning & messaging",
+          "plan": "Channel & growth plan"
+        },
+        "steps": {
+          "s1": "Research",
+          "s2": "Position",
+          "s3": "Message",
+          "s4": "Plan",
+          "s5": "Measure"
+        }
+      }
+    },
+    "secondary": {
+      "eyebrow": "More capabilities",
+      "title": "Secondary <accent>services</accent>",
+      "requestService": "Request service",
+      "branding": {
+        "title": "Branding",
+        "description": "Logo, identity systems and brand guidelines that make you instantly recognizable."
+      },
+      "uiux": {
+        "title": "UI/UX Design",
+        "description": "Research-led interface design for products that feel effortless to use."
+      },
+      "landing": {
+        "title": "Landing Pages",
+        "description": "High-converting single pages built for launches, campaigns and ads."
+      },
+      "ecommerce": {
+        "title": "E-commerce",
+        "description": "Storefronts designed to sell — fast, trustworthy and conversion-optimized."
+      },
+      "redesign": {
+        "title": "Website Redesign",
+        "description": "Modernize an existing site without losing what already works."
+      },
+      "graphic": {
+        "title": "Graphic Design",
+        "description": "Decks, print, packaging and campaign assets — polished and on-brand."
+      }
+    },
+    "cta": {
+      "eyebrow": "Ready when you are",
+      "title": "Not sure which service you need?",
+      "description": "Book a free 30-minute call and we'll help you map the right path for your brand.",
+      "button": "Book a Call"
+    },
+    "crumbs": {
+      "home": "Home",
+      "current": "Services"
+    }
+  },
+  "Process": {
+    "hero": {
+      "eyebrow": "How we work",
+      "title": "A clear path from <accent>idea to launch</accent>",
+      "description": "No black boxes. Every engagement follows the same proven journey — so you always know what's happening and what's next."
+    },
+    "steps": {
+      "consultation": {
+        "title": "Initial Consultation",
+        "description": "A free discovery call to understand your goals, challenges and timeline — and whether we're the right fit. No pressure, just clarity."
+      },
+      "requirements": {
+        "title": "Understanding Requirements",
+        "description": "We dig into your market, audience and competitors, then define scope, success metrics and deliverables in a clear brief."
+      },
+      "strategy": {
+        "title": "Strategy & Planning",
+        "description": "We shape positioning, messaging and a roadmap that turns insight into a concrete plan — with milestones everyone agrees on."
+      },
+      "design": {
+        "title": "Design",
+        "description": "We craft the identity, product or content — exploring directions, then refining the chosen one down to the smallest detail."
+      },
+      "development": {
+        "title": "Development / Production",
+        "description": "We build and produce the final assets — websites, apps, brand systems or campaigns — engineered to perform and easy to maintain."
+      },
+      "review": {
+        "title": "Review & Refinement",
+        "description": "You review, we refine. Structured feedback rounds keep things moving without endless revisions or scope creep."
+      },
+      "launch": {
+        "title": "Launch",
+        "description": "We ship — coordinating the rollout so everything goes live smoothly, on time, and with momentum behind it."
+      },
+      "support": {
+        "title": "Support & Optimization",
+        "description": "After launch we measure, learn and optimize — helping you keep building on what's working long after go-live."
+      }
+    },
+    "principles": {
+      "eyebrow": "How it feels to work with us",
+      "title": "Principles we <accent>never</accent> break",
+      "items": {
+        "onTime": {
+          "title": "On time, every time",
+          "description": "Clear milestones and honest timelines. We'd rather under-promise and over-deliver than miss a date."
+        },
+        "senior": {
+          "title": "Senior people only",
+          "description": "You work directly with the people doing the work — no handoffs to junior teams behind the scenes."
+        },
+        "perform": {
+          "title": "Built to perform",
+          "description": "Beautiful is the baseline. Everything we ship is measured against real business outcomes."
+        }
+      }
+    },
+    "cta": {
+      "title": "Ready to start your journey?",
+      "description": "Book a free consultation and let's map your project together.",
+      "button": "Book a Call"
+    },
+    "crumbs": {
+      "home": "Home",
+      "current": "Process"
+    }
+  },
+  "Faq": {
+    "hero": {
+      "eyebrow": "Questions, answered",
+      "title": "Frequently asked <accent>questions</accent>",
+      "description": "Everything you might want to know before reaching out. Still curious? Just book a call."
+    },
+    "questions": {
+      "q1": {
+        "q": "How long does a typical project take?",
+        "a": "It depends on scope. A focused brand or landing page runs 3–4 weeks; a full brand + website is typically 6–10 weeks. We'll give you a clear timeline with milestones before we start."
+      },
+      "q2": {
+        "q": "How much do you charge?",
+        "a": "Our plans start at $2.4k for a Starter package and scale from there. Most projects land in the Growth tier. See our <pricing>pricing page</pricing> or request a custom quote."
+      },
+      "q3": {
+        "q": "How many revisions are included?",
+        "a": "Every project includes structured feedback rounds at each milestone — usually two per stage. We focus on getting direction right early, so we rarely need more. Additional rounds can be added if needed."
+      },
+      "q4": {
+        "q": "What do I actually receive at the end?",
+        "a": "Organized, production-ready files plus a brand guidelines document where relevant. For websites and apps, you get the live build and full handoff. You own everything we create for you."
+      },
+      "q5": {
+        "q": "Do I need to provide content and copy?",
+        "a": "You can — but you don't have to. Copywriting and content direction are part of most engagements. If you have existing material, we'll refine and build on it."
+      },
+      "q6": {
+        "q": "Do you handle hosting and maintenance?",
+        "a": "We can set up reliable hosting with a CDN and hand you the keys, or manage it for you under a support retainer. Either way, we'll recommend the right setup for your needs."
+      },
+      "q7": {
+        "q": "What support do you offer after launch?",
+        "a": "Every project includes a post-launch support window. Beyond that, our Scale retainer keeps us embedded with your team for ongoing design, content and optimization."
+      },
+      "q8": {
+        "q": "Do you work with international clients?",
+        "a": "Yes — we're remote-first and have worked with clients across 14 countries. We support both English and Arabic, and we'll align on a schedule that works across time zones."
+      },
+      "q9": {
+        "q": "How do we get started?",
+        "a": "Book a free 30-minute call. We'll talk through your goals and, if it's a fit, send a proposal within a couple of days. Simple as that."
+      }
+    },
+    "cta": {
+      "title": "Still have a question?",
+      "description": "We're happy to help. Book a call or send us a message.",
+      "button": "Book a Call"
+    },
+    "crumbs": {
+      "home": "Home",
+      "current": "FAQ"
+    }
   }
 }

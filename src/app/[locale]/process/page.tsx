@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 
 export const metadata: Metadata = {
   title: "Our Process — How We Work | Sanad Production",
@@ -9,35 +10,43 @@ export const metadata: Metadata = {
   },
 };
 
-export default function ProcessPage() {
+export default async function ProcessPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+  const t = await getTranslations("Process");
+
   return (
     <main>
       <header className="page-hero" data-screen-label="Process Hero">
         <div className="wrap">
           <div className="crumbs">
-            <Link href="/">Home</Link>
+            <Link href="/">{t("crumbs.home")}</Link>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M9 6l6 6-6 6" />
             </svg>
-            <span>Process</span>
+            <span>{t("crumbs.current")}</span>
           </div>
-          <span className="eyebrow">How we work</span>
-          <h1>A clear path from <span className="it or">idea to launch</span></h1>
-          <p>No black boxes. Every engagement follows the same proven journey — so you always know what&apos;s happening and what&apos;s next.</p>
+          <span className="eyebrow">{t("hero.eyebrow")}</span>
+          <h1>{t.rich("hero.title", { accent: (chunks) => <span className="it or">{chunks}</span> })}</h1>
+          <p>{t("hero.description")}</p>
         </div>
       </header>
 
       <section className="pad bg-white">
         <div className="wrap">
           <div className="proc-vert">
-            <div className="pv-step reveal"><div className="pv-num">01</div><div className="pv-body"><h3>Initial Consultation</h3><p>A free discovery call to understand your goals, challenges and timeline — and whether we&apos;re the right fit. No pressure, just clarity.</p></div></div>
-            <div className="pv-step reveal"><div className="pv-num">02</div><div className="pv-body"><h3>Understanding Requirements</h3><p>We dig into your market, audience and competitors, then define scope, success metrics and deliverables in a clear brief.</p></div></div>
-            <div className="pv-step reveal"><div className="pv-num">03</div><div className="pv-body"><h3>Strategy &amp; Planning</h3><p>We shape positioning, messaging and a roadmap that turns insight into a concrete plan — with milestones everyone agrees on.</p></div></div>
-            <div className="pv-step reveal"><div className="pv-num">04</div><div className="pv-body"><h3>Design</h3><p>We craft the identity, product or content — exploring directions, then refining the chosen one down to the smallest detail.</p></div></div>
-            <div className="pv-step reveal"><div className="pv-num">05</div><div className="pv-body"><h3>Development / Production</h3><p>We build and produce the final assets — websites, apps, brand systems or campaigns — engineered to perform and easy to maintain.</p></div></div>
-            <div className="pv-step reveal"><div className="pv-num">06</div><div className="pv-body"><h3>Review &amp; Refinement</h3><p>You review, we refine. Structured feedback rounds keep things moving without endless revisions or scope creep.</p></div></div>
-            <div className="pv-step reveal"><div className="pv-num">07</div><div className="pv-body"><h3>Launch</h3><p>We ship — coordinating the rollout so everything goes live smoothly, on time, and with momentum behind it.</p></div></div>
-            <div className="pv-step reveal"><div className="pv-num">08</div><div className="pv-body"><h3>Support &amp; Optimization</h3><p>After launch we measure, learn and optimize — helping you keep building on what&apos;s working long after go-live.</p></div></div>
+            <div className="pv-step reveal"><div className="pv-num">01</div><div className="pv-body"><h3>{t("steps.consultation.title")}</h3><p>{t("steps.consultation.description")}</p></div></div>
+            <div className="pv-step reveal"><div className="pv-num">02</div><div className="pv-body"><h3>{t("steps.requirements.title")}</h3><p>{t("steps.requirements.description")}</p></div></div>
+            <div className="pv-step reveal"><div className="pv-num">03</div><div className="pv-body"><h3>{t("steps.strategy.title")}</h3><p>{t("steps.strategy.description")}</p></div></div>
+            <div className="pv-step reveal"><div className="pv-num">04</div><div className="pv-body"><h3>{t("steps.design.title")}</h3><p>{t("steps.design.description")}</p></div></div>
+            <div className="pv-step reveal"><div className="pv-num">05</div><div className="pv-body"><h3>{t("steps.development.title")}</h3><p>{t("steps.development.description")}</p></div></div>
+            <div className="pv-step reveal"><div className="pv-num">06</div><div className="pv-body"><h3>{t("steps.review.title")}</h3><p>{t("steps.review.description")}</p></div></div>
+            <div className="pv-step reveal"><div className="pv-num">07</div><div className="pv-body"><h3>{t("steps.launch.title")}</h3><p>{t("steps.launch.description")}</p></div></div>
+            <div className="pv-step reveal"><div className="pv-num">08</div><div className="pv-body"><h3>{t("steps.support.title")}</h3><p>{t("steps.support.description")}</p></div></div>
           </div>
         </div>
       </section>
@@ -46,8 +55,8 @@ export default function ProcessPage() {
       <section className="pad bg-off">
         <div className="wrap">
           <div className="sec-head center reveal">
-            <span className="eyebrow">How it feels to work with us</span>
-            <h2>Principles we <span className="it or">never</span> break</h2>
+            <span className="eyebrow">{t("principles.eyebrow")}</span>
+            <h2>{t.rich("principles.title", { accent: (chunks) => <span className="it or">{chunks}</span> })}</h2>
           </div>
           <div className="val-grid">
             <div className="val-card reveal d1">
@@ -57,8 +66,8 @@ export default function ProcessPage() {
                   <path d="M12 6v6l4 2" />
                 </svg>
               </div>
-              <h3>On time, every time</h3>
-              <p>Clear milestones and honest timelines. We&apos;d rather under-promise and over-deliver than miss a date.</p>
+              <h3>{t("principles.items.onTime.title")}</h3>
+              <p>{t("principles.items.onTime.description")}</p>
             </div>
             <div className="val-card reveal d2">
               <div className="vi">
@@ -67,8 +76,8 @@ export default function ProcessPage() {
                   <path d="M4 21c0-4 4-6 8-6s8 2 8 6" />
                 </svg>
               </div>
-              <h3>Senior people only</h3>
-              <p>You work directly with the people doing the work — no handoffs to junior teams behind the scenes.</p>
+              <h3>{t("principles.items.senior.title")}</h3>
+              <p>{t("principles.items.senior.description")}</p>
             </div>
             <div className="val-card reveal d3">
               <div className="vi">
@@ -77,8 +86,8 @@ export default function ProcessPage() {
                   <path d="M3 20h18" />
                 </svg>
               </div>
-              <h3>Built to perform</h3>
-              <p>Beautiful is the baseline. Everything we ship is measured against real business outcomes.</p>
+              <h3>{t("principles.items.perform.title")}</h3>
+              <p>{t("principles.items.perform.description")}</p>
             </div>
           </div>
         </div>
@@ -87,10 +96,10 @@ export default function ProcessPage() {
       <section className="contact pad">
         <div className="wrap" style={{ textAlign: "center", position: "relative", zIndex: 2 }}>
           <div className="reveal">
-            <h2 style={{ color: "#fff", fontSize: "clamp(2rem,4vw,3rem)", maxWidth: "20ch", margin: "0 auto 18px" }}>Ready to start your journey?</h2>
-            <p style={{ color: "rgba(255,255,255,.75)", maxWidth: "44ch", margin: "0 auto 30px" }}>Book a free consultation and let&apos;s map your project together.</p>
+            <h2 style={{ color: "#fff", fontSize: "clamp(2rem,4vw,3rem)", maxWidth: "20ch", margin: "0 auto 18px" }}>{t("cta.title")}</h2>
+            <p style={{ color: "rgba(255,255,255,.75)", maxWidth: "44ch", margin: "0 auto 30px" }}>{t("cta.description")}</p>
             <Link href="/contact" className="btn btn-primary btn-arrow" style={{ margin: "0 auto" }}>
-              Book a Call <span className="circ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M7 17L17 7M17 7H8M17 7v9" /></svg></span>
+              {t("cta.button")} <span className="circ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M7 17L17 7M17 7H8M17 7v9" /></svg></span>
             </Link>
           </div>
         </div>
