@@ -70,5 +70,175 @@
     "messageSuffix": ".",
     "decline": "Decline",
     "accept": "Accept"
+  },
+  "Home": {
+    "common": {
+      "learnMore": "Learn more"
+    },
+    "hero": {
+      "availability": "Available for new projects — 2026",
+      "title": "We build brands<br></br>people <remember>remember</remember>.",
+      "subtitle": "Sanad Production is a creative studio crafting standout apps, websites, social presence and strategy for ambitious brands. Less noise, more signal.",
+      "cta": {
+        "primary": "Book a Call",
+        "secondary": "View Our Work"
+      },
+      "meta": {
+        "projects": "Projects shipped",
+        "retention": "Client retention",
+        "yearsSuffix": "yrs",
+        "craft": "In the craft"
+      },
+      "visual": {
+        "appDesign": "App Design",
+        "webDesign": "Web Design",
+        "strategy": "Strategy"
+      },
+      "ringText": "SANAD • CREATIVE STUDIO • "
+    },
+    "marquee": {
+      "appDesign": "App Design",
+      "webDesign": "Web Design",
+      "socialMedia": "Social Media Management",
+      "marketingStrategy": "Marketing Strategy",
+      "branding": "Branding",
+      "uiUx": "UI/UX"
+    },
+    "services": {
+      "eyebrow": "What we do",
+      "title": "Services <accent>we provide</accent>",
+      "cta": "All Services",
+      "items": {
+        "appDesign": {
+          "title": "App Design",
+          "description": "Intuitive, beautiful mobile products — from first wireframe to a polished, ship-ready UI your users love."
+        },
+        "webDesign": {
+          "title": "Web Design",
+          "description": "Fast, conversion-focused websites with a premium edge. Designed to be remembered and built to perform."
+        },
+        "socialMedia": {
+          "title": "Social Media Management",
+          "description": "Always-on content, community and campaigns that grow your audience and keep your brand top of feed."
+        },
+        "marketingStrategy": {
+          "title": "Marketing Strategy",
+          "description": "Positioning, messaging and growth roadmaps grounded in research — so every move compounds over time."
+        }
+      }
+    },
+    "stats": {
+      "projects": "Projects Delivered",
+      "brands": "Brands Partnered",
+      "years": "Years of Craft",
+      "retention": "Client Retention"
+    },
+    "portfolio": {
+      "eyebrow": "Selected work",
+      "title": "Brands we've <accent>shaped</accent>",
+      "description": "A look at recent identity, product and growth work. Hover to preview — click to open the full case study.",
+      "cta": "View All Projects",
+      "tags": {
+        "appDesign": "App Design",
+        "webDesign": "Web Design",
+        "branding": "Branding",
+        "socialMedia": "Social Media",
+        "marketingStrategy": "Marketing Strategy"
+      },
+      "items": {
+        "miso": {
+          "title": "Miso & Morning",
+          "category": "Café Branding"
+        },
+        "haven": {
+          "title": "Haven & Hill",
+          "category": "Real Estate Advisory"
+        },
+        "signal": {
+          "title": "Signal Vault",
+          "category": "Cybersecurity SaaS"
+        }
+      }
+    },
+    "process": {
+      "eyebrow": "How we work",
+      "title": "A clear path from <accent>idea to launch</accent>",
+      "cta": "See Our Full Process",
+      "steps": {
+        "discover": {
+          "title": "Discover",
+          "description": "We dig into your goals, market and audience to find the real opportunity."
+        },
+        "strategize": {
+          "title": "Strategize",
+          "description": "We shape positioning and a roadmap that turns insight into direction."
+        },
+        "design": {
+          "title": "Design",
+          "description": "We craft the identity, product and content — refined down to the detail."
+        },
+        "launch": {
+          "title": "Launch",
+          "description": "We ship, measure and optimize so momentum keeps building after go-live."
+        }
+      }
+    },
+    "testimonials": {
+      "eyebrow": "Kind words",
+      "title": "What our <accent>clients</accent> say"
+    },
+    "pricing": {
+      "eyebrow": "Pricing",
+      "title": "Plans that scale <accent>with you</accent>",
+      "viewPlan": "View Plan",
+      "periods": {
+        "project": "/ project",
+        "month": "/ month"
+      },
+      "cards": {
+        "starter": {
+          "name": "Starter",
+          "description": "For founders who need a sharp brand foundation, fast.",
+          "features": {
+            "logo": "Logo & brand mark",
+            "system": "Core color & type system",
+            "website": "1-page website"
+          }
+        },
+        "growth": {
+          "badge": "Most Popular",
+          "name": "Growth",
+          "description": "A full brand + digital presence built to convert.",
+          "features": {
+            "starter": "Everything in Starter",
+            "siteOrApp": "Multi-page site or app UI",
+            "social": "3 months social management"
+          }
+        },
+        "scale": {
+          "name": "Scale",
+          "description": "An embedded creative partner for established brands.",
+          "features": {
+            "growth": "Everything in Growth",
+            "team": "Dedicated team",
+            "content": "Always-on content engine"
+          }
+        }
+      },
+      "custom": {
+        "prefix": "Need something custom?",
+        "link": "Request a tailored quote →"
+      }
+    },
+    "cta": {
+      "eyebrow": "Let's talk",
+      "title": "Let's work <accent>together</accent>",
+      "description": "Tell us about your brand and where you want to take it. We'll get back within one business day to book a call.",
+      "channels": {
+        "call": "Book a Call",
+        "whatsapp": "WhatsApp",
+        "email": "Email"
+      }
+    }
   }
 }
