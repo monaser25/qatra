@@ -1,4 +1,5 @@
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Metadata } from "next";
 import { FullContactForm } from "@/components/FullContactForm";
 
@@ -10,23 +11,31 @@ export const metadata: Metadata = {
   },
 };
 
-export default function ContactPage() {
+export default async function ContactPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+  const t = await getTranslations("Contact");
+
   return (
     <section className="contact" style={{ padding: "160px 0 100px" }} data-screen-label="Contact">
       <div className="wrap contact-grid">
         <div className="contact-copy reveal">
           <div className="crumbs">
-            <Link href="/">Home</Link>
+            <Link href="/">{t("crumbs.home")}</Link>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M9 6l6 6-6 6" />
             </svg>
-            <span>Start Your Project</span>
+            <span>{t("crumbs.current")}</span>
           </div>
-          <span className="eyebrow">Let&apos;s talk</span>
+          <span className="eyebrow">{t("hero.eyebrow")}</span>
           <h2>
-            Start your <span className="it or">project</span>
+            {t.rich("hero.title", { accent: (chunks) => <span className="it or">{chunks}</span> })}
           </h2>
-          <p>Tell us what you&apos;re building and where you want to take it. We reply within one business day to book your call.</p>
+          <p>{t("hero.description")}</p>
           <div className="contact-list">
             <div className="ci">
               <span className="ic">
@@ -39,7 +48,7 @@ export default function ContactPage() {
                 <b>
                   <a href="mailto:hello@sanadproduction.com">hello@sanadproduction.com</a>
                 </b>
-                <span>Email us anytime</span>
+                <span>{t("info.email.label")}</span>
               </div>
             </div>
             <div className="ci">
@@ -49,8 +58,8 @@ export default function ContactPage() {
                 </svg>
               </span>
               <div>
-                <b>+1 (415) 555-0148</b>
-                <span>Mon–Fri, 9am–6pm</span>
+                <b>{t("info.phone.value")}</b>
+                <span>{t("info.phone.label")}</span>
               </div>
             </div>
             <div className="ci">
@@ -61,8 +70,8 @@ export default function ContactPage() {
                 </svg>
               </span>
               <div>
-                <b>Remote-first · Worldwide</b>
-                <span>HQ in New York, USA</span>
+                <b>{t("info.hq.title")}</b>
+                <span>{t("info.hq.label")}</span>
               </div>
             </div>
           </div>
@@ -71,14 +80,14 @@ export default function ContactPage() {
               <svg viewBox="0 0 24 24" fill="currentColor">
                 <path d="M.1 24l1.7-6.2A11.9 11.9 0 1112 24a11.8 11.8 0 01-5.7-1.5L.1 24zM6.6 20l.4.2a9.9 9.9 0 005 1.4 9.9 9.9 0 10-9.9-9.9 9.9 9.9 0 001.5 5.2l.3.4-1 3.6 3.6-.9zm11.4-5.5c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.5.2-.6.8-.8 1-.3.2-.5 0a8 8 0 01-2.4-1.5 9 9 0 01-1.6-2c-.2-.3 0-.4.1-.6l.4-.4.3-.5a.5.5 0 000-.5l-.8-1.9c-.2-.5-.4-.4-.5-.4h-.5a.9.9 0 00-.7.3 2.8 2.8 0 00-.9 2.1A4.9 4.9 0 009 12.3a11 11 0 004.2 3.7c2 .9 2 .6 2.4.5a2.5 2.5 0 001.6-1.1 2 2 0 00.2-1.1c-.1-.2-.3-.2-.5-.3z" />
               </svg>{" "}
-              WhatsApp
+              {t("chips.whatsapp")}
             </a>
             <a href="mailto:hello@sanadproduction.com" className="cc-chip">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
                 <rect x="2" y="4" width="20" height="16" rx="2" />
                 <path d="M22 6l-10 7L2 6" />
               </svg>{" "}
-              Email
+              {t("chips.email")}
             </a>
             <a href="#" className="cc-chip">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
@@ -86,7 +95,7 @@ export default function ContactPage() {
                 <circle cx="12" cy="12" r="4" />
                 <circle cx="17.5" cy="6.5" r="1" fill="currentColor" />
               </svg>{" "}
-              Instagram
+              {t("chips.instagram")}
             </a>
           </div>
         </div>

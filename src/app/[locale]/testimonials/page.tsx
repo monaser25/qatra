@@ -1,4 +1,5 @@
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Metadata } from "next";
 import { CountUp } from "@/components/CountUp";
 
@@ -10,23 +11,31 @@ export const metadata: Metadata = {
   },
 };
 
-export default function TestimonialsPage() {
+export default async function TestimonialsPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+  const t = await getTranslations("Testimonials");
+
   return (
     <>
       <header className="page-hero" data-screen-label="Testimonials Hero">
         <div className="wrap">
           <div className="crumbs">
-            <Link href="/">Home</Link>
+            <Link href="/">{t("crumbs.home")}</Link>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M9 6l6 6-6 6" />
             </svg>
-            <span>Testimonials</span>
+            <span>{t("crumbs.current")}</span>
           </div>
-          <span className="eyebrow">Kind words</span>
+          <span className="eyebrow">{t("hero.eyebrow")}</span>
           <h1>
-            Trusted by brands that <span className="it or">don&apos;t settle</span>
+            {t.rich("hero.title", { accent: (chunks) => <span className="it or">{chunks}</span> })}
           </h1>
-          <p>Real results from real partners. Here&apos;s what it&apos;s like to work with Sanad Production.</p>
+          <p>{t("hero.description")}</p>
         </div>
       </header>
 
@@ -43,7 +52,7 @@ export default function TestimonialsPage() {
             }}
             className="reveal"
           >
-            Brands we&apos;ve partnered with
+            {t("brands")}
           </p>
           <div className="logo-strip reveal">
             <div className="logo-chip">MISO &amp; MORNING</div>
@@ -63,21 +72,21 @@ export default function TestimonialsPage() {
               <div className="num">
                 <span className="or">2×</span>
               </div>
-              <div className="lbl">Weekend covers — Miso &amp; Morning</div>
+              <div className="lbl">{t("stats.s1")}</div>
             </div>
             <div className="stat reveal d2">
               <div className="num">
                 <span className="or">3×</span>
               </div>
-              <div className="lbl">Qualified leads — Haven &amp; Hill</div>
+              <div className="lbl">{t("stats.s2")}</div>
             </div>
             <div className="stat reveal d3">
               <CountUp target={41} suffix="%" />
-              <div className="lbl">Conversion lift — Signal Vault</div>
+              <div className="lbl">{t("stats.s3")}</div>
             </div>
             <div className="stat reveal d4">
               <CountUp target={98} suffix="%" />
-              <div className="lbl">Client retention rate</div>
+              <div className="lbl">{t("stats.s4")}</div>
             </div>
           </div>
         </div>
@@ -86,118 +95,118 @@ export default function TestimonialsPage() {
       <section className="pad bg-off">
         <div className="wrap">
           <div className="sec-head center reveal">
-            <span className="eyebrow">In their words</span>
+            <span className="eyebrow">{t("quotes.eyebrow")}</span>
             <h2>
-              What our <span className="it or">clients</span> say
+              {t.rich("quotes.title", { accent: (chunks) => <span className="it or">{chunks}</span> })}
             </h2>
           </div>
           <div className="tst-mason reveal">
             <div className="tst-card">
               <div className="tst-stars">★★★★★</div>
               <p className="tst-quote">
-                <span className="mark">“</span>Sanad rebuilt our café brand from scratch and our weekend covers doubled within two months. They just get hospitality.<span className="mark">”</span>
+                {t.rich("quotes.items.maya.quote", { mark: (chunks) => <span className="mark">{chunks}</span> })}
               </p>
               <div className="tst-by">
                 <div className="tst-av ph">
                   <div className="ph-label" style={{ fontSize: ".55rem" }}>
-                    avatar
+                    {t("quotes.items.maya.avatar")}
                   </div>
                 </div>
                 <div>
-                  <b>Maya R.</b>
-                  <span>Owner</span>
+                  <b>{t("quotes.items.maya.name")}</b>
+                  <span>{t("quotes.items.maya.role")}</span>
                 </div>
-                <span className="brand">Miso &amp; Morning</span>
+                <span className="brand">{t("quotes.items.maya.brand")}</span>
               </div>
             </div>
             <div className="tst-card">
               <div className="tst-stars">★★★★★</div>
               <p className="tst-quote">
-                <span className="mark">“</span>The strategy work alone paid for itself. Our listings now feel like a luxury brand, not a real-estate flyer — and the right buyers are finally finding us.<span className="mark">”</span>
+                {t.rich("quotes.items.daniel.quote", { mark: (chunks) => <span className="mark">{chunks}</span> })}
               </p>
               <div className="tst-by">
                 <div className="tst-av ph">
                   <div className="ph-label" style={{ fontSize: ".55rem" }}>
-                    avatar
+                    {t("quotes.items.daniel.avatar")}
                   </div>
                 </div>
                 <div>
-                  <b>Daniel K.</b>
-                  <span>Managing Partner</span>
+                  <b>{t("quotes.items.daniel.name")}</b>
+                  <span>{t("quotes.items.daniel.role")}</span>
                 </div>
-                <span className="brand">Haven &amp; Hill</span>
+                <span className="brand">{t("quotes.items.daniel.brand")}</span>
               </div>
             </div>
             <div className="tst-card">
               <div className="tst-stars">★★★★★</div>
               <p className="tst-quote">
-                <span className="mark">“</span>They translated a complex security product into a dashboard our customers actually understand. Conversions are up 41%.<span className="mark">”</span>
+                {t.rich("quotes.items.priya.quote", { mark: (chunks) => <span className="mark">{chunks}</span> })}
               </p>
               <div className="tst-by">
                 <div className="tst-av ph">
                   <div className="ph-label" style={{ fontSize: ".55rem" }}>
-                    avatar
+                    {t("quotes.items.priya.avatar")}
                   </div>
                 </div>
                 <div>
-                  <b>Priya N.</b>
-                  <span>VP Product</span>
+                  <b>{t("quotes.items.priya.name")}</b>
+                  <span>{t("quotes.items.priya.role")}</span>
                 </div>
-                <span className="brand">Signal Vault</span>
+                <span className="brand">{t("quotes.items.priya.brand")}</span>
               </div>
             </div>
             <div className="tst-card">
               <div className="tst-stars">★★★★★</div>
               <p className="tst-quote">
-                <span className="mark">“</span>Responsive, sharp and genuinely creative. Working with Sanad feels like having an in-house studio without the overhead.<span className="mark">”</span>
+                {t.rich("quotes.items.omar.quote", { mark: (chunks) => <span className="mark">{chunks}</span> })}
               </p>
               <div className="tst-by">
                 <div className="tst-av ph">
                   <div className="ph-label" style={{ fontSize: ".55rem" }}>
-                    avatar
+                    {t("quotes.items.omar.avatar")}
                   </div>
                 </div>
                 <div>
-                  <b>Omar S.</b>
-                  <span>Founder</span>
+                  <b>{t("quotes.items.omar.name")}</b>
+                  <span>{t("quotes.items.omar.role")}</span>
                 </div>
-                <span className="brand">Northbeam</span>
+                <span className="brand">{t("quotes.items.omar.brand")}</span>
               </div>
             </div>
             <div className="tst-card">
               <div className="tst-stars">★★★★★</div>
               <p className="tst-quote">
-                <span className="mark">“</span>Every detail was considered. Our customers noticed the new brand the day it launched — we look like the company we always wanted to be.<span className="mark">”</span>
+                {t.rich("quotes.items.lena.quote", { mark: (chunks) => <span className="mark">{chunks}</span> })}
               </p>
               <div className="tst-by">
                 <div className="tst-av ph">
                   <div className="ph-label" style={{ fontSize: ".55rem" }}>
-                    avatar
+                    {t("quotes.items.lena.avatar")}
                   </div>
                 </div>
                 <div>
-                  <b>Lena T.</b>
-                  <span>Marketing Lead</span>
+                  <b>{t("quotes.items.lena.name")}</b>
+                  <span>{t("quotes.items.lena.role")}</span>
                 </div>
-                <span className="brand">Atlas &amp; Co</span>
+                <span className="brand">{t("quotes.items.lena.brand")}</span>
               </div>
             </div>
             <div className="tst-card">
               <div className="tst-stars">★★★★★</div>
               <p className="tst-quote">
-                <span className="mark">“</span>Fast, collaborative and always a step ahead. They didn&apos;t just deliver designs — they delivered a clearer way to think about our brand.<span className="mark">”</span>
+                {t.rich("quotes.items.marcus.quote", { mark: (chunks) => <span className="mark">{chunks}</span> })}
               </p>
               <div className="tst-by">
                 <div className="tst-av ph">
                   <div className="ph-label" style={{ fontSize: ".55rem" }}>
-                    avatar
+                    {t("quotes.items.marcus.avatar")}
                   </div>
                 </div>
                 <div>
-                  <b>Marcus D.</b>
-                  <span>CEO</span>
+                  <b>{t("quotes.items.marcus.name")}</b>
+                  <span>{t("quotes.items.marcus.role")}</span>
                 </div>
-                <span className="brand">Verano</span>
+                <span className="brand">{t("quotes.items.marcus.brand")}</span>
               </div>
             </div>
           </div>
@@ -208,10 +217,10 @@ export default function TestimonialsPage() {
         <div className="wrap" style={{ textAlign: "center", position: "relative", zIndex: 2 }}>
           <div className="reveal">
             <h2 style={{ color: "#fff", fontSize: "clamp(2rem,4vw,3rem)", maxWidth: "22ch", margin: "0 auto 18px" }}>
-              Become our next success story
+              {t("cta.title")}
             </h2>
             <Link href="/contact" className="btn btn-primary btn-arrow" style={{ margin: "18px auto 0" }}>
-              Book a Call{" "}
+              {t("cta.button")}{" "}
               <span className="circ">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
                   <path d="M7 17L17 7M17 7H8M17 7v9" />

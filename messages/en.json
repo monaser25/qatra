@@ -588,5 +588,250 @@
       "home": "Home",
       "current": "FAQ"
     }
+  },
+  "Pricing": {
+    "hero": {
+      "eyebrow": "Pricing",
+      "title": "Plans that scale <accent>with you</accent>",
+      "description": "Clear starting points for every stage. Need something tailored? Every plan can be customized — just ask."
+    },
+    "plans": {
+      "starter": {
+        "name": "Starter",
+        "desc": "For founders who need a sharp brand foundation, fast.",
+        "price": "$2.4k",
+        "period": "/ project",
+        "features": {
+          "logo": "Logo & brand mark",
+          "color": "Core color & type system",
+          "website": "1-page website",
+          "social": "Social profile setup",
+          "socialOngoing": "Ongoing social management",
+          "strategist": "Dedicated strategist"
+        },
+        "cta": "Get Started"
+      },
+      "growth": {
+        "badge": "Most Popular",
+        "name": "Growth",
+        "desc": "A full brand + digital presence built to convert.",
+        "price": "$6.8k",
+        "period": "/ project",
+        "features": {
+          "starter": "Everything in Starter",
+          "multi": "Multi-page website or app UI",
+          "guidelines": "Full brand guidelines",
+          "social": "3 months social management",
+          "launch": "Launch campaign assets",
+          "strategist": "Dedicated strategist"
+        },
+        "cta": "Get Started"
+      },
+      "scale": {
+        "name": "Scale",
+        "desc": "An embedded creative partner for established brands.",
+        "price": "$12k",
+        "period": "/ month",
+        "features": {
+          "growth": "Everything in Growth",
+          "team": "Dedicated design + strategy team",
+          "content": "Always-on content engine",
+          "roadmaps": "Quarterly growth roadmaps",
+          "priority": "Priority turnaround",
+          "strategist": "Dedicated strategist"
+        },
+        "cta": "Get Started"
+      },
+      "note": "Every project is unique. <link>Request a custom quote →</link> and we'll tailor a plan to your goals and budget."
+    },
+    "faq": {
+      "eyebrow": "Good to know",
+      "title": "Pricing <accent>questions</accent>",
+      "items": {
+        "q1": {
+          "q": "What's not included in these prices?",
+          "a": "Third-party costs like premium fonts, stock imagery, paid ad spend and hosting are billed at cost and always agreed upfront — no surprises."
+        },
+        "q2": {
+          "q": "Do you offer payment plans?",
+          "a": "Yes. Project work is typically split 50% to start and 50% on delivery. Retainers like Scale are billed monthly."
+        },
+        "q3": {
+          "q": "Can I upgrade later?",
+          "a": "Always. Many clients start with Starter or Growth and move into a Scale retainer once they see the impact."
+        }
+      },
+      "note": "See more in our <link>full FAQ →</link>"
+    },
+    "crumbs": {
+      "home": "Home",
+      "current": "Pricing"
+    }
+  },
+  "Contact": {
+    "hero": {
+      "eyebrow": "Let's talk",
+      "title": "Start your <accent>project</accent>",
+      "description": "Tell us what you're building and where you want to take it. We reply within one business day to book your call."
+    },
+    "info": {
+      "email": {
+        "label": "Email us anytime"
+      },
+      "phone": {
+        "value": "+1 (415) 555-0148",
+        "label": "Mon–Fri, 9am–6pm"
+      },
+      "hq": {
+        "title": "Remote-first · Worldwide",
+        "label": "HQ in New York, USA"
+      }
+    },
+    "chips": {
+      "whatsapp": "WhatsApp",
+      "email": "Email",
+      "instagram": "Instagram"
+    },
+    "form": {
+      "honeypot": "Leave this field blank",
+      "labels": {
+        "name": "Name",
+        "email": "Email",
+        "phone": "Phone",
+        "company": "Company",
+        "service": "Service",
+        "budget": "Budget range",
+        "timeline": "Timeline",
+        "message": "Project description",
+        "links": "Reference links",
+        "attachments": "Attachments"
+      },
+      "placeholders": {
+        "name": "Jane Doe",
+        "email": "jane@brand.com",
+        "phone": "+1 (000) 000-0000",
+        "company": "Your company",
+        "message": "Tell us about your project, goals and any context that helps…",
+        "links": "Behance, a site you like, your current site…"
+      },
+      "options": {
+        "select": "Select…",
+        "services": {
+          "appDesign": "App Design",
+          "webDesign": "Web Design",
+          "socialMedia": "Social Media Management",
+          "marketing": "Marketing Strategy",
+          "branding": "Branding",
+          "uiux": "UI/UX Design",
+          "landing": "Landing Page",
+          "ecommerce": "E-commerce",
+          "redesign": "Website Redesign",
+          "graphic": "Graphic Design",
+          "fullBrand": "Full Brand Package"
+        },
+        "budget": {
+          "b1": "Under $3k",
+          "b2": "$3k – $7k",
+          "b3": "$7k – $15k",
+          "b4": "$15k – $30k",
+          "b5": "$30k+"
+        },
+        "timeline": {
+          "t1": "ASAP",
+          "t2": "Within 1 month",
+          "t3": "1–3 months",
+          "t4": "3+ months",
+          "t5": "Just exploring"
+        }
+      },
+      "errors": {
+        "name": "Please enter your name.",
+        "email": "Enter a valid email.",
+        "service": "Please choose a service.",
+        "message": "Tell us a bit about your project."
+      },
+      "files": {
+        "selected": "{count} file(s) selected",
+        "empty": "Click to upload or drag files here",
+        "hint": "Allowed: PDF, DOC, DOCX, PNG, JPG, WebP, ZIP · Max 10MB per file · Files are scanned for security."
+      },
+      "recaptcha": "Protected by reCAPTCHA & honeypot. <placeholder>[ reCAPTCHA widget placeholder ]</placeholder>",
+      "submit": "Send & Book a Call",
+      "success": "Thanks! We've received your request and will reply within one business day."
+    },
+    "crumbs": {
+      "home": "Home",
+      "current": "Start Your Project"
+    }
+  },
+  "Testimonials": {
+    "hero": {
+      "eyebrow": "Kind words",
+      "title": "Trusted by brands that <accent>don't settle</accent>",
+      "description": "Real results from real partners. Here's what it's like to work with Sanad Production."
+    },
+    "brands": "Brands we've partnered with",
+    "stats": {
+      "s1": "Weekend covers — Miso & Morning",
+      "s2": "Qualified leads — Haven & Hill",
+      "s3": "Conversion lift — Signal Vault",
+      "s4": "Client retention rate"
+    },
+    "quotes": {
+      "eyebrow": "In their words",
+      "title": "What our <accent>clients</accent> say",
+      "items": {
+        "maya": {
+          "quote": "<mark>“</mark>Sanad rebuilt our café brand from scratch and our weekend covers doubled within two months. They just get hospitality.<mark>”</mark>",
+          "name": "Maya R.",
+          "role": "Owner",
+          "brand": "Miso & Morning",
+          "avatar": "avatar"
+        },
+        "daniel": {
+          "quote": "<mark>“</mark>The strategy work alone paid for itself. Our listings now feel like a luxury brand, not a real-estate flyer — and the right buyers are finally finding us.<mark>”</mark>",
+          "name": "Daniel K.",
+          "role": "Managing Partner",
+          "brand": "Haven & Hill",
+          "avatar": "avatar"
+        },
+        "priya": {
+          "quote": "<mark>“</mark>They translated a complex security product into a dashboard our customers actually understand. Conversions are up 41%.<mark>”</mark>",
+          "name": "Priya N.",
+          "role": "VP Product",
+          "brand": "Signal Vault",
+          "avatar": "avatar"
+        },
+        "omar": {
+          "quote": "<mark>“</mark>Responsive, sharp and genuinely creative. Working with Sanad feels like having an in-house studio without the overhead.<mark>”</mark>",
+          "name": "Omar S.",
+          "role": "Founder",
+          "brand": "Northbeam",
+          "avatar": "avatar"
+        },
+        "lena": {
+          "quote": "<mark>“</mark>Every detail was considered. Our customers noticed the new brand the day it launched — we look like the company we always wanted to be.<mark>”</mark>",
+          "name": "Lena T.",
+          "role": "Marketing Lead",
+          "brand": "Atlas & Co",
+          "avatar": "avatar"
+        },
+        "marcus": {
+          "quote": "<mark>“</mark>Fast, collaborative and always a step ahead. They didn't just deliver designs — they delivered a clearer way to think about our brand.<mark>”</mark>",
+          "name": "Marcus D.",
+          "role": "CEO",
+          "brand": "Verano",
+          "avatar": "avatar"
+        }
+      }
+    },
+    "cta": {
+      "title": "Become our next success story",
+      "button": "Book a Call"
+    },
+    "crumbs": {
+      "home": "Home",
+      "current": "Testimonials"
+    }
   }
 }

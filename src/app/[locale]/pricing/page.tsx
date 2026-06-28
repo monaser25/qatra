@@ -1,4 +1,5 @@
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { FaqAccordion } from "@/components/FaqAccordion";
 import { Metadata } from "next";
 
@@ -10,19 +11,27 @@ export const metadata: Metadata = {
   },
 };
 
-export default function PricingPage() {
+export default async function PricingPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+  const t = await getTranslations("Pricing");
+
   const faqItems = [
     {
-      q: "What's not included in these prices?",
-      a: "Third-party costs like premium fonts, stock imagery, paid ad spend and hosting are billed at cost and always agreed upfront — no surprises.",
+      q: t("faq.items.q1.q"),
+      a: t("faq.items.q1.a"),
     },
     {
-      q: "Do you offer payment plans?",
-      a: "Yes. Project work is typically split 50% to start and 50% on delivery. Retainers like Scale are billed monthly.",
+      q: t("faq.items.q2.q"),
+      a: t("faq.items.q2.a"),
     },
     {
-      q: "Can I upgrade later?",
-      a: "Always. Many clients start with Starter or Growth and move into a Scale retainer once they see the impact.",
+      q: t("faq.items.q3.q"),
+      a: t("faq.items.q3.a"),
     },
   ];
 
@@ -31,17 +40,17 @@ export default function PricingPage() {
       <header className="page-hero" data-screen-label="Pricing Hero">
         <div className="wrap">
           <div className="crumbs">
-            <Link href="/">Home</Link>
+            <Link href="/">{t("crumbs.home")}</Link>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M9 6l6 6-6 6" />
             </svg>
-            <span>Pricing</span>
+            <span>{t("crumbs.current")}</span>
           </div>
-          <span className="eyebrow">Pricing</span>
+          <span className="eyebrow">{t("hero.eyebrow")}</span>
           <h1>
-            Plans that scale <span className="it or">with you</span>
+            {t.rich("hero.title", { accent: (chunks) => <span className="it or">{chunks}</span> })}
           </h1>
-          <p>Clear starting points for every stage. Need something tailored? Every plan can be customized — just ask.</p>
+          <p>{t("hero.description")}</p>
         </div>
       </header>
 
@@ -49,11 +58,11 @@ export default function PricingPage() {
         <div className="wrap">
           <div className="price-grid">
             <div className="price-card reveal d1">
-              <h3>Starter</h3>
-              <p className="desc">For founders who need a sharp brand foundation, fast.</p>
+              <h3>{t("plans.starter.name")}</h3>
+              <p className="desc">{t("plans.starter.desc")}</p>
               <div className="price-amt">
-                <span className="v">$2.4k</span>
-                <span className="per">/ project</span>
+                <span className="v">{t("plans.starter.price")}</span>
+                <span className="per">{t("plans.starter.period")}</span>
               </div>
               <ul className="price-feats">
                 <li>
@@ -62,7 +71,7 @@ export default function PricingPage() {
                       <path d="M5 12l5 5L20 7" />
                     </svg>
                   </span>
-                  Logo &amp; brand mark
+                  {t("plans.starter.features.logo")}
                 </li>
                 <li>
                   <span className="ck">
@@ -70,7 +79,7 @@ export default function PricingPage() {
                       <path d="M5 12l5 5L20 7" />
                     </svg>
                   </span>
-                  Core color &amp; type system
+                  {t("plans.starter.features.color")}
                 </li>
                 <li>
                   <span className="ck">
@@ -78,7 +87,7 @@ export default function PricingPage() {
                       <path d="M5 12l5 5L20 7" />
                     </svg>
                   </span>
-                  1-page website
+                  {t("plans.starter.features.website")}
                 </li>
                 <li>
                   <span className="ck">
@@ -86,7 +95,7 @@ export default function PricingPage() {
                       <path d="M5 12l5 5L20 7" />
                     </svg>
                   </span>
-                  Social profile setup
+                  {t("plans.starter.features.social")}
                 </li>
                 <li className="off">
                   <span className="ck">
@@ -94,7 +103,7 @@ export default function PricingPage() {
                       <path d="M5 12l5 5L20 7" />
                     </svg>
                   </span>
-                  Ongoing social management
+                  {t("plans.starter.features.socialOngoing")}
                 </li>
                 <li className="off">
                   <span className="ck">
@@ -102,21 +111,21 @@ export default function PricingPage() {
                       <path d="M5 12l5 5L20 7" />
                     </svg>
                   </span>
-                  Dedicated strategist
+                  {t("plans.starter.features.strategist")}
                 </li>
               </ul>
               <Link href="/contact" className="btn btn-ghost">
-                Get Started
+                {t("plans.starter.cta")}
               </Link>
             </div>
 
             <div className="price-card pop reveal d2">
-              <span className="price-badge">Most Popular</span>
-              <h3>Growth</h3>
-              <p className="desc">A full brand + digital presence built to convert.</p>
+              <span className="price-badge">{t("plans.growth.badge")}</span>
+              <h3>{t("plans.growth.name")}</h3>
+              <p className="desc">{t("plans.growth.desc")}</p>
               <div className="price-amt">
-                <span className="v">$6.8k</span>
-                <span className="per">/ project</span>
+                <span className="v">{t("plans.growth.price")}</span>
+                <span className="per">{t("plans.growth.period")}</span>
               </div>
               <ul className="price-feats">
                 <li>
@@ -125,7 +134,7 @@ export default function PricingPage() {
                       <path d="M5 12l5 5L20 7" />
                     </svg>
                   </span>
-                  Everything in Starter
+                  {t("plans.growth.features.starter")}
                 </li>
                 <li>
                   <span className="ck">
@@ -133,7 +142,7 @@ export default function PricingPage() {
                       <path d="M5 12l5 5L20 7" />
                     </svg>
                   </span>
-                  Multi-page website or app UI
+                  {t("plans.growth.features.multi")}
                 </li>
                 <li>
                   <span className="ck">
@@ -141,7 +150,7 @@ export default function PricingPage() {
                       <path d="M5 12l5 5L20 7" />
                     </svg>
                   </span>
-                  Full brand guidelines
+                  {t("plans.growth.features.guidelines")}
                 </li>
                 <li>
                   <span className="ck">
@@ -149,7 +158,7 @@ export default function PricingPage() {
                       <path d="M5 12l5 5L20 7" />
                     </svg>
                   </span>
-                  3 months social management
+                  {t("plans.growth.features.social")}
                 </li>
                 <li>
                   <span className="ck">
@@ -157,7 +166,7 @@ export default function PricingPage() {
                       <path d="M5 12l5 5L20 7" />
                     </svg>
                   </span>
-                  Launch campaign assets
+                  {t("plans.growth.features.launch")}
                 </li>
                 <li className="off">
                   <span className="ck">
@@ -165,20 +174,20 @@ export default function PricingPage() {
                       <path d="M5 12l5 5L20 7" />
                     </svg>
                   </span>
-                  Dedicated strategist
+                  {t("plans.growth.features.strategist")}
                 </li>
               </ul>
               <Link href="/contact" className="btn btn-primary">
-                Get Started
+                {t("plans.growth.cta")}
               </Link>
             </div>
 
             <div className="price-card reveal d3">
-              <h3>Scale</h3>
-              <p className="desc">An embedded creative partner for established brands.</p>
+              <h3>{t("plans.scale.name")}</h3>
+              <p className="desc">{t("plans.scale.desc")}</p>
               <div className="price-amt">
-                <span className="v">$12k</span>
-                <span className="per">/ month</span>
+                <span className="v">{t("plans.scale.price")}</span>
+                <span className="per">{t("plans.scale.period")}</span>
               </div>
               <ul className="price-feats">
                 <li>
@@ -187,7 +196,7 @@ export default function PricingPage() {
                       <path d="M5 12l5 5L20 7" />
                     </svg>
                   </span>
-                  Everything in Growth
+                  {t("plans.scale.features.growth")}
                 </li>
                 <li>
                   <span className="ck">
@@ -195,7 +204,7 @@ export default function PricingPage() {
                       <path d="M5 12l5 5L20 7" />
                     </svg>
                   </span>
-                  Dedicated design + strategy team
+                  {t("plans.scale.features.team")}
                 </li>
                 <li>
                   <span className="ck">
@@ -203,7 +212,7 @@ export default function PricingPage() {
                       <path d="M5 12l5 5L20 7" />
                     </svg>
                   </span>
-                  Always-on content engine
+                  {t("plans.scale.features.content")}
                 </li>
                 <li>
                   <span className="ck">
@@ -211,7 +220,7 @@ export default function PricingPage() {
                       <path d="M5 12l5 5L20 7" />
                     </svg>
                   </span>
-                  Quarterly growth roadmaps
+                  {t("plans.scale.features.roadmaps")}
                 </li>
                 <li>
                   <span className="ck">
@@ -219,7 +228,7 @@ export default function PricingPage() {
                       <path d="M5 12l5 5L20 7" />
                     </svg>
                   </span>
-                  Priority turnaround
+                  {t("plans.scale.features.priority")}
                 </li>
                 <li>
                   <span className="ck">
@@ -227,16 +236,16 @@ export default function PricingPage() {
                       <path d="M5 12l5 5L20 7" />
                     </svg>
                   </span>
-                  Dedicated strategist
+                  {t("plans.scale.features.strategist")}
                 </li>
               </ul>
               <Link href="/contact" className="btn btn-ghost">
-                Get Started
+                {t("plans.scale.cta")}
               </Link>
             </div>
           </div>
           <p className="price-note reveal">
-            Every project is unique. <Link href="/contact">Request a custom quote &rarr;</Link> and we&apos;ll tailor a plan to your goals and budget.
+            {t.rich("plans.note", { link: (chunks) => <Link href="/contact">{chunks}</Link> })}
           </p>
         </div>
       </section>
@@ -244,14 +253,14 @@ export default function PricingPage() {
       <section className="pad-sm bg-off">
         <div className="wrap">
           <div className="sec-head center reveal">
-            <span className="eyebrow">Good to know</span>
+            <span className="eyebrow">{t("faq.eyebrow")}</span>
             <h2>
-              Pricing <span className="it or">questions</span>
+              {t.rich("faq.title", { accent: (chunks) => <span className="it or">{chunks}</span> })}
             </h2>
           </div>
           <FaqAccordion items={faqItems} />
           <p className="price-note reveal">
-            See more in our <Link href="/faq">full FAQ &rarr;</Link>
+            {t.rich("faq.note", { link: (chunks) => <Link href="/faq">{chunks}</Link> })}
           </p>
         </div>
       </section>
