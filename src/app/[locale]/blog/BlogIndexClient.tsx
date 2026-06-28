@@ -2,33 +2,35 @@
 
 import type { FormEvent } from "react";
 import { useState } from "react";
-
-const filters = [
-  "All",
-  "Web Design",
-  "App Design",
-  "Branding",
-  "Social Media",
-  "Marketing",
-  "UI/UX",
-  "Case Studies",
-  "Business Growth",
-];
+import { useTranslations } from "next-intl";
 
 export function BlogToolbar() {
+  const t = useTranslations("Blog");
   const [activeFilter, setActiveFilter] = useState("All");
+
+  const localizedFilters = [
+    { id: "All", label: t("toolbar.filters.all") },
+    { id: "Web Design", label: t("toolbar.filters.webDesign") },
+    { id: "App Design", label: t("toolbar.filters.appDesign") },
+    { id: "Branding", label: t("toolbar.filters.branding") },
+    { id: "Social Media", label: t("toolbar.filters.socialMedia") },
+    { id: "Marketing", label: t("toolbar.filters.marketing") },
+    { id: "UI/UX", label: t("toolbar.filters.uiux") },
+    { id: "Case Studies", label: t("toolbar.filters.caseStudies") },
+    { id: "Business Growth", label: t("toolbar.filters.businessGrowth") },
+  ];
 
   return (
     <div className="blog-toolbar reveal">
       <div className="filters" id="blogFilter">
-        {filters.map((filter) => (
+        {localizedFilters.map((f) => (
           <button
-            className={`filter-btn${activeFilter === filter ? " active" : ""}`}
-            key={filter}
-            onClick={() => setActiveFilter(filter)}
+            className={`filter-btn${activeFilter === f.id ? " active" : ""}`}
+            key={f.id}
+            onClick={() => setActiveFilter(f.id)}
             type="button"
           >
-            {filter}
+            {f.label}
           </button>
         ))}
       </div>
@@ -37,13 +39,14 @@ export function BlogToolbar() {
           <circle cx="11" cy="11" r="7" />
           <path d="M21 21l-4-4" />
         </svg>
-        <input type="search" placeholder="Search articles…" />
+        <input type="search" placeholder={t("toolbar.searchPlaceholder")} />
       </div>
     </div>
   );
 }
 
 export function NewsletterSignup() {
+  const t = useTranslations("Blog");
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
 
@@ -63,7 +66,7 @@ export function NewsletterSignup() {
         onChange={(event) => setEmail(event.target.value)}
       />
       <button type="submit" className="btn btn-primary">
-        {subscribed ? "Subscribed ✓" : "Subscribe"}
+        {subscribed ? t("newsletter.subscribed") : t("newsletter.subscribe")}
       </button>
     </form>
   );

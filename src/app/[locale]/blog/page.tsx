@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
+import { setRequestLocale, getTranslations } from "next-intl/server";
 import { BlogToolbar, NewsletterSignup } from "./BlogIndexClient";
 import "./blog.css";
 
@@ -11,23 +12,27 @@ export const metadata: Metadata = {
   },
 };
 
-export default function BlogPage() {
+export default async function BlogPage({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+  const t = await getTranslations("Blog");
+
   return (
     <>
       <header className="page-hero" data-screen-label="Blog Hero">
         <div className="wrap">
           <div className="crumbs">
-            <Link href="/">Home</Link>
+            <Link href="/">{t("crumbs.home")}</Link>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M9 6l6 6-6 6" />
             </svg>
-            <span>Blog</span>
+            <span>{t("crumbs.blog")}</span>
           </div>
-          <span className="eyebrow">The journal</span>
+          <span className="eyebrow">{t("eyebrow")}</span>
           <h1>
-            Insights on brand, <span className="it or">design &amp; growth</span>
+            {t.rich("title", { it: (chunks) => <span className="it or">{chunks}</span> })}
           </h1>
-          <p>Practical thinking from the studio — on building brands people remember.</p>
+          <p>{t("description")}</p>
         </div>
       </header>
 
@@ -46,18 +51,18 @@ export default function BlogPage() {
               </div>
             </div>
             <div className="bf-body">
-              <span className="cat-pill">Branding</span>
-              <h3>Why the best brands say less — and how to find your one clear idea</h3>
-              <p>Most brands try to say everything and end up saying nothing. Here&apos;s the editing process we use to find the single idea a brand should own.</p>
+              <span className="cat-pill">{t("featured.pill")}</span>
+              <h3>{t("featured.title")}</h3>
+              <p>{t("featured.description")}</p>
               <div className="blog-meta">
-                <span>By Sanad Studio</span>
+                <span>{t("featured.by")}Sanad Studio</span>
                 <span className="dotc"></span>
                 <span>Jun 4, 2026</span>
                 <span className="dotc"></span>
-                <span>6 min read</span>
+                <span>{t("featured.readTime")}</span>
               </div>
               <Link href="/blog/why-brands-say-less" className="btn btn-primary btn-sm" style={{ marginTop: "22px" }}>
-                Read Article
+                {t("featured.readArticle")}
               </Link>
             </div>
           </article>
@@ -71,13 +76,13 @@ export default function BlogPage() {
                 </div>
               </div>
               <div className="bc-body">
-                <span className="cat-pill">Web Design</span>
-                <h4>7 signs your website is quietly costing you customers</h4>
-                <p>Small UX issues add up. Here&apos;s what to audit first.</p>
+                <span className="cat-pill">{t("cards.c1.pill")}</span>
+                <h4>{t("cards.c1.title")}</h4>
+                <p>{t("cards.c1.description")}</p>
                 <div className="blog-meta">
                   <span>May 28, 2026</span>
                   <span className="dotc"></span>
-                  <span>5 min</span>
+                  <span>{t("cards.c1.readTime")}</span>
                 </div>
               </div>
             </Link>
@@ -88,13 +93,13 @@ export default function BlogPage() {
                 </div>
               </div>
               <div className="bc-body">
-                <span className="cat-pill">App Design</span>
-                <h4>Designing onboarding that users actually finish</h4>
-                <p>The first 60 seconds decide everything. Make them count.</p>
+                <span className="cat-pill">{t("cards.c2.pill")}</span>
+                <h4>{t("cards.c2.title")}</h4>
+                <p>{t("cards.c2.description")}</p>
                 <div className="blog-meta">
                   <span>May 20, 2026</span>
                   <span className="dotc"></span>
-                  <span>7 min</span>
+                  <span>{t("cards.c2.readTime")}</span>
                 </div>
               </div>
             </Link>
@@ -105,13 +110,13 @@ export default function BlogPage() {
                 </div>
               </div>
               <div className="bc-body">
-                <span className="cat-pill">Social Media</span>
-                <h4>A simple content system small teams can actually keep up with</h4>
-                <p>Consistency beats virality. Here&apos;s a framework that lasts.</p>
+                <span className="cat-pill">{t("cards.c3.pill")}</span>
+                <h4>{t("cards.c3.title")}</h4>
+                <p>{t("cards.c3.description")}</p>
                 <div className="blog-meta">
                   <span>May 12, 2026</span>
                   <span className="dotc"></span>
-                  <span>4 min</span>
+                  <span>{t("cards.c3.readTime")}</span>
                 </div>
               </div>
             </Link>
@@ -122,13 +127,13 @@ export default function BlogPage() {
                 </div>
               </div>
               <div className="bc-body">
-                <span className="cat-pill">Case Studies</span>
-                <h4>How a café doubled weekend covers with a rebrand</h4>
-                <p>A behind-the-scenes look at the Miso &amp; Morning project.</p>
+                <span className="cat-pill">{t("cards.c4.pill")}</span>
+                <h4>{t("cards.c4.title")}</h4>
+                <p>{t("cards.c4.description")}</p>
                 <div className="blog-meta">
                   <span>May 3, 2026</span>
                   <span className="dotc"></span>
-                  <span>8 min</span>
+                  <span>{t("cards.c4.readTime")}</span>
                 </div>
               </div>
             </Link>
@@ -139,13 +144,13 @@ export default function BlogPage() {
                 </div>
               </div>
               <div className="bc-body">
-                <span className="cat-pill">Marketing</span>
-                <h4>Positioning 101: how to sound different from your competitors</h4>
-                <p>If you sound like everyone else, you&apos;ll be priced like them too.</p>
+                <span className="cat-pill">{t("cards.c5.pill")}</span>
+                <h4>{t("cards.c5.title")}</h4>
+                <p>{t("cards.c5.description")}</p>
                 <div className="blog-meta">
                   <span>Apr 24, 2026</span>
                   <span className="dotc"></span>
-                  <span>6 min</span>
+                  <span>{t("cards.c5.readTime")}</span>
                 </div>
               </div>
             </Link>
@@ -156,13 +161,13 @@ export default function BlogPage() {
                 </div>
               </div>
               <div className="bc-body">
-                <span className="cat-pill">Business Growth</span>
-                <h4>When is the right time to invest in branding?</h4>
-                <p>Earlier than you think — but not for the reasons you&apos;d expect.</p>
+                <span className="cat-pill">{t("cards.c6.pill")}</span>
+                <h4>{t("cards.c6.title")}</h4>
+                <p>{t("cards.c6.description")}</p>
                 <div className="blog-meta">
                   <span>Apr 15, 2026</span>
                   <span className="dotc"></span>
-                  <span>5 min</span>
+                  <span>{t("cards.c6.readTime")}</span>
                 </div>
               </div>
             </Link>
@@ -172,8 +177,8 @@ export default function BlogPage() {
           <div style={{ marginTop: "54px" }} className="reveal">
             <div className="news">
               <div className="nz">
-                <h3>Get the studio newsletter</h3>
-                <p>One practical idea on brand and growth, every other week. No spam, unsubscribe anytime.</p>
+                <h3>{t("newsletter.title")}</h3>
+                <p>{t("newsletter.description")}</p>
               </div>
               <NewsletterSignup />
             </div>

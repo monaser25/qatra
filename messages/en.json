@@ -984,11 +984,25 @@
       }
     },
     "facts": {
-      "type": { "label": "Type", "value": "Branding · Social" },
-      "industry": { "label": "Industry", "value": "Hospitality / F&B" },
-      "duration": { "label": "Duration", "value": "6 weeks" },
-      "year": { "label": "Year" },
-      "services": { "label": "Services", "value": "Identity, Content" }
+      "type": {
+        "label": "Type",
+        "value": "Branding · Social"
+      },
+      "industry": {
+        "label": "Industry",
+        "value": "Hospitality / F&B"
+      },
+      "duration": {
+        "label": "Duration",
+        "value": "6 weeks"
+      },
+      "year": {
+        "label": "Year"
+      },
+      "services": {
+        "label": "Services",
+        "value": "Identity, Content"
+      }
     },
     "challenge": {
       "eyebrow": "The challenge",
@@ -1077,11 +1091,25 @@
       }
     },
     "facts": {
-      "type": { "label": "Type", "value": "Branding · Strategy" },
-      "industry": { "label": "Industry", "value": "Real Estate" },
-      "duration": { "label": "Duration", "value": "8 weeks" },
-      "year": { "label": "Year" },
-      "services": { "label": "Services", "value": "Identity, Positioning" }
+      "type": {
+        "label": "Type",
+        "value": "Branding · Strategy"
+      },
+      "industry": {
+        "label": "Industry",
+        "value": "Real Estate"
+      },
+      "duration": {
+        "label": "Duration",
+        "value": "8 weeks"
+      },
+      "year": {
+        "label": "Year"
+      },
+      "services": {
+        "label": "Services",
+        "value": "Identity, Positioning"
+      }
     },
     "challenge": {
       "eyebrow": "The challenge",
@@ -1176,11 +1204,25 @@
       }
     },
     "facts": {
-      "type": { "label": "Type", "value": "App · Web · Brand" },
-      "industry": { "label": "Industry", "value": "Cybersecurity SaaS" },
-      "duration": { "label": "Duration", "value": "10 weeks" },
-      "year": { "label": "Year" },
-      "services": { "label": "Services", "value": "UI/UX, Web, Brand" }
+      "type": {
+        "label": "Type",
+        "value": "App · Web · Brand"
+      },
+      "industry": {
+        "label": "Industry",
+        "value": "Cybersecurity SaaS"
+      },
+      "duration": {
+        "label": "Duration",
+        "value": "10 weeks"
+      },
+      "year": {
+        "label": "Year"
+      },
+      "services": {
+        "label": "Services",
+        "value": "UI/UX, Web, Brand"
+      }
     },
     "challenge": {
       "eyebrow": "The challenge",
@@ -1250,5 +1292,165 @@
     "label": "Dynamic Visual Immersion:",
     "on": "On",
     "off": "Off"
+  },
+  "Blog": {
+    "crumbs": {
+      "home": "Home",
+      "blog": "Blog"
+    },
+    "eyebrow": "The journal",
+    "title": "Insights on brand, <it>design & growth</it>",
+    "description": "Practical thinking from the studio — on building brands people remember.",
+    "toolbar": {
+      "filters": {
+        "all": "All",
+        "webDesign": "Web Design",
+        "appDesign": "App Design",
+        "branding": "Branding",
+        "socialMedia": "Social Media",
+        "marketing": "Marketing",
+        "uiux": "UI/UX",
+        "caseStudies": "Case Studies",
+        "businessGrowth": "Business Growth"
+      },
+      "searchPlaceholder": "Search articles…"
+    },
+    "featured": {
+      "pill": "Branding",
+      "title": "Why the best brands say less — and how to find your one clear idea",
+      "description": "Most brands try to say everything and end up saying nothing. Here's the editing process we use to find the single idea a brand should own.",
+      "by": "By ",
+      "readTime": "6 min read",
+      "readArticle": "Read Article"
+    },
+    "cards": {
+      "c1": {
+        "pill": "Web Design",
+        "title": "7 signs your website is quietly costing you customers",
+        "description": "Small UX issues add up. Here's what to audit first.",
+        "readTime": "5 min"
+      },
+      "c2": {
+        "pill": "App Design",
+        "title": "Designing onboarding that users actually finish",
+        "description": "The first 60 seconds decide everything. Make them count.",
+        "readTime": "7 min"
+      },
+      "c3": {
+        "pill": "Social Media",
+        "title": "A simple content system small teams can actually keep up with",
+        "description": "Consistency beats virality. Here's a framework that lasts.",
+        "readTime": "4 min"
+      },
+      "c4": {
+        "pill": "Case Studies",
+        "title": "How a café doubled weekend covers with a rebrand",
+        "description": "A behind-the-scenes look at the Miso & Morning project.",
+        "readTime": "8 min"
+      },
+      "c5": {
+        "pill": "Marketing",
+        "title": "Positioning 101: how to sound different from your competitors",
+        "description": "If you sound like everyone else, you'll be priced like them too.",
+        "readTime": "6 min"
+      },
+      "c6": {
+        "pill": "Business Growth",
+        "title": "When is the right time to invest in branding?",
+        "description": "Earlier than you think — but not for the reasons you'd expect.",
+        "readTime": "5 min"
+      }
+    },
+    "newsletter": {
+      "title": "Get the studio newsletter",
+      "description": "One practical idea on brand and growth, every other week. No spam, unsubscribe anytime.",
+      "subscribe": "Subscribe",
+      "subscribed": "Subscribed ✓"
+    }
+  },
+  "BlogPost": {
+    "crumbs": {
+      "home": "Home",
+      "blog": "Blog",
+      "branding": "Branding"
+    },
+    "pill": "Branding",
+    "title": "Why the best brands say less — and how to find your one clear idea",
+    "readTime": "6 min read",
+    "content": {
+      "p1": "Most brands try to say everything about themselves at once. The result is noise — a homepage that lists ten features, a tagline that could belong to any competitor, and an audience that remembers none of it.",
+      "p2": "The brands you actually remember do the opposite. They pick <it>one</it> idea and commit to it relentlessly. Here's how we help clients find theirs.",
+      "h2_1": "Start by writing down everything — then delete most of it",
+      "p3": "In our first workshop, we ask teams to list every value, feature and differentiator they can think of. It's not unusual to fill three whiteboards. That's the easy part. The real work is the editing.",
+      "quote": "If everything is important, nothing is. A brand's job is to choose.",
+      "p4": "We group the list into themes, then force a ranking. Not \"which is true?\" — almost all of them are true — but \"which is <it>uniquely</it> true, and which would the audience care about most?\"",
+      "h2_2": "Find the idea only you can own",
+      "p5": "The sweet spot sits where three circles overlap:",
+      "li1": "<strong>True to you</strong> — something you can genuinely deliver, every time.",
+      "li2": "<strong>Valued by them</strong> — something your audience actively cares about.",
+      "li3": "<strong>Unclaimed by competitors</strong> — a space no one else is convincingly occupying.",
+      "p6": "When you find the idea that lives in all three, everything downstream gets easier. Your messaging writes itself. Your visual direction has a north star. Your team finally agrees on what \"on brand\" means.",
+      "h2_3": "Make the idea impossible to miss",
+      "p7": "Once you've chosen, repeat it everywhere — in the headline, the way you photograph your product, the words your team uses on calls. Consistency is what turns a clever line into a brand people actually remember.",
+      "p8": "That's the whole game: choose one idea, then have the discipline to keep saying it long after you're bored of it. Your audience is just starting to hear it.",
+      "share": "Share"
+    },
+    "related": {
+      "eyebrow": "Keep reading",
+      "title": "Related <it>articles</it>"
+    },
+    "contact": {
+      "title": "Want help finding your one clear idea?",
+      "button": "Book a Call"
+    }
+  },
+  "Privacy": {
+    "crumbs": {
+      "home": "Home",
+      "privacy": "Privacy Policy"
+    },
+    "title": "Privacy Policy",
+    "updated": "Last updated: June 2026",
+    "intro": "Sanad Production (\"we\", \"us\") respects your privacy. This policy explains what data we collect, why, and your rights over it. By using our website you agree to the practices described here.",
+    "h2_1": "1. Information we collect",
+    "p1": "We collect information you provide directly — such as your name, email, phone, company and project details when you submit our contact form — and technical data collected automatically, such as your IP address, browser type, and pages visited.",
+    "li1_1": "<strong>Contact data:</strong> name, email, phone, company.",
+    "li1_2": "<strong>Project data:</strong> service interest, budget, timeline, descriptions and any files you upload.",
+    "li1_3": "<strong>Usage data:</strong> analytics, referral source and UTM parameters.",
+    "h2_2": "2. How we use your information",
+    "p2": "We use your information to respond to enquiries, deliver our services, improve our website, and — only where you've consented — send occasional updates. We do not sell your personal data.",
+    "h2_3": "3. Cookies and tracking",
+    "p3": "We use cookies and similar technologies for analytics and performance. Tracking only activates after you accept via our cookie banner. See our <link>Cookie Policy</link> for details.",
+    "h2_4": "4. Data retention",
+    "p4": "We keep personal data only as long as necessary for the purposes described, or as required by law. You can request deletion at any time.",
+    "h2_5": "5. Your rights",
+    "p5": "Depending on your location, you may have the right to access, correct, export or delete your personal data, and to withdraw consent. To exercise these rights, contact us at ",
+    "h2_6": "6. Security",
+    "p6": "We use industry-standard measures — encryption in transit, access controls and secure file handling — to protect your data. No method is 100% secure, but we take protection seriously.",
+    "h2_7": "7. International users (GDPR)",
+    "p7": "If you're in the EU/EEA, we process your data on the lawful bases of consent and legitimate interest, and honor all applicable GDPR rights.",
+    "h2_8": "8. Contact",
+    "p8": "Questions about this policy? Email "
+  },
+  "Cookies": {
+    "crumbs": {
+      "home": "Home",
+      "cookies": "Cookie Policy"
+    },
+    "title": "Cookie Policy",
+    "updated": "Last updated: June 2026",
+    "intro": "This Cookie Policy explains how Sanad Production uses cookies and similar technologies on our website. We only activate non-essential cookies after you accept via our cookie banner.",
+    "h2_1": "1. What are cookies?",
+    "p1": "Cookies are small text files stored on your device that help websites function and remember your preferences.",
+    "h2_2": "2. Types of cookies we use",
+    "li2_1": "<strong>Essential:</strong> required for the site to work — these are always on.",
+    "li2_2": "<strong>Analytics:</strong> help us understand traffic and improve the site (e.g. Google Analytics 4, Microsoft Clarity). Activated only with consent.",
+    "li2_3": "<strong>Marketing:</strong> measure campaign performance and attribution. Activated only with consent.",
+    "h2_3": "3. Managing your preferences",
+    "p3": "You can accept or decline non-essential cookies via the banner shown on your first visit. You can also clear cookies anytime through your browser settings.",
+    "h2_4": "4. Consent and tracking",
+    "p4": "Analytics and marketing tools respect your cookie choice and only load after consent is given. Declining will not affect core site functionality.",
+    "h2_5": "5. Updates",
+    "p5": "We may update this policy as our practices evolve. Questions? Email "
   }
 }

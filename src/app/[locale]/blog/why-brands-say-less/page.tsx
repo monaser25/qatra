@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
+import { setRequestLocale, getTranslations } from "next-intl/server";
 import "./post.css";
 
 export const metadata: Metadata = {
@@ -10,25 +11,29 @@ export const metadata: Metadata = {
   },
 };
 
-export default function BlogPostPage() {
+export default async function BlogPostPage({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+  const t = await getTranslations("BlogPost");
+
   return (
     <>
       <header className="post-hero bg-white">
         <div className="wrap-sm">
           <div className="post-head">
             <div className="crumbs" style={{ justifyContent: "center", color: "var(--slate-2)" }}>
-              <Link href="/">Home</Link>
+              <Link href="/">{t("crumbs.home")}</Link>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <path d="M9 6l6 6-6 6" />
               </svg>
-              <Link href="/blog">Blog</Link>
+              <Link href="/blog">{t("crumbs.blog")}</Link>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <path d="M9 6l6 6-6 6" />
               </svg>
-              <span>Branding</span>
+              <span>{t("crumbs.branding")}</span>
             </div>
-            <span className="cat-pill">Branding</span>
-            <h1>Why the best brands say less — and how to find your one clear idea</h1>
+            <span className="cat-pill">{t("pill")}</span>
+            <h1>{t("title")}</h1>
             <div className="post-author">
               <div className="av ph">
                 <div className="ph-label" style={{ fontSize: ".5rem" }}>
@@ -37,7 +42,7 @@ export default function BlogPostPage() {
               </div>
               <div className="ai">
                 <b>Sanad Studio</b>
-                <span>Jun 4, 2026 · 6 min read</span>
+                <span>Jun 4, 2026 · {t("readTime")}</span>
               </div>
             </div>
           </div>
@@ -53,22 +58,22 @@ export default function BlogPostPage() {
 
       <article className="pad bg-white">
         <div className="wrap-sm prose">
-          <p>Most brands try to say everything about themselves at once. The result is noise — a homepage that lists ten features, a tagline that could belong to any competitor, and an audience that remembers none of it.</p>
-          <p>The brands you actually remember do the opposite. They pick <em>one</em> idea and commit to it relentlessly. Here&apos;s how we help clients find theirs.</p>
+          <p>{t("content.p1")}</p>
+          <p>{t.rich("content.p2", { it: (chunks) => <em>{chunks}</em> })}</p>
 
-          <h2>Start by writing down everything — then delete most of it</h2>
-          <p>In our first workshop, we ask teams to list every value, feature and differentiator they can think of. It&apos;s not unusual to fill three whiteboards. That&apos;s the easy part. The real work is the editing.</p>
-          <blockquote>If everything is important, nothing is. A brand&apos;s job is to choose.</blockquote>
-          <p>We group the list into themes, then force a ranking. Not &quot;which is true?&quot; — almost all of them are true — but &quot;which is <em>uniquely</em> true, and which would the audience care about most?&quot;</p>
+          <h2>{t("content.h2_1")}</h2>
+          <p>{t("content.p3")}</p>
+          <blockquote>{t("content.quote")}</blockquote>
+          <p>{t.rich("content.p4", { it: (chunks) => <em>{chunks}</em> })}</p>
 
-          <h2>Find the idea only you can own</h2>
-          <p>The sweet spot sits where three circles overlap:</p>
+          <h2>{t("content.h2_2")}</h2>
+          <p>{t("content.p5")}</p>
           <ul>
-            <li><strong>True to you</strong> — something you can genuinely deliver, every time.</li>
-            <li><strong>Valued by them</strong> — something your audience actively cares about.</li>
-            <li><strong>Unclaimed by competitors</strong> — a space no one else is convincingly occupying.</li>
+            <li>{t.rich("content.li1", { strong: (chunks) => <strong>{chunks}</strong> })}</li>
+            <li>{t.rich("content.li2", { strong: (chunks) => <strong>{chunks}</strong> })}</li>
+            <li>{t.rich("content.li3", { strong: (chunks) => <strong>{chunks}</strong> })}</li>
           </ul>
-          <p>When you find the idea that lives in all three, everything downstream gets easier. Your messaging writes itself. Your visual direction has a north star. Your team finally agrees on what &quot;on brand&quot; means.</p>
+          <p>{t("content.p6")}</p>
 
           <div className="ph" style={{ aspectRatio: "16/9" }}>
             <div className="ph-label">
@@ -76,13 +81,13 @@ export default function BlogPostPage() {
             </div>
           </div>
 
-          <h2>Make the idea impossible to miss</h2>
-          <p>Once you&apos;ve chosen, repeat it everywhere — in the headline, the way you photograph your product, the words your team uses on calls. Consistency is what turns a clever line into a brand people actually remember.</p>
-          <p>That&apos;s the whole game: choose one idea, then have the discipline to keep saying it long after you&apos;re bored of it. Your audience is just starting to hear it.</p>
+          <h2>{t("content.h2_3")}</h2>
+          <p>{t("content.p7")}</p>
+          <p>{t("content.p8")}</p>
 
           {/* share */}
           <div className="post-share">
-            <span>Share</span>
+            <span>{t("content.share")}</span>
             <a href="#" aria-label="Share on X">
               <svg viewBox="0 0 24 24" fill="currentColor">
                 <path d="M18.2 2H21l-6.5 7.4L22 22h-6.2l-4.8-6.3L5.5 22H2.7l7-8L2 2h6.3l4.4 5.8L18.2 2zm-1 18h1.5L7.5 3.6H5.9L17.2 20z" />
@@ -107,9 +112,9 @@ export default function BlogPostPage() {
       <section className="pad bg-off">
         <div className="wrap">
           <div className="sec-head center reveal">
-            <span className="eyebrow">Keep reading</span>
+            <span className="eyebrow">{t("related.eyebrow")}</span>
             <h2>
-              Related <span className="it or">articles</span>
+              {t.rich("related.title", { it: (chunks) => <span className="it or">{chunks}</span> })}
             </h2>
           </div>
           <div className="blog-grid">
@@ -168,9 +173,9 @@ export default function BlogPostPage() {
       <section className="contact pad-sm">
         <div className="wrap" style={{ textAlign: "center", position: "relative", zIndex: 2 }}>
           <div className="reveal">
-            <h2 style={{ color: "#fff", fontSize: "clamp(1.7rem,3.4vw,2.5rem)", maxWidth: "24ch", margin: "0 auto 18px" }}>Want help finding your one clear idea?</h2>
+            <h2 style={{ color: "#fff", fontSize: "clamp(1.7rem,3.4vw,2.5rem)", maxWidth: "24ch", margin: "0 auto 18px" }}>{t("contact.title")}</h2>
             <Link href="/contact" className="btn btn-primary btn-arrow" style={{ margin: "8px auto 0" }}>
-              Book a Call{" "}
+              {t("contact.button")}{" "}
               <span className="circ">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
                   <path d="M7 17L17 7M17 7H8M17 7v9" />
