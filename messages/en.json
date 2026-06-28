@@ -887,5 +887,368 @@
     "avatar": "avatar",
     "prev": "Previous",
     "next": "Next"
+  },
+  "Portfolio": {
+    "hero": {
+      "eyebrow": "Selected work",
+      "title": "Brands we've <it>shaped</it>",
+      "description": "A filterable look at recent identity, product, social and growth work. Click any project to open the full case study."
+    },
+    "cta": {
+      "text": "Start Your Project"
+    },
+    "crumbs": {
+      "home": "Home",
+      "work": "Work"
+    }
+  },
+  "PortfolioGrid": {
+    "filters": {
+      "all": "All Work",
+      "branding": "Branding",
+      "web": "Web",
+      "mobile": "Mobile",
+      "uiux": "UI/UX",
+      "social": "Social Media",
+      "strategy": "Marketing Strategy",
+      "graphic": "Graphic Design"
+    },
+    "projects": {
+      "miso": {
+        "title": "Miso & Morning",
+        "category": "All-Day Café · Branding",
+        "tags": {
+          "branding": "Branding",
+          "social": "Social Media"
+        }
+      },
+      "haven": {
+        "title": "Haven & Hill",
+        "category": "Real Estate · Strategy",
+        "tags": {
+          "branding": "Branding",
+          "strategy": "Marketing Strategy",
+          "social": "Social"
+        }
+      },
+      "signal": {
+        "title": "Signal Vault",
+        "category": "Cybersecurity SaaS · App + Web",
+        "tags": {
+          "appDesign": "App Design",
+          "webDesign": "Web Design",
+          "branding": "Branding"
+        }
+      },
+      "slot1": {
+        "title": "Your Project",
+        "category": "Web · UI/UX",
+        "tags": {
+          "web": "Web",
+          "uiux": "UI/UX"
+        },
+        "add": "Add Project"
+      },
+      "slot2": {
+        "title": "Your Project",
+        "category": "Mobile · App",
+        "tags": {
+          "mobile": "Mobile",
+          "uiux": "UI/UX"
+        },
+        "add": "Add Project"
+      },
+      "slot3": {
+        "title": "Your Project",
+        "category": "Graphic Design",
+        "tags": {
+          "graphic": "Graphic Design",
+          "branding": "Branding"
+        },
+        "add": "Add Project"
+      }
+    }
+  },
+  "WorkMiso": {
+    "crumbs": {
+      "home": "Home",
+      "work": "Work"
+    },
+    "hero": {
+      "eyebrow": "All-Day Brunch · Street-Food Café",
+      "description": "A warm, all-day brunch and street-food café that needed an identity as inviting as its menu — and a social presence to match.",
+      "tags": {
+        "t1": "Branding",
+        "t2": "Social Media Management",
+        "t3": "Art Direction"
+      }
+    },
+    "facts": {
+      "type": { "label": "Type", "value": "Branding · Social" },
+      "industry": { "label": "Industry", "value": "Hospitality / F&B" },
+      "duration": { "label": "Duration", "value": "6 weeks" },
+      "year": { "label": "Year" },
+      "services": { "label": "Services", "value": "Identity, Content" }
+    },
+    "challenge": {
+      "eyebrow": "The challenge",
+      "title": "A beloved café that <it>looked</it> like everyone else",
+      "p1": "Miso & Morning had a loyal local following and a genuinely original menu — but its brand didn't reflect any of that. A generic logo, inconsistent signage and a quiet, off-brand Instagram meant new visitors walked past and online discovery stalled.",
+      "p2": "Weekend covers had plateaued, and the team had no system to create content that felt like them."
+    },
+    "objective": {
+      "eyebrow": "The objective",
+      "title": "Make the brand as memorable as the food",
+      "p1": "We set out to build a warm, distinctive identity and a repeatable social system the in-house team could run — turning walk-by curiosity and feed-scrolling into booked tables.",
+      "pills": {
+        "p1": "Stand out on the street",
+        "p2": "Grow weekend covers",
+        "p3": "Own the feed"
+      }
+    },
+    "solution": {
+      "eyebrow": "The solution",
+      "title": "A sunrise palette, a confident wordmark, and a feed with rhythm",
+      "p1": "We grounded the identity in a warm \"first light\" palette and a friendly geometric wordmark, then built a flexible toolkit — menu templates, signage, packaging and a 12-post content framework — so every touchpoint feels unmistakably Miso & Morning."
+    },
+    "role": {
+      "eyebrow": "Our role",
+      "title": "What we <it>delivered</it>",
+      "p1": "An end-to-end engagement, from strategy through to the assets the team uses every day.",
+      "pills": {
+        "p1": "Brand Strategy",
+        "p2": "Logo & Wordmark",
+        "p3": "Color & Type System",
+        "p4": "Menu & Signage",
+        "p5": "Packaging",
+        "p6": "Content Framework",
+        "p7": "3 Months Social Management"
+      }
+    },
+    "results": {
+      "eyebrow": "The outcome",
+      "title": "Results that <it>show up</it> on the floor",
+      "items": {
+        "i1": "Weekend covers, within 2 months",
+        "i2": "Growth in Instagram reach",
+        "i3": "Average review rating post-launch"
+      }
+    },
+    "testimonial": {
+      "quote": "“Sanad rebuilt our café brand from scratch and our weekend covers doubled within two months. They just get hospitality — and they made content we're actually proud to post.”",
+      "role": "Owner, Miso & Morning"
+    },
+    "related": {
+      "eyebrow": "Keep exploring",
+      "title": "Related <it>projects</it>",
+      "haven": {
+        "category": "Real Estate Advisory",
+        "tags": {
+          "t1": "Branding",
+          "t2": "Strategy"
+        }
+      },
+      "signal": {
+        "category": "Cybersecurity SaaS",
+        "tags": {
+          "t1": "App Design",
+          "t2": "Web Design"
+        }
+      }
+    },
+    "cta": {
+      "title": "Have a brand that deserves to be remembered?",
+      "description": "Let's build the identity and the system to grow it. Book a call and tell us about your project.",
+      "button": "Book a Call"
+    }
+  },
+  "WorkHaven": {
+    "crumbs": {
+      "home": "Home",
+      "work": "Work"
+    },
+    "hero": {
+      "eyebrow": "Boutique Real Estate Advisory",
+      "description": "A boutique advisory selling high-end homes that needed to feel like a luxury brand — refined, trustworthy, and unmistakably premium.",
+      "tags": {
+        "t1": "Branding",
+        "t2": "Marketing Strategy",
+        "t3": "Social Media"
+      }
+    },
+    "facts": {
+      "type": { "label": "Type", "value": "Branding · Strategy" },
+      "industry": { "label": "Industry", "value": "Real Estate" },
+      "duration": { "label": "Duration", "value": "8 weeks" },
+      "year": { "label": "Year" },
+      "services": { "label": "Services", "value": "Identity, Positioning" }
+    },
+    "challenge": {
+      "eyebrow": "The challenge",
+      "title": "A premium service with a <it>discount-flyer</it> look",
+      "p1": "Haven & Hill had a loyal local following and a genuinely original menu — but its brand didn't reflect any of that. A generic logo, inconsistent signage and a quiet, off-brand Instagram meant new visitors walked past and online discovery stalled.",
+      "p2": "Their marketing wasn't attracting the high-intent buyers their listings deserved."
+    },
+    "objective": {
+      "eyebrow": "The objective",
+      "title": "Look as premium as the portfolio",
+      "p1": "We set out to reposition Haven & Hill as a boutique authority — a refined identity and a clear marketing strategy aimed squarely at high-intent buyers and sellers.",
+      "pills": {
+        "p1": "Signal premium",
+        "p2": "Attract high-intent buyers",
+        "p3": "Build trust"
+      }
+    },
+    "solution": {
+      "eyebrow": "The solution",
+      "title": "A quiet-luxury identity and a buyer-first strategy",
+      "p1": "We built a restrained forest-and-gold identity with an elegant serif-meets-geometric system, then defined messaging pillars and a content strategy — so brochures, listings and social all feel like one considered, premium brand."
+    },
+    "role": {
+      "eyebrow": "Our role",
+      "title": "What we <it>delivered</it>",
+      "p1": "An end-to-end engagement, from strategy through to the assets the team uses every day.",
+      "pills": {
+        "p1": "Brand Strategy",
+        "p2": "Positioning & Messaging",
+        "p3": "Logo & Identity",
+        "p4": "Listing & Brochure System",
+        "p5": "Marketing Strategy",
+        "p6": "Social Playbook"
+      }
+    },
+    "results": {
+      "eyebrow": "The outcome",
+      "title": "Results that <it>move</it> the pipeline",
+      "items": {
+        "i1": "More qualified inbound enquiries",
+        "i2": "Faster average time-to-offer",
+        "i3": "Increase in average listing value"
+      }
+    },
+    "testimonial": {
+      "quote": "“The strategy work alone paid for itself. Our listings now feel like a luxury brand, not a real-estate flyer — and the right buyers are finally finding us.”",
+      "role": "Managing Partner, Haven & Hill"
+    },
+    "related": {
+      "eyebrow": "Keep exploring",
+      "title": "Related <it>projects</it>",
+      "miso": {
+        "category": "All-Day Café",
+        "tags": {
+          "t1": "Branding",
+          "t2": "Social"
+        }
+      },
+      "signal": {
+        "category": "Cybersecurity SaaS",
+        "tags": {
+          "t1": "App Design",
+          "t2": "Web Design"
+        }
+      },
+      "haven": {
+        "category": "Real Estate Advisory",
+        "tags": {
+          "t1": "Branding",
+          "t2": "Strategy"
+        }
+      }
+    },
+    "cta": {
+      "title": "Have a brand that deserves to be remembered?",
+      "description": "Let's build the identity and the system to grow it. Book a call and tell us about your project.",
+      "button": "Book a Call"
+    }
+  },
+  "WorkSignal": {
+    "crumbs": {
+      "home": "Home",
+      "work": "Work"
+    },
+    "hero": {
+      "eyebrow": "Cybersecurity SaaS Platform",
+      "description": "A powerful security platform with a complex story — it needed a clear, trustworthy product experience and a brand that earned confidence at a glance.",
+      "tags": {
+        "t1": "App Design",
+        "t2": "Web Design",
+        "t3": "Branding"
+      }
+    },
+    "facts": {
+      "type": { "label": "Type", "value": "App · Web · Brand" },
+      "industry": { "label": "Industry", "value": "Cybersecurity SaaS" },
+      "duration": { "label": "Duration", "value": "10 weeks" },
+      "year": { "label": "Year" },
+      "services": { "label": "Services", "value": "UI/UX, Web, Brand" }
+    },
+    "challenge": {
+      "eyebrow": "The challenge",
+      "title": "A powerful product no one could <it>understand</it>",
+      "p1": "Signal Vault had a loyal local following and a genuinely original menu — but its brand didn't reflect any of that. A generic logo, inconsistent signage and a quiet, off-brand Instagram meant new visitors walked past and online discovery stalled.",
+      "p2": "Trial-to-paid conversion was stalling at a critical growth stage."
+    },
+    "objective": {
+      "eyebrow": "The objective",
+      "title": "Make security feel clear and trustworthy",
+      "p1": "We set out to redesign the dashboard for clarity, rebuild the marketing site around the core value, and craft a brand system that signals trust — turning trials into paying customers.",
+      "pills": {
+        "p1": "Clarify the UI",
+        "p2": "Lift conversion",
+        "p3": "Earn trust"
+      }
+    },
+    "solution": {
+      "eyebrow": "The solution",
+      "title": "A calm dark UI, a sharper site, and a brand built on trust",
+      "p1": "We designed a focused, dark dashboard with a clear information hierarchy, rebuilt the marketing site around one sharp value story, and created a confident brand system in electric blue — so the product feels as trustworthy as it is powerful."
+    },
+    "role": {
+      "eyebrow": "Our role",
+      "title": "What we <it>delivered</it>",
+      "p1": "An end-to-end engagement, from strategy through to the assets the team uses every day.",
+      "pills": {
+        "p1": "Product UX/UI",
+        "p2": "Dashboard Design",
+        "p3": "Marketing Website",
+        "p4": "Brand Identity",
+        "p5": "Design System",
+        "p6": "Iconography"
+      }
+    },
+    "results": {
+      "eyebrow": "The outcome",
+      "title": "Results that <it>convert</it>",
+      "items": {
+        "i1": "Increase in trial-to-paid conversion",
+        "i2": "Faster task completion in-app",
+        "i3": "Drop in onboarding support tickets"
+      }
+    },
+    "testimonial": {
+      "quote": "“They translated a complex security product into a dashboard our customers actually understand. Conversions are up 41%.”",
+      "role": "VP Product, Signal Vault"
+    },
+    "related": {
+      "eyebrow": "Keep exploring",
+      "title": "Related <it>projects</it>",
+      "haven": {
+        "category": "Real Estate Advisory",
+        "tags": {
+          "t1": "Branding",
+          "t2": "Strategy"
+        }
+      }
+    },
+    "cta": {
+      "title": "Have a brand that deserves to be remembered?",
+      "description": "Let's build the identity and the system to grow it. Book a call and tell us about your project.",
+      "button": "Book a Call"
+    }
+  },
+  "ThemeToggle": {
+    "label": "Dynamic Visual Immersion:",
+    "on": "On",
+    "off": "Off"
   }
 }

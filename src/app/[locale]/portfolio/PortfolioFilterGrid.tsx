@@ -1,20 +1,22 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
+import { useTranslations } from "next-intl";
 
 export default function PortfolioFilterGrid() {
   const [activeFilter, setActiveFilter] = useState("all");
+  const t = useTranslations("PortfolioGrid");
 
   const filters = [
-    { id: "all", label: "All Work" },
-    { id: "branding", label: "Branding" },
-    { id: "web", label: "Web" },
-    { id: "mobile", label: "Mobile" },
-    { id: "uiux", label: "UI/UX" },
-    { id: "social", label: "Social Media" },
-    { id: "strategy", label: "Marketing Strategy" },
-    { id: "graphic", label: "Graphic Design" },
+    { id: "all", label: t("filters.all") },
+    { id: "branding", label: t("filters.branding") },
+    { id: "web", label: t("filters.web") },
+    { id: "mobile", label: t("filters.mobile") },
+    { id: "uiux", label: t("filters.uiux") },
+    { id: "social", label: t("filters.social") },
+    { id: "strategy", label: t("filters.strategy") },
+    { id: "graphic", label: t("filters.graphic") },
   ];
 
   const projects = [
@@ -32,16 +34,16 @@ export default function PortfolioFilterGrid() {
             </div>
           </div>
           <div className="pf-rest">
-            <span className="pt">Miso &amp; Morning</span>
-            <span className="ct">All-Day Café · Branding</span>
+            <span className="pt">{t("projects.miso.title")}</span>
+            <span className="ct">{t("projects.miso.category")}</span>
           </div>
           <div className="pf-overlay">
             <div className="tags">
-              <span className="tag">Branding</span>
-              <span className="tag">Social Media</span>
+              <span className="tag">{t("projects.miso.tags.branding")}</span>
+              <span className="tag">{t("projects.miso.tags.social")}</span>
             </div>
             <h3>
-              Miso &amp; Morning{" "}
+              {t("projects.miso.title")}{" "}
               <span className="arr">
                 <svg viewBox="0 0 24 24" width="20" fill="none" stroke="currentColor" strokeWidth="2.4">
                   <path d="M7 17L17 7M17 7H8M17 7v9" />
@@ -66,17 +68,17 @@ export default function PortfolioFilterGrid() {
             </div>
           </div>
           <div className="pf-rest">
-            <span className="pt">Haven &amp; Hill</span>
-            <span className="ct">Real Estate · Strategy</span>
+            <span className="pt">{t("projects.haven.title")}</span>
+            <span className="ct">{t("projects.haven.category")}</span>
           </div>
           <div className="pf-overlay">
             <div className="tags">
-              <span className="tag">Branding</span>
-              <span className="tag">Marketing Strategy</span>
-              <span className="tag">Social</span>
+              <span className="tag">{t("projects.haven.tags.branding")}</span>
+              <span className="tag">{t("projects.haven.tags.strategy")}</span>
+              <span className="tag">{t("projects.haven.tags.social")}</span>
             </div>
             <h3>
-              Haven &amp; Hill{" "}
+              {t("projects.haven.title")}{" "}
               <span className="arr">
                 <svg viewBox="0 0 24 24" width="20" fill="none" stroke="currentColor" strokeWidth="2.4">
                   <path d="M7 17L17 7M17 7H8M17 7v9" />
@@ -101,17 +103,17 @@ export default function PortfolioFilterGrid() {
             </div>
           </div>
           <div className="pf-rest">
-            <span className="pt">Signal Vault</span>
-            <span className="ct">Cybersecurity SaaS · App + Web</span>
+            <span className="pt">{t("projects.signal.title")}</span>
+            <span className="ct">{t("projects.signal.category")}</span>
           </div>
           <div className="pf-overlay">
             <div className="tags">
-              <span className="tag">App Design</span>
-              <span className="tag">Web Design</span>
-              <span className="tag">Branding</span>
+              <span className="tag">{t("projects.signal.tags.appDesign")}</span>
+              <span className="tag">{t("projects.signal.tags.webDesign")}</span>
+              <span className="tag">{t("projects.signal.tags.branding")}</span>
             </div>
             <h3>
-              Signal Vault{" "}
+              {t("projects.signal.title")}{" "}
               <span className="arr">
                 <svg viewBox="0 0 24 24" width="20" fill="none" stroke="currentColor" strokeWidth="2.4">
                   <path d="M7 17L17 7M17 7H8M17 7v9" />
@@ -136,16 +138,16 @@ export default function PortfolioFilterGrid() {
             </div>
           </div>
           <div className="pf-rest">
-            <span className="pt">Your Project</span>
-            <span className="ct">Web · UI/UX</span>
+            <span className="pt">{t("projects.slot1.title")}</span>
+            <span className="ct">{t("projects.slot1.category")}</span>
           </div>
           <div className="pf-overlay">
             <div className="tags">
-              <span className="tag">Web</span>
-              <span className="tag">UI/UX</span>
+              <span className="tag">{t("projects.slot1.tags.web")}</span>
+              <span className="tag">{t("projects.slot1.tags.uiux")}</span>
             </div>
             <h3>
-              Add Project{" "}
+              {t("projects.slot1.add")}{" "}
               <span className="arr">
                 <svg viewBox="0 0 24 24" width="20" fill="none" stroke="currentColor" strokeWidth="2.4">
                   <path d="M7 17L17 7M17 7H8M17 7v9" />
@@ -170,16 +172,16 @@ export default function PortfolioFilterGrid() {
             </div>
           </div>
           <div className="pf-rest">
-            <span className="pt">Your Project</span>
-            <span className="ct">Mobile · App</span>
+            <span className="pt">{t("projects.slot2.title")}</span>
+            <span className="ct">{t("projects.slot2.category")}</span>
           </div>
           <div className="pf-overlay">
             <div className="tags">
-              <span className="tag">Mobile</span>
-              <span className="tag">UI/UX</span>
+              <span className="tag">{t("projects.slot2.tags.mobile")}</span>
+              <span className="tag">{t("projects.slot2.tags.uiux")}</span>
             </div>
             <h3>
-              Add Project{" "}
+              {t("projects.slot2.add")}{" "}
               <span className="arr">
                 <svg viewBox="0 0 24 24" width="20" fill="none" stroke="currentColor" strokeWidth="2.4">
                   <path d="M7 17L17 7M17 7H8M17 7v9" />
@@ -204,16 +206,16 @@ export default function PortfolioFilterGrid() {
             </div>
           </div>
           <div className="pf-rest">
-            <span className="pt">Your Project</span>
-            <span className="ct">Graphic Design</span>
+            <span className="pt">{t("projects.slot3.title")}</span>
+            <span className="ct">{t("projects.slot3.category")}</span>
           </div>
           <div className="pf-overlay">
             <div className="tags">
-              <span className="tag">Graphic Design</span>
-              <span className="tag">Branding</span>
+              <span className="tag">{t("projects.slot3.tags.graphic")}</span>
+              <span className="tag">{t("projects.slot3.tags.branding")}</span>
             </div>
             <h3>
-              Add Project{" "}
+              {t("projects.slot3.add")}{" "}
               <span className="arr">
                 <svg viewBox="0 0 24 24" width="20" fill="none" stroke="currentColor" strokeWidth="2.4">
                   <path d="M7 17L17 7M17 7H8M17 7v9" />

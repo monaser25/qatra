@@ -1,5 +1,6 @@
 import { Metadata } from "next";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
+import { setRequestLocale, getTranslations } from "next-intl/server";
 import PortfolioFilterGrid from "./PortfolioFilterGrid";
 
 export const metadata: Metadata = {
@@ -10,23 +11,27 @@ export const metadata: Metadata = {
   },
 };
 
-export default function PortfolioPage() {
+export default async function PortfolioPage({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+  const t = await getTranslations("Portfolio");
+
   return (
     <>
       <header className="page-hero" data-screen-label="Portfolio Hero">
         <div className="wrap">
           <div className="crumbs">
-            <Link href="/">Home</Link>
+            <Link href="/">{t("crumbs.home")}</Link>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M9 6l6 6-6 6" />
             </svg>
-            <span>Work</span>
+            <span>{t("crumbs.work")}</span>
           </div>
-          <span className="eyebrow">Selected work</span>
+          <span className="eyebrow">{t("hero.eyebrow")}</span>
           <h1>
-            Brands we&apos;ve <span className="it or">shaped</span>
+            {t.rich("hero.title", { it: (c) => <span className="it or">{c}</span> })}
           </h1>
-          <p>A filterable look at recent identity, product, social and growth work. Click any project to open the full case study.</p>
+          <p>{t("hero.description")}</p>
         </div>
       </header>
 
@@ -36,7 +41,7 @@ export default function PortfolioPage() {
 
           <div className="pf-cta reveal">
             <Link href="/contact" className="btn btn-primary btn-arrow">
-              Start Your Project{" "}
+              {t("cta.text")}{" "}
               <span className="circ">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
                   <path d="M7 17L17 7M17 7H8M17 7v9" />

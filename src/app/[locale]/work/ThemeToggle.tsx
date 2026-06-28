@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useTranslations } from "next-intl";
 
 type ThemeConfig = {
   theme: string;
@@ -12,6 +13,7 @@ type ThemeConfig = {
 
 export default function ThemeToggle({ themeConfig }: { themeConfig?: ThemeConfig }) {
   const [on, setOn] = useState(true);
+  const t = useTranslations("ThemeToggle");
 
   useEffect(() => {
     document.querySelectorAll('.cs-hero, [style*="--theme-bg"], .btn-primary, .cs-quote').forEach(el => {
@@ -50,7 +52,7 @@ export default function ThemeToggle({ themeConfig }: { themeConfig?: ThemeConfig
   return (
     <>
       <button className="theme-toggle" onClick={() => setOn(!on)} style={{ marginTop: "26px" }}>
-        <span className="sw"></span> Dynamic Visual Immersion: <b style={{ color: "#fff" }}>{on ? "On" : "Off"}</b>
+        <span className="sw"></span> {t("label")} <b style={{ color: "#fff" }}>{on ? t("on") : t("off")}</b>
       </button>
     </>
   );
