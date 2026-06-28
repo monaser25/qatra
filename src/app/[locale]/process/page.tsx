@@ -1,14 +1,21 @@
+import { buildAlternates } from "@/i18n/metadata";
 import type { Metadata } from "next";
 import { Link } from "@/i18n/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
-export const metadata: Metadata = {
-  title: "Our Process — How We Work | Sanad Production",
-  description: "From consultation to launch and support — the full Sanad Production client journey, step by step.",
-  alternates: {
-    canonical: "https://sanadproduction.com/process",
-  },
-};
+
+
+export async function generateMetadata(
+  { params }: { params: Promise<{ locale: string }> },
+): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "Meta.process" });
+  return {
+    title: t("title"),
+    description: t("description"),
+    alternates: buildAlternates(locale, "/process"),
+  };
+}
 
 export default async function ProcessPage({
   params,

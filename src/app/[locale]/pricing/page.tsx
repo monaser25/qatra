@@ -1,15 +1,22 @@
+import { buildAlternates } from "@/i18n/metadata";
 import { Link } from "@/i18n/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { FaqAccordion } from "@/components/FaqAccordion";
 import { Metadata } from "next";
 
-export const metadata: Metadata = {
-  title: "Pricing — Plans & Packages | Sanad Production",
-  description: "Starter, Growth and Scale plans — plus custom quotes. Transparent pricing for premium creative work.",
-  alternates: {
-    canonical: "https://sanadproduction.com/pricing",
-  },
-};
+
+
+export async function generateMetadata(
+  { params }: { params: Promise<{ locale: string }> },
+): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "Meta.pricing" });
+  return {
+    title: t("title"),
+    description: t("description"),
+    alternates: buildAlternates(locale, "/pricing"),
+  };
+}
 
 export default async function PricingPage({
   params,

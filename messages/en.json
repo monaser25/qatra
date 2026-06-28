@@ -1452,5 +1452,83 @@
     "p4": "Analytics and marketing tools respect your cookie choice and only load after consent is given. Declining will not affect core site functionality.",
     "h2_5": "5. Updates",
     "p5": "We may update this policy as our practices evolve. Questions? Email "
+  },
+  "Meta": {
+    "site": {
+      "title": "Sanad Production — Creative Agency for Brands People Remember",
+      "description": "Sanad Production is a premium creative studio crafting apps, websites, social media and brand strategy. Book a call to start your project.",
+      "ogTitle": "Sanad Production — Creative Agency",
+      "ogDescription": "We build brands people remember."
+    },
+    "home": {
+      "title": "Sanad Production — Creative Agency for Brands People Remember",
+      "description": "Sanad Production is a premium creative studio crafting apps, websites, social media and brand strategy. Book a call to start your project."
+    },
+    "about": {
+      "title": "About — Our Story | Sanad Production",
+      "description": "Sanad Production is a small studio with an outsized obsession for craft. Meet the team and the philosophy behind the work."
+    },
+    "services": {
+      "title": "Services — App, Web, Social & Strategy | Sanad Production",
+      "description": "App design, web design, social media management, marketing strategy, branding, UI/UX and more — delivered with a premium, end-to-end approach."
+    },
+    "process": {
+      "title": "Our Process — How We Work | Sanad Production",
+      "description": "From consultation to launch and support — the full Sanad Production client journey, step by step."
+    },
+    "faq": {
+      "title": "FAQ — Frequently Asked Questions | Sanad Production",
+      "description": "Answers about timelines, pricing, revisions, deliverables, hosting and support at Sanad Production."
+    },
+    "pricing": {
+      "title": "Pricing — Plans & Packages | Sanad Production",
+      "description": "Starter, Growth and Scale plans — plus custom quotes. Transparent pricing for premium creative work."
+    },
+    "contact": {
+      "title": "Start Your Project — Contact | Sanad Production",
+      "description": "Tell us about your project and book a call. App, web, social, branding and strategy — let's build something people remember."
+    },
+    "testimonials": {
+      "title": "Testimonials — Client Stories | Sanad Production",
+      "description": "What clients say about working with Sanad Production — results, ratings and real stories."
+    },
+    "portfolio": {
+      "title": "Our Work — Portfolio | Sanad Production",
+      "description": "Explore Sanad Production's portfolio of branding, web, app, social and marketing projects across industries."
+    },
+    "workMiso": {
+      "title": "Miso & Morning — Case Study | Sanad Production",
+      "description": "How Sanad Production rebranded Miso & Morning, an all-day brunch café, and doubled weekend covers through identity and social.",
+      "ogTitle": "Miso & Morning — Case Study",
+      "ogDescription": "How Sanad Production rebranded Miso & Morning, an all-day brunch café, and doubled weekend covers through identity and social."
+    },
+    "workHaven": {
+      "title": "Haven & Hill — Case Study | Sanad Production",
+      "description": "How Sanad Production rebranded Haven & Hill, a boutique real-estate advisory, into a brand that feels like luxury — not a listings flyer.",
+      "ogTitle": "Haven & Hill — Case Study",
+      "ogDescription": "How Sanad Production rebranded Haven & Hill, a boutique real-estate advisory, into a brand that feels like luxury — not a listings flyer."
+    },
+    "workSignal": {
+      "title": "Signal Vault — Case Study | Sanad Production",
+      "description": "How Sanad Production rebranded Signal Vault, a cybersecurity SaaS, with a clear product UI, marketing site and brand — lifting conversions 41%.",
+      "ogTitle": "Signal Vault — Case Study",
+      "ogDescription": "How Sanad Production rebranded Signal Vault, a cybersecurity SaaS, with a clear product UI, marketing site and brand — lifting conversions 41%."
+    },
+    "blog": {
+      "title": "Blog — Insights on Brand, Design & Growth | Sanad Production",
+      "description": "Articles on web design, app design, branding, social media, marketing and business growth from the Sanad Production studio."
+    },
+    "blogPost": {
+      "title": "Why the best brands say less — and how to find your one clear idea | Sanad Production",
+      "description": "Most brands try to say everything and end up saying nothing. The editing process we use to find the single idea a brand should own."
+    },
+    "privacy": {
+      "title": "Privacy Policy | Sanad Production",
+      "description": "How Sanad Production collects, uses and protects your personal data."
+    },
+    "cookies": {
+      "title": "Cookie Policy | Sanad Production",
+      "description": "Cookie Policy for Sanad Production."
+    }
   }
 }

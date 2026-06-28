@@ -1,15 +1,22 @@
+import { buildAlternates } from "@/i18n/metadata";
 import { Link } from "@/i18n/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Metadata } from "next";
 import { FullContactForm } from "@/components/FullContactForm";
 
-export const metadata: Metadata = {
-  title: "Start Your Project — Contact | Sanad Production",
-  description: "Tell us about your project and book a call. App, web, social, branding and strategy — let's build something people remember.",
-  alternates: {
-    canonical: "https://sanadproduction.com/contact",
-  },
-};
+
+
+export async function generateMetadata(
+  { params }: { params: Promise<{ locale: string }> },
+): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "Meta.contact" });
+  return {
+    title: t("title"),
+    description: t("description"),
+    alternates: buildAlternates(locale, "/contact"),
+  };
+}
 
 export default async function ContactPage({
   params,

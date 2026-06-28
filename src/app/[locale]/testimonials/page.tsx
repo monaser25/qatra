@@ -1,15 +1,22 @@
+import { buildAlternates } from "@/i18n/metadata";
 import { Link } from "@/i18n/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Metadata } from "next";
 import { CountUp } from "@/components/CountUp";
 
-export const metadata: Metadata = {
-  title: "Testimonials — Client Stories | Sanad Production",
-  description: "What clients say about working with Sanad Production — results, ratings and real stories.",
-  alternates: {
-    canonical: "https://sanadproduction.com/testimonials",
-  },
-};
+
+
+export async function generateMetadata(
+  { params }: { params: Promise<{ locale: string }> },
+): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "Meta.testimonials" });
+  return {
+    title: t("title"),
+    description: t("description"),
+    alternates: buildAlternates(locale, "/testimonials"),
+  };
+}
 
 export default async function TestimonialsPage({
   params,

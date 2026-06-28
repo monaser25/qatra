@@ -1,3 +1,4 @@
+import { buildAlternates } from "@/i18n/metadata";
 import { Metadata } from "next";
 import { Link } from "@/i18n/navigation";
 import ThemeToggle from "../ThemeToggle";
@@ -5,17 +6,20 @@ import { CountUp } from "@/components/CountUp";
 import { setRequestLocale, getTranslations } from "next-intl/server";
 import "./haven.css";
 
-export const metadata: Metadata = {
-  title: "Haven & Hill — Case Study | Sanad Production",
-  description: "How Sanad Production rebranded Haven & Hill, a boutique real-estate advisory, into a brand that feels like luxury — not a listings flyer.",
-  openGraph: {
-    title: "Haven & Hill — Case Study",
-    images: [{ url: "assets/cases/miso-og.jpg" }],
-  },
-  alternates: {
-    canonical: "https://sanadproduction.com/work/haven",
-  },
-};
+
+
+export async function generateMetadata(
+  { params }: { params: Promise<{ locale: string }> },
+): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "Meta.workHaven" });
+  return {
+    title: t("title"),
+    description: t("description"),
+    openGraph: { title: t("ogTitle"), description: t("ogDescription"), images: [{ url: "assets/cases/miso-og.jpg" }] },
+    alternates: buildAlternates(locale, "/work/haven"),
+  };
+}
 
 export default async function CaseHavenPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;

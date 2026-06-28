@@ -1,26 +1,29 @@
+import { buildAlternates } from "@/i18n/metadata";
 import type { Metadata } from "next";
 import { Link } from "@/i18n/navigation";
 import { setRequestLocale, getTranslations } from "next-intl/server";
 
 import { SolidNavFlag } from "@/components/SolidNavFlag";
 
-export const metadata: Metadata = {
-  title: "Cookie Policy | Sanad Production",
-  description: "Cookie Policy for Sanad Production.",
-  robots: {
-    index: false,
-    follow: true,
-  },
-  alternates: {
-    canonical: "https://sanadproduction.com/cookies",
-  },
-};
+
 
 const emailLink = (
   <a href="mailto:privacy@sanadproduction.com" style={{ color: "var(--orange-d)", fontWeight: 700 }}>
     privacy@sanadproduction.com
   </a>
 );
+
+export async function generateMetadata(
+  { params }: { params: Promise<{ locale: string }> },
+): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "Meta.cookies" });
+  return {
+    title: t("title"),
+    description: t("description"),
+    alternates: buildAlternates(locale, "/cookies"),
+  };
+}
 
 export default async function CookiesPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;

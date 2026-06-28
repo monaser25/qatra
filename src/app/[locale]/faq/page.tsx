@@ -1,15 +1,22 @@
+import { buildAlternates } from "@/i18n/metadata";
 import type { Metadata } from "next";
 import { Link } from "@/i18n/navigation";
 import { FaqAccordion } from "@/components/FaqAccordion";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
-export const metadata: Metadata = {
-  title: "FAQ — Frequently Asked Questions | Sanad Production",
-  description: "Answers about timelines, pricing, revisions, deliverables, hosting and support at Sanad Production.",
-  alternates: {
-    canonical: "https://sanadproduction.com/faq",
-  },
-};
+
+
+export async function generateMetadata(
+  { params }: { params: Promise<{ locale: string }> },
+): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "Meta.faq" });
+  return {
+    title: t("title"),
+    description: t("description"),
+    alternates: buildAlternates(locale, "/faq"),
+  };
+}
 
 export default async function FaqPage({
   params,

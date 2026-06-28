@@ -1,15 +1,22 @@
+import { buildAlternates } from "@/i18n/metadata";
 import { Metadata } from "next";
 import { Link } from "@/i18n/navigation";
 import { setRequestLocale, getTranslations } from "next-intl/server";
 import PortfolioFilterGrid from "./PortfolioFilterGrid";
 
-export const metadata: Metadata = {
-  title: "Our Work — Portfolio | Sanad Production",
-  description: "Explore Sanad Production's portfolio of branding, web, app, social and marketing projects across industries.",
-  alternates: {
-    canonical: "https://sanadproduction.com/portfolio",
-  },
-};
+
+
+export async function generateMetadata(
+  { params }: { params: Promise<{ locale: string }> },
+): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "Meta.portfolio" });
+  return {
+    title: t("title"),
+    description: t("description"),
+    alternates: buildAlternates(locale, "/portfolio"),
+  };
+}
 
 export default async function PortfolioPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;

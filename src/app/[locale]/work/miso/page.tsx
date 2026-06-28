@@ -1,3 +1,4 @@
+import { buildAlternates } from "@/i18n/metadata";
 import { Metadata } from "next";
 import { Link } from "@/i18n/navigation";
 import ThemeToggle from "../ThemeToggle";
@@ -5,17 +6,20 @@ import { CountUp } from "@/components/CountUp";
 import { setRequestLocale, getTranslations } from "next-intl/server";
 import "./miso.css";
 
-export const metadata: Metadata = {
-  title: "Miso & Morning — Case Study | Sanad Production",
-  description: "How Sanad Production rebranded Miso & Morning, an all-day brunch café, and doubled weekend covers through identity and social.",
-  openGraph: {
-    title: "Miso & Morning — Case Study",
-    images: [{ url: "assets/cases/miso-og.jpg" }],
-  },
-  alternates: {
-    canonical: "https://sanadproduction.com/work/miso",
-  },
-};
+
+
+export async function generateMetadata(
+  { params }: { params: Promise<{ locale: string }> },
+): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "Meta.workMiso" });
+  return {
+    title: t("title"),
+    description: t("description"),
+    openGraph: { title: t("ogTitle"), description: t("ogDescription"), images: [{ url: "assets/cases/miso-og.jpg" }] },
+    alternates: buildAlternates(locale, "/work/miso"),
+  };
+}
 
 export default async function CaseMisoPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;

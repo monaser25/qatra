@@ -1,16 +1,23 @@
+import { buildAlternates } from "@/i18n/metadata";
 import type { Metadata } from "next";
 import { Link } from "@/i18n/navigation";
 import { setRequestLocale, getTranslations } from "next-intl/server";
 import { BlogToolbar, NewsletterSignup } from "./BlogIndexClient";
 import "./blog.css";
 
-export const metadata: Metadata = {
-  title: "Blog — Insights on Brand, Design & Growth | Sanad Production",
-  description: "Articles on web design, app design, branding, social media, marketing and business growth from the Sanad Production studio.",
-  alternates: {
-    canonical: "/blog",
-  },
-};
+
+
+export async function generateMetadata(
+  { params }: { params: Promise<{ locale: string }> },
+): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "Meta.blog" });
+  return {
+    title: t("title"),
+    description: t("description"),
+    alternates: buildAlternates(locale, "/blog"),
+  };
+}
 
 export default async function BlogPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;

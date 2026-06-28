@@ -1,3 +1,4 @@
+import { buildAlternates } from "@/i18n/metadata";
 import { Metadata } from "next";
 import { Link } from "@/i18n/navigation";
 import ThemeToggle from "../ThemeToggle";
@@ -5,17 +6,20 @@ import { CountUp } from "@/components/CountUp";
 import { setRequestLocale, getTranslations } from "next-intl/server";
 import "./signal.css";
 
-export const metadata: Metadata = {
-  title: "Signal Vault — Case Study | Sanad Production",
-  description: "How Sanad Production rebranded Signal Vault, a cybersecurity SaaS, with a clear product UI, marketing site and brand — lifting conversions 41%.",
-  openGraph: {
-    title: "Signal Vault — Case Study",
-    images: [{ url: "assets/cases/miso-og.jpg" }],
-  },
-  alternates: {
-    canonical: "https://sanadproduction.com/work/signal",
-  },
-};
+
+
+export async function generateMetadata(
+  { params }: { params: Promise<{ locale: string }> },
+): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "Meta.workSignal" });
+  return {
+    title: t("title"),
+    description: t("description"),
+    openGraph: { title: t("ogTitle"), description: t("ogDescription"), images: [{ url: "assets/cases/miso-og.jpg" }] },
+    alternates: buildAlternates(locale, "/work/signal"),
+  };
+}
 
 export default async function CaseSignalPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;

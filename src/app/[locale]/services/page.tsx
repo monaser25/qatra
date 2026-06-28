@@ -1,15 +1,22 @@
+import { buildAlternates } from "@/i18n/metadata";
 import type { Metadata } from "next";
 import { Link } from "@/i18n/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import "./services.css";
 
-export const metadata: Metadata = {
-  title: "Services — App, Web, Social & Strategy | Sanad Production",
-  description: "App design, web design, social media management, marketing strategy, branding, UI/UX and more — delivered with a premium, end-to-end approach.",
-  alternates: {
-    canonical: "https://sanadproduction.com/services",
-  },
-};
+
+
+export async function generateMetadata(
+  { params }: { params: Promise<{ locale: string }> },
+): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "Meta.services" });
+  return {
+    title: t("title"),
+    description: t("description"),
+    alternates: buildAlternates(locale, "/services"),
+  };
+}
 
 export default async function ServicesPage({
   params,

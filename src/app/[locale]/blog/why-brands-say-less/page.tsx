@@ -1,15 +1,22 @@
+import { buildAlternates } from "@/i18n/metadata";
 import type { Metadata } from "next";
 import { Link } from "@/i18n/navigation";
 import { setRequestLocale, getTranslations } from "next-intl/server";
 import "./post.css";
 
-export const metadata: Metadata = {
-  title: "Why the best brands say less — and how to find your one clear idea | Sanad Production",
-  description: "Most brands try to say everything and end up saying nothing. The editing process we use to find the single idea a brand should own.",
-  alternates: {
-    canonical: "/blog/why-brands-say-less",
-  },
-};
+
+
+export async function generateMetadata(
+  { params }: { params: Promise<{ locale: string }> },
+): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "Meta.blogPost" });
+  return {
+    title: t("title"),
+    description: t("description"),
+    alternates: buildAlternates(locale, "/blog/why-brands-say-less"),
+  };
+}
 
 export default async function BlogPostPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;

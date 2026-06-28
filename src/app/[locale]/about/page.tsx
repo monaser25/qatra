@@ -1,15 +1,22 @@
+import { buildAlternates } from "@/i18n/metadata";
 import type { Metadata } from "next";
 import { Link } from "@/i18n/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import "./about.css";
 
-export const metadata: Metadata = {
-  title: "About — Our Story | Sanad Production",
-  description: "Sanad Production is a small studio with an outsized obsession for craft. Meet the team and the philosophy behind the work.",
-  alternates: {
-    canonical: "https://sanadproduction.com/about",
-  },
-};
+
+
+export async function generateMetadata(
+  { params }: { params: Promise<{ locale: string }> },
+): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "Meta.about" });
+  return {
+    title: t("title"),
+    description: t("description"),
+    alternates: buildAlternates(locale, "/about"),
+  };
+}
 
 export default async function AboutPage({
   params,
