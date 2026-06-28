@@ -1478,6 +1478,42 @@
     "h2_8": "8. Contact",
     "p8": "Questions about these terms? Please <link>contact us</link> and we will respond as soon as reasonably possible."
   },
+  "Admin": {
+    "brand": "Sanad Production",
+    "login": {
+      "title": "Staff sign in",
+      "email": {
+        "label": "Email",
+        "placeholder": "name@sanadproduction.com"
+      },
+      "password": {
+        "label": "Password",
+        "placeholder": "Enter your password"
+      },
+      "signIn": "Sign in",
+      "signingIn": "Signing in..."
+    },
+    "errors": {
+      "invalidCredentials": "The email or password is incorrect.",
+      "generic": "We could not sign you in. Please try again.",
+      "noAccess": "Your account is not active for admin access."
+    },
+    "shell": {
+      "title": "Admin"
+    },
+    "logout": "Log out",
+    "home": {
+      "title": "Admin home",
+      "welcome": "Welcome, {name}. This is a placeholder admin area.",
+      "placeholder": "Placeholder"
+    },
+    "roles": {
+      "admin": "Admin",
+      "editor": "Editor",
+      "sales": "Sales",
+      "viewer": "Viewer"
+    }
+  },
   "Meta": {
     "site": {
       "title": "Sanad Production — Creative Agency for Brands People Remember",
