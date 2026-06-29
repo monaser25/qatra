@@ -8,6 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { Database } from "@/lib/supabase/database.types";
 import { InquiryStatusSelect } from "./_components/InquiryStatusSelect";
 import { InquiryFileLink } from "./_components/InquiryFileLink";
+import { ExportInquiriesButton } from "./_components/ExportInquiriesButton";
 
 export const dynamic = "force-dynamic";
 
@@ -129,6 +130,7 @@ export default async function AdminInquiriesPage({ params }: Props) {
               : t("Admin.inquiries.empty")}
           </p>
         </div>
+        <ExportInquiriesButton />
       </div>
 
       {/* DB error state */}

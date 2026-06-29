@@ -1816,6 +1816,11 @@
         "database": "The update could not be saved. Please try again.",
         "fileNotFound": "File not found.",
         "signedUrlFailed": "Could not generate download link."
+      },
+      "export": {
+        "button": "Export CSV",
+        "exporting": "Exporting…",
+        "error": "Export failed. Please try again."
       }
     },
     "roles": {
