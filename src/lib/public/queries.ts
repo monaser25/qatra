@@ -10,7 +10,28 @@ type ProjectRow = Tables<"projects">;
 type ProjectServiceRow = Tables<"project_services">;
 type BlogPostRow = Tables<"blog_posts">;
 type TestimonialRow = Tables<"testimonials">;
+type MediaRow = Tables<"project_media">;
 type ServiceCategory = Enums<"service_category">;
+
+// ---------------------------------------------------------------------------
+// Shared media shape
+// ---------------------------------------------------------------------------
+
+export type PublishedMediaItem = {
+  url: string;
+  alt_en: string | null;
+  alt_ar: string | null;
+  caption_en: string | null;
+  caption_ar: string | null;
+  type: Enums<"media_type">;
+  mime_type: string;
+};
+
+export type PublishedCover = {
+  url: string;
+  alt_en: string | null;
+  alt_ar: string | null;
+} | null;
 
 export type PublishedService = Pick<
   ServiceRow,
@@ -70,6 +91,10 @@ export type PublishedProject = Pick<
 > & {
   serviceCategories: ServiceCategory[];
   serviceTitles: Pick<ServiceRow, "title_en" | "title_ar" | "category">[];
+  /** Cover image (is_cover=true row) or null if no media. */
+  cover: PublishedCover;
+  /** All media items sorted by sort_order (for the gallery). */
+  gallery: PublishedMediaItem[];
 };
 
 export type PublishedPost = Pick<
@@ -265,30 +290,43 @@ export const getPublishedTestimonials = unstable_cache(
 );
 
 async function withPublishedServiceLinks(
-  projects: Omit<PublishedProject, "serviceCategories" | "serviceTitles">[],
+  projects: Omit<PublishedProject, "serviceCategories" | "serviceTitles" | "cover" | "gallery">[],
 ): Promise<PublishedProject[]> {
   if (!projects.length) return [];
 
   const supabase = createClient();
   const projectIds = projects.map((project) => project.id);
 
-  const [{ data: links, error: linksError }, { data: services, error: servicesError }] =
-    await Promise.all([
-      supabase
-        .from("project_services")
-        .select("project_id,service_id,sort_order")
-        .in("project_id", projectIds)
-        .order("sort_order", { ascending: true }),
-      supabase
-        .from("services")
-        .select("id,title_en,title_ar,category,sort_order")
-        .eq("state", "published")
-        .order("sort_order", { ascending: true })
-        .order("created_at", { ascending: false }),
-    ]);
+  const [
+    { data: links, error: linksError },
+    { data: services, error: servicesError },
+    { data: allMedia, error: mediaError },
+  ] = await Promise.all([
+    supabase
+      .from("project_services")
+      .select("project_id,service_id,sort_order")
+      .in("project_id", projectIds)
+      .order("sort_order", { ascending: true }),
+    supabase
+      .from("services")
+      .select("id,title_en,title_ar,category,sort_order")
+      .eq("state", "published")
+      .order("sort_order", { ascending: true })
+      .order("created_at", { ascending: false }),
+    // Fetch media for published projects only (anon RLS enforces this via is_project_published).
+    supabase
+      .from("project_media")
+      .select(
+        "id,project_id,type,storage_path,alt_en,alt_ar,caption_en,caption_ar,is_cover,sort_order,mime_type",
+      )
+      .in("project_id", projectIds)
+      .order("sort_order", { ascending: true })
+      .order("created_at", { ascending: true }),
+  ]);
 
   if (linksError) throw linksError;
   if (servicesError) throw servicesError;
+  if (mediaError) throw mediaError;
 
   const servicesById = new Map((services ?? []).map((service) => [service.id, service]));
   const linksByProjectId = new Map<string, ProjectServiceRow[]>();
@@ -299,10 +337,23 @@ async function withPublishedServiceLinks(
     linksByProjectId.set(link.project_id, projectLinks);
   }
 
+  // Group media by project_id
+  const mediaByProjectId = new Map<string, typeof allMedia>();
+  for (const item of allMedia ?? []) {
+    const existing = mediaByProjectId.get(item.project_id) ?? [];
+    existing.push(item);
+    mediaByProjectId.set(item.project_id, existing);
+  }
+
   return projects.map((project) => {
     const linkedServices = (linksByProjectId.get(project.id) ?? [])
       .map((link) => servicesById.get(link.service_id))
       .filter((service): service is NonNullable<typeof service> => Boolean(service));
+
+    const projectMedia = mediaByProjectId.get(project.id) ?? [];
+    const coverRow = projectMedia.find((m) => m.is_cover) ?? null;
+    const cover = coverRow ? buildCover(coverRow, supabase) : null;
+    const gallery = projectMedia.map((m) => buildGalleryItem(m, supabase));
 
     return {
       ...project,
@@ -312,6 +363,47 @@ async function withPublishedServiceLinks(
         title_ar: service.title_ar,
         category: service.category,
       })),
+      cover,
+      gallery,
     };
   });
+}
+
+// ---------------------------------------------------------------------------
+// URL builders (synchronous, no network)
+// ---------------------------------------------------------------------------
+
+function buildCover(
+  row: Pick<MediaRow, "storage_path" | "alt_en" | "alt_ar">,
+  supabase: ReturnType<typeof createClient>,
+): PublishedCover {
+  const { data } = supabase.storage
+    .from("project-media")
+    .getPublicUrl(row.storage_path);
+  return {
+    url: data.publicUrl,
+    alt_en: row.alt_en,
+    alt_ar: row.alt_ar,
+  };
+}
+
+function buildGalleryItem(
+  row: Pick<
+    MediaRow,
+    "storage_path" | "alt_en" | "alt_ar" | "caption_en" | "caption_ar" | "type" | "mime_type"
+  >,
+  supabase: ReturnType<typeof createClient>,
+): PublishedMediaItem {
+  const { data } = supabase.storage
+    .from("project-media")
+    .getPublicUrl(row.storage_path);
+  return {
+    url: data.publicUrl,
+    alt_en: row.alt_en,
+    alt_ar: row.alt_ar,
+    caption_en: row.caption_en,
+    caption_ar: row.caption_ar,
+    type: row.type,
+    mime_type: row.mime_type,
+  };
 }
