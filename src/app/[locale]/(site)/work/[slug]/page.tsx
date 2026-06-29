@@ -7,6 +7,8 @@ import { buildAlternates } from "@/i18n/metadata";
 import { Link } from "@/i18n/navigation";
 import { pickLocalized, pickLocalizedList } from "@/lib/public/i18n-content";
 import { getPublishedProjectBySlug, getPublishedProjects } from "@/lib/public/queries";
+import { JsonLd } from "@/components/JsonLd";
+import { creativeWorkJsonLd } from "@/lib/seo/jsonLd";
 
 export const revalidate = 600;
 export const dynamicParams = true;
@@ -43,6 +45,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title,
     description,
     alternates: buildAlternates(locale, `/work/${project.slug}`),
+    openGraph: {
+      title,
+      description,
+      type: "article",
+      ...(project.cover ? { images: [project.cover.url] } : {}),
+    },
   };
 }
 
@@ -76,6 +84,7 @@ export default async function WorkDetailPage({ params }: Props) {
 
   return (
     <main style={themeStyle(project)}>
+      <JsonLd data={creativeWorkJsonLd(locale, project)} />
       <header className="cs-hero" data-screen-label="Case Hero">
         <div className="wrap">
           <div className="crumbs">

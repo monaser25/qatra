@@ -6,6 +6,8 @@ import { buildAlternates } from "@/i18n/metadata";
 import { Link } from "@/i18n/navigation";
 import { pickLocalized } from "@/lib/public/i18n-content";
 import { getPublishedPostBySlug, getPublishedPosts } from "@/lib/public/queries";
+import { JsonLd } from "@/components/JsonLd";
+import { blogPostingJsonLd } from "@/lib/seo/jsonLd";
 import "../why-brands-say-less/post.css";
 
 export const revalidate = 600;
@@ -41,6 +43,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title,
     description,
     alternates: buildAlternates(locale, `/blog/${post.slug}`),
+    openGraph: {
+      title,
+      description,
+      type: "article",
+      ...(post.published_at ? { publishedTime: post.published_at } : {}),
+    },
   };
 }
 
@@ -61,6 +69,7 @@ export default async function BlogPostDetailPage({ params }: Props) {
 
   return (
     <>
+      <JsonLd data={blogPostingJsonLd(locale, post)} />
       <header className="post-hero bg-white">
         <div className="wrap-sm">
           <div className="post-head">

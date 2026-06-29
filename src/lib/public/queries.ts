@@ -407,3 +407,40 @@ function buildGalleryItem(
     mime_type: row.mime_type,
   };
 }
+
+export const getPublishedProjectSlugs = unstable_cache(
+  async (): Promise<{ slug: string; lastModified: string }[]> => {
+    const supabase = createClient();
+    const { data, error } = await supabase
+      .from("projects")
+      .select("slug,published_at,created_at")
+      .eq("state", "published");
+
+    if (error) throw error;
+    return (data ?? []).map((row) => ({
+      slug: row.slug,
+      lastModified: row.published_at ?? row.created_at,
+    }));
+  },
+  ["public-project-slugs"],
+  { revalidate: 600 },
+);
+
+export const getPublishedPostSlugs = unstable_cache(
+  async (): Promise<{ slug: string; lastModified: string }[]> => {
+    const supabase = createClient();
+    const { data, error } = await supabase
+      .from("blog_posts")
+      .select("slug,published_at,created_at")
+      .eq("state", "published");
+
+    if (error) throw error;
+    return (data ?? []).map((row) => ({
+      slug: row.slug,
+      lastModified: row.published_at ?? row.created_at,
+    }));
+  },
+  ["public-blog-post-slugs"],
+  { revalidate: 600 },
+);
+
