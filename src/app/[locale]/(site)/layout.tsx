@@ -4,6 +4,7 @@ import { CookieBanner } from "@/components/CookieBanner";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteNav } from "@/components/SiteNav";
+import { getPublicContact } from "@/lib/public/settings";
 
 // Marketing-site chrome lives here (not in the locale layout) so the `(admin)`
 // group renders without the public nav/footer. Route groups don't change URLs,
@@ -22,13 +23,16 @@ export default async function SiteLayout({ children, params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
 
+  const contact = await getPublicContact();
+
   return (
     <>
       <SiteNav />
       {children}
-      <SiteFooter />
+      <SiteFooter contact={contact} />
       <CookieBanner />
       <ScrollReveal />
     </>
   );
 }
+

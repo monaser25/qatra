@@ -252,11 +252,17 @@ function FieldControl({
 }>) {
   const fieldId = `content-${fieldConfig.name}`;
   const errorKey = state.fieldErrors[fieldConfig.name];
+  
   const isArabicField = fieldConfig.name.endsWith("_ar");
-  const fieldDirection = isArabicField ? "rtl" : locale === "ar" ? "rtl" : "ltr";
+  const isLtrField =
+    fieldConfig.name === "slug" ||
+    fieldConfig.type === "url" ||
+    fieldConfig.name.startsWith("theme_");
+  const fieldDirection = isLtrField ? "ltr" : isArabicField ? "rtl" : locale === "ar" ? "rtl" : "ltr";
+  const isFullWidth = fieldConfig.type === "textarea" || fieldConfig.type === "json";
 
   return (
-    <div className="admin-field">
+    <div className={`admin-field${isFullWidth ? " admin-field-full" : ""}`} dir={fieldDirection}>
       {fieldConfig.type !== "checkbox" && (
         <label htmlFor={fieldId}>
           {t(fieldConfig.labelKey)}
