@@ -1,19 +1,89 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
-import { useTranslations } from "next-intl";
+import { useEffect, useRef, useActionState, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
+
+import {
+  submitInquiry,
+  type InquiryActionState,
+} from "@/lib/inquiries/actions";
+
+const initialState: InquiryActionState = {
+  status: "idle",
+  messageKey: null,
+};
 
 export function FullContactForm() {
   const t = useTranslations("Contact.form");
-  const [showSuccess, setShowSuccess] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [errors, setErrors] = useState<{ [key: string]: boolean }>({});
-  const [fileCount, setFileCount] = useState(0);
+  const tRoot = useTranslations();
+  const locale = useLocale() as "en" | "ar";
+
+  const boundAction = submitInquiry.bind(null, locale);
+  const [state, formAction, isPending] = useActionState(boundAction, initialState);
+
+  const formRef = useRef<HTMLFormElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
+  const [clientFileError, setClientFileError] = useState<string | null>(null);
+
+  const ALLOWED_MIME_TYPES = [
+    "application/pdf",
+    "application/msword",
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "image/png",
+    "image/jpeg",
+    "image/webp"
+  ];
+  const ALLOWED_EXTS = [".pdf", ".doc", ".docx", ".png", ".jpg", ".jpeg", ".webp"];
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setClientFileError(null);
+    const filesList = e.target.files;
+    if (!filesList) {
+      setSelectedFiles([]);
+      return;
+    }
+    const filesArray = Array.from(filesList);
+    if (filesArray.length === 0) {
+      setSelectedFiles([]);
+      return;
+    }
+
+    if (filesArray.length > 5) {
+      setClientFileError(t("files.errors.tooMany"));
+      setSelectedFiles([]);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      return;
+    }
+
+    for (const file of filesArray) {
+      const hasValidType =
+        ALLOWED_MIME_TYPES.includes(file.type) ||
+        ALLOWED_EXTS.some((ext) => file.name.toLowerCase().endsWith(ext));
+
+      if (!hasValidType) {
+        setClientFileError(t("files.errors.badType"));
+        setSelectedFiles([]);
+        if (fileInputRef.current) fileInputRef.current.value = "";
+        return;
+      }
+
+      if (file.size > 10 * 1024 * 1024) {
+        setClientFileError(t("files.errors.tooLarge"));
+        setSelectedFiles([]);
+        if (fileInputRef.current) fileInputRef.current.value = "";
+        return;
+      }
+    }
+
+    setSelectedFiles(filesArray);
+  };
+
+  // Populate hidden UTM / referrer fields from URL on mount
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    const form = document.getElementById("contactForm");
+    const form = formRef.current;
     if (form) {
       ["utm_source", "utm_medium", "utm_campaign"].forEach((k) => {
         const h = form.querySelector(`[name="${k}"]`) as HTMLInputElement | null;
@@ -24,82 +94,73 @@ export function FullContactForm() {
     }
   }, []);
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const form = e.currentTarget;
-
-    const hp = form.elements.namedItem("company_url") as HTMLInputElement;
-    if (hp && hp.value) return;
-
-    let ok = true;
-    const newErrors: { [key: string]: boolean } = {};
-
-    const name = form.elements.namedItem("name") as HTMLInputElement;
-    if (!name.value.trim()) { ok = false; newErrors.name = true; }
-
-    const email = form.elements.namedItem("email") as HTMLInputElement;
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value)) { ok = false; newErrors.email = true; }
-
-    const service = form.elements.namedItem("service") as HTMLSelectElement;
-    if (service.value === "") { ok = false; newErrors.service = true; }
-
-    const message = form.elements.namedItem("message") as HTMLTextAreaElement;
-    if (!message.value.trim()) { ok = false; newErrors.message = true; }
-
-    setErrors(newErrors);
-
-    if (ok) {
-      setIsSubmitting(true);
-      setShowSuccess(true);
-      form.reset();
-      setFileCount(0);
-
+  // Reset form on successful submission
+  useEffect(() => {
+    if (state.status === "success") {
+      formRef.current?.reset();
       setTimeout(() => {
-        setIsSubmitting(false);
-        setShowSuccess(false);
-      }, 6000);
+        setSelectedFiles([]);
+        setClientFileError(null);
+      }, 0);
     }
-  };
+  }, [state.status]);
 
-  const handleInput = (field: string) => {
-    if (errors[field]) {
-      setErrors((prev) => ({ ...prev, [field]: false }));
-    }
-  };
+  const showSuccess = state.status === "success";
+  const showError = state.status === "error" && !!state.messageKey;
+  const fieldErrors = state.fieldErrors ?? {};
 
   const handleFileDropClick = () => {
     fileInputRef.current?.click();
   };
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setFileCount(e.target.files?.length || 0);
-  };
+  const getFieldClass = (field: keyof typeof fieldErrors) =>
+    `field${fieldErrors[field] ? " err" : ""}`;
 
   return (
-    <form className="form reveal d2" id="contactForm" noValidate onSubmit={handleSubmit}>
+    <form
+      className="form reveal d2"
+      id="contactForm"
+      noValidate
+      action={formAction}
+      ref={formRef}
+    >
+      {/* Honeypot — hidden from real users, checked server-side */}
       <div className="honeypot">
         <label>
           {t("honeypot")}
           <input type="text" name="company_url" tabIndex={-1} autoComplete="off" />
         </label>
       </div>
+
+      {/* Hidden UTM / referrer fields — populated on mount */}
       <input type="hidden" name="utm_source" />
       <input type="hidden" name="utm_medium" />
       <input type="hidden" name="utm_campaign" />
       <input type="hidden" name="referrer" />
 
       <div className="form-row">
-        <div className={`field ${errors.name ? "err" : ""}`}>
+        <div className={getFieldClass("name")}>
           <label>{t("labels.name")} <span className="req">*</span></label>
-          <input type="text" name="name" data-required placeholder={t("placeholders.name")} onInput={() => handleInput("name")} />
+          <input
+            type="text"
+            name="name"
+            data-required
+            placeholder={t("placeholders.name")}
+          />
           <div className="msg">{t("errors.name")}</div>
         </div>
-        <div className={`field ${errors.email ? "err" : ""}`}>
+        <div className={getFieldClass("email")}>
           <label>{t("labels.email")} <span className="req">*</span></label>
-          <input type="email" name="email" data-required placeholder={t("placeholders.email")} onInput={() => handleInput("email")} />
+          <input
+            type="email"
+            name="email"
+            data-required
+            placeholder={t("placeholders.email")}
+          />
           <div className="msg">{t("errors.email")}</div>
         </div>
       </div>
+
       <div className="form-row">
         <div className="field">
           <label>{t("labels.phone")}</label>
@@ -110,10 +171,11 @@ export function FullContactForm() {
           <input type="text" name="company" placeholder={t("placeholders.company")} />
         </div>
       </div>
+
       <div className="form-row">
-        <div className={`field ${errors.service ? "err" : ""}`}>
+        <div className={getFieldClass("service")}>
           <label>{t("labels.service")} <span className="req">*</span></label>
-          <select name="service" data-required defaultValue="" onInput={() => handleInput("service")}>
+          <select name="service" data-required defaultValue="">
             <option value="" disabled>{t("options.select")}</option>
             <option value="App Design">{t("options.services.appDesign")}</option>
             <option value="Web Design">{t("options.services.webDesign")}</option>
@@ -141,6 +203,7 @@ export function FullContactForm() {
           </select>
         </div>
       </div>
+
       <div className="field">
         <label>{t("labels.timeline")}</label>
         <select name="timeline" defaultValue="">
@@ -152,15 +215,23 @@ export function FullContactForm() {
           <option value="Just exploring">{t("options.timeline.t5")}</option>
         </select>
       </div>
-      <div className={`field ${errors.message ? "err" : ""}`}>
+
+      <div className={getFieldClass("message")}>
         <label>{t("labels.message")} <span className="req">*</span></label>
-        <textarea name="message" data-required placeholder={t("placeholders.message")} onInput={() => handleInput("message")}></textarea>
+        <textarea
+          name="message"
+          data-required
+          placeholder={t("placeholders.message")}
+        />
         <div className="msg">{t("errors.message")}</div>
       </div>
+
       <div className="field">
         <label>{t("labels.links")}</label>
         <input type="url" name="links" placeholder={t("placeholders.links")} />
       </div>
+
+      {/* File upload */}
       <div className="field">
         <label>{t("labels.attachments")}</label>
         <div className="file-drop" onClick={handleFileDropClick} style={{ cursor: "pointer" }}>
@@ -169,34 +240,79 @@ export function FullContactForm() {
             <path d="M5 16v3a2 2 0 002 2h10a2 2 0 002-2v-3" />
           </svg>
           <div className="fd-text">
-            {fileCount > 0 ? t("files.selected", { count: fileCount }) : t("files.empty")}
+            {selectedFiles.length > 0 ? (
+              <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
+                <span>{t("files.selected", { count: selectedFiles.length })}</span>
+                <span style={{ fontSize: ".8rem", opacity: 0.8, wordBreak: "break-all" }}>
+                  {selectedFiles.map((f) => f.name).join(", ")}
+                </span>
+              </div>
+            ) : (
+              t("files.empty")
+            )}
           </div>
         </div>
         <input
           type="file"
           name="files"
           multiple
-          accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.webp,.zip"
+          accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.webp"
           style={{ display: "none" }}
           ref={fileInputRef}
           onChange={handleFileChange}
         />
+        {clientFileError && (
+          <div
+            role="alert"
+            style={{
+              color: "#a33424",
+              fontSize: ".82rem",
+              fontWeight: 700,
+              marginTop: "6px",
+            }}
+          >
+            {clientFileError}
+          </div>
+        )}
         <div className="hint">{t("files.hint")}</div>
       </div>
-      
+
       <div className="hint" style={{ marginBottom: "14px" }}>
         {t.rich("recaptcha", { placeholder: (chunks) => <span style={{ opacity: 0.7 }}>{chunks}</span> })}
       </div>
-      
-      <button type="submit" className="btn btn-primary btn-arrow" style={{ display: isSubmitting ? "none" : "" }}>
-        {t("submit")}{" "}
-        <span className="circ">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
-            <path d="M7 17L17 7M17 7H8M17 7v9" />
-          </svg>
-        </span>
+
+      {/* Server-side error message */}
+      {showError && (
+        <div
+          role="alert"
+          aria-live="assertive"
+          style={{
+            color: "#a33424",
+            fontSize: ".9rem",
+            fontWeight: 700,
+            marginBottom: "12px",
+          }}
+        >
+          {tRoot(state.messageKey as Parameters<typeof tRoot>[0])}
+        </div>
+      )}
+
+      <button
+        type="submit"
+        className="btn btn-primary btn-arrow"
+        disabled={isPending}
+        style={{ display: showSuccess ? "none" : "" }}
+      >
+        {isPending ? "…" : t("submit")}{" "}
+        {!isPending && (
+          <span className="circ">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
+              <path d="M7 17L17 7M17 7H8M17 7v9" />
+            </svg>
+          </span>
+        )}
       </button>
-      
+
       <div className={`form-ok ${showSuccess ? "show" : ""}`} id="formOk">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
           <path d="M5 12l5 5L20 7" />
