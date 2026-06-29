@@ -1,8 +1,8 @@
 # Supabase (app-side foundation)
 
 App-side Supabase wiring added in Phase 2C. Schema + RLS live in
-`supabase/migrations/` (Phases 2A/2B). No hosted project is connected yet; types
-are generated from the local stack.
+`supabase/migrations/` (Phases 2A/2B). The hosted Supabase project is connected,
+and `src/lib/supabase/database.types.ts` is generated from the hosted database.
 
 ## Clients (`src/lib/supabase/`)
 
@@ -30,38 +30,47 @@ Boundary rules:
 - `getCurrentProfile()` / `getCurrentRole()` — read the signed-in user's profile
   under their own session; authorized by the `profiles_select_self` RLS policy
   (no service-role bypass). `getCurrentRole()` returns null for inactive staff.
-- `signOut()` — server action that clears the auth cookies (scaffold; not wired
-  to UI yet).
+- `signOut()` — server action that clears the auth cookies.
+- `signOutAndRedirect(locale)` — server action used by the admin shell logout
+  form; redirects to the localized admin login page.
 
 Staff are provisioned by an admin / the service role (no public signup); there
-is no login page or `/auth/callback` route yet — deferred to the auth slice.
+is no public signup.
+
+## Admin auth slice
+
+Implemented routes:
+
+- `/{locale}/admin/login` — localized email/password login using the browser anon
+  client.
+- `/{locale}/admin` — protected placeholder admin home guarded by
+  `getCurrentUser()` and `getCurrentProfile()`.
+- `/auth/callback` and `/{locale}/auth/callback` — code exchange routes for
+  email-confirm, recovery, and future OAuth flows. The locale-prefixed route
+  covers next-intl's `localePrefix: "always"` redirects.
+
+The protected admin layout signs out authenticated users whose profile is
+missing or inactive, then redirects them back to login with `error=no_access`.
 
 ## Generated types
 
-`src/lib/supabase/database.types.ts` is generated from the local schema:
+`src/lib/supabase/database.types.ts` is generated from the hosted schema:
 
 ```
-supabase gen types typescript --local > src/lib/supabase/database.types.ts
+supabase gen types typescript --project-id <ref> > src/lib/supabase/database.types.ts
 ```
 
-Regenerate after any migration. (Against a hosted project later:
-`supabase gen types typescript --project-id <ref> > …` or via the Supabase MCP.)
+Regenerate after any hosted schema change.
 
-## Middleware / proxy composition (planned, not yet implemented)
+## Middleware / proxy composition
 
-`src/proxy.ts` currently runs only the next-intl middleware. Supabase
-cookie-based auth needs a session refresh on each request. When the dashboard
-auth lands, the proxy will compose both: run Supabase `updateSession` (refresh
-cookies) and the next-intl handler in one middleware, returning a single
-response that carries both the refreshed auth cookies and the i18n
-locale/redirect headers. This does **not** affect public visitor pages — they
-stay statically generated; only authenticated/dashboard routes read the session.
+`src/proxy.ts` composes next-intl routing with Supabase session refresh. It
+builds the next-intl response first, creates an anon-key Supabase server client
+from the request cookies, calls `auth.getUser()` to refresh the session when
+needed, and writes refreshed auth cookies plus Supabase cache headers onto the
+same response. Public visitor pages remain statically generated; auth routes
+such as `/admin` and `/auth/callback` are dynamic.
 
-## Hosted project (later)
-
-The production project lives in a separate Supabase org. To connect for type
-generation / deployment: grant MCP access to that org (or use a project access
-token), then `supabase link --project-ref <ref>` and `supabase db push` to apply
-the migrations. Env values (`NEXT_PUBLIC_SUPABASE_URL`,
-`NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`) go in `.env.local`,
-never committed. See `.env.example`.
+Env values (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
+`SUPABASE_SERVICE_ROLE_KEY`) live in `.env.local`, never committed. See
+`.env.example`.

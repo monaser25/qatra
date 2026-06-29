@@ -1478,6 +1478,99 @@
     "h2_8": "8. Contact",
     "p8": "Questions about these terms? Please <link>contact us</link> and we will respond as soon as reasonably possible."
   },
+  "Admin": {
+    "brand": "Sanad Production",
+    "login": {
+      "title": "Staff sign in",
+      "email": {
+        "label": "Email",
+        "placeholder": "name@sanadproduction.com"
+      },
+      "password": {
+        "label": "Password",
+        "placeholder": "Enter your password"
+      },
+      "signIn": "Sign in",
+      "signingIn": "Signing in...",
+      "forgotPasswordLink": "Forgot password?"
+    },
+    "errors": {
+      "invalidCredentials": "The email or password is incorrect.",
+      "generic": "We could not sign you in. Please try again.",
+      "noAccess": "Your account is not active for admin access.",
+      "rateLimited": "Too many attempts. Wait a few minutes and try again.",
+      "passwordMismatch": "The passwords do not match.",
+      "passwordTooShort": "Password must be at least 8 characters."
+    },
+    "forgot": {
+      "title": "Reset your password",
+      "description": "Enter your staff email and we will send a secure reset link.",
+      "email": {
+        "label": "Email",
+        "placeholder": "name@sanadproduction.com"
+      },
+      "submit": "Send reset link",
+      "submitting": "Sending...",
+      "backToLogin": "Back to sign in",
+      "success": "If an account exists for that email, a reset link has been sent."
+    },
+    "reset": {
+      "title": "Set a new password",
+      "description": "Enter a new password for your account.",
+      "password": {
+        "label": "New password",
+        "placeholder": "Enter a new password"
+      },
+      "confirm": {
+        "label": "Confirm password",
+        "placeholder": "Re-enter the new password"
+      },
+      "submit": "Update password",
+      "submitting": "Updating...",
+      "success": "Your password has been updated."
+    },
+    "shell": {
+      "title": "Admin"
+    },
+    "logout": "Log out",
+    "nav": {
+      "home": "Home",
+      "content": "Content",
+      "inquiries": "Inquiries",
+      "users": "Users"
+    },
+    "home": {
+      "title": "Admin home",
+      "welcome": "Welcome, {name}.",
+      "placeholder": "Placeholder",
+      "roleSummary": {
+        "admin": "You can manage content, inquiries and users.",
+        "editor": "You can manage content and prepare site updates.",
+        "sales": "You can manage customer inquiries and project requests.",
+        "viewer": "You have read-only access to the admin area."
+      }
+    },
+    "sections": {
+      "content": {
+        "title": "Content",
+        "body": "Content management tools are coming soon."
+      },
+      "inquiries": {
+        "title": "Inquiries",
+        "body": "Inquiry management tools are coming soon."
+      },
+      "users": {
+        "title": "Users",
+        "body": "User management tools are coming soon."
+      }
+    },
+    "roles": {
+      "admin": "Admin",
+      "editor": "Editor",
+      "sales": "Sales",
+      "viewer": "Viewer"
+    }
+  },
   "Meta": {
     "site": {
       "title": "Sanad Production — Creative Agency for Brands People Remember",

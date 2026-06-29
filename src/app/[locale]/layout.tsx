@@ -5,10 +5,6 @@ import { getMessages, getTranslations, setRequestLocale } from "next-intl/server
 import { notFound } from "next/navigation";
 import "../globals.css";
 
-import { CookieBanner } from "@/components/CookieBanner";
-import { ScrollReveal } from "@/components/ScrollReveal";
-import { SiteFooter } from "@/components/SiteFooter";
-import { SiteNav } from "@/components/SiteNav";
 import { routing } from "@/i18n/routing";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -55,11 +51,7 @@ export default async function LocaleLayout({ children, params }: Props) {
     <html lang={locale} dir={locale === "ar" ? "rtl" : "ltr"}>
       <body className={plusJakartaSans.className}>
         <NextIntlClientProvider messages={messages}>
-          <SiteNav />
           {children}
-          <SiteFooter />
-          <CookieBanner />
-          <ScrollReveal />
         </NextIntlClientProvider>
       </body>
     </html>
