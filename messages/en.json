@@ -757,7 +757,9 @@
       },
       "recaptcha": "Protected by reCAPTCHA & honeypot. <placeholder>[ reCAPTCHA widget placeholder ]</placeholder>",
       "submit": "Send & Book a Call",
-      "success": "Thanks! We've received your request and will reply within one business day."
+      "success": "Thanks! We've received your request and will reply within one business day.",
+      "serverError": "Something went wrong. Please check the form and try again.",
+      "rateLimited": "Too many submissions. Please wait a few minutes and try again."
     },
     "crumbs": {
       "home": "Home",
@@ -1728,6 +1730,43 @@
       "projectServices": {
         "title": "Linked services",
         "empty": "Create services before linking them to this project."
+      }
+    },
+    "inquiries": {
+      "countLabel": "{count} inquiries",
+      "empty": "No inquiries yet. Submissions from the contact form will appear here.",
+      "statusUpdated": "Status updated.",
+      "table": {
+        "status": "Status",
+        "name": "Name",
+        "company": "Company",
+        "email": "Email",
+        "service": "Service",
+        "budget": "Budget",
+        "timeline": "Timeline",
+        "received": "Received"
+      },
+      "status": {
+        "new": "New",
+        "replied": "Replied",
+        "qualified": "Qualified",
+        "inProgress": "In Progress",
+        "rejected": "Rejected",
+        "converted": "Converted"
+      },
+      "detail": {
+        "message": "Message",
+        "phone": "Phone",
+        "referenceLinks": "Reference links",
+        "source": "Traffic source",
+        "leadSource": "Lead source",
+        "referrer": "Referrer",
+        "updateStatus": "Update status"
+      },
+      "errors": {
+        "notAuthorized": "You do not have permission to manage inquiries.",
+        "invalidStatus": "Invalid status value.",
+        "database": "The update could not be saved. Please try again."
       }
     },
     "roles": {
