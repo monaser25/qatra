@@ -68,7 +68,7 @@ export default async function PricingPage({
               <h3>{t("plans.starter.name")}</h3>
               <p className="desc">{t("plans.starter.desc")}</p>
               <div className="price-amt">
-                <span className="v">{t("plans.starter.price")}</span>
+                <span className="v" style={{ fontSize: "1.8rem", letterSpacing: "normal" }}>{t("plans.starter.price")}</span>
                 <span className="per">{t("plans.starter.period")}</span>
               </div>
               <ul className="price-feats">
@@ -122,7 +122,7 @@ export default async function PricingPage({
                 </li>
               </ul>
               <Link href="/contact" className="btn btn-ghost">
-                {t("plans.starter.cta")}
+                {t("cta")}
               </Link>
             </div>
 
@@ -131,7 +131,7 @@ export default async function PricingPage({
               <h3>{t("plans.growth.name")}</h3>
               <p className="desc">{t("plans.growth.desc")}</p>
               <div className="price-amt">
-                <span className="v">{t("plans.growth.price")}</span>
+                <span className="v" style={{ fontSize: "1.8rem", letterSpacing: "normal" }}>{t("plans.growth.price")}</span>
                 <span className="per">{t("plans.growth.period")}</span>
               </div>
               <ul className="price-feats">
@@ -185,7 +185,7 @@ export default async function PricingPage({
                 </li>
               </ul>
               <Link href="/contact" className="btn btn-primary">
-                {t("plans.growth.cta")}
+                {t("cta")}
               </Link>
             </div>
 
@@ -193,7 +193,7 @@ export default async function PricingPage({
               <h3>{t("plans.scale.name")}</h3>
               <p className="desc">{t("plans.scale.desc")}</p>
               <div className="price-amt">
-                <span className="v">{t("plans.scale.price")}</span>
+                <span className="v" style={{ fontSize: "1.8rem", letterSpacing: "normal" }}>{t("plans.scale.price")}</span>
                 <span className="per">{t("plans.scale.period")}</span>
               </div>
               <ul className="price-feats">
@@ -247,7 +247,7 @@ export default async function PricingPage({
                 </li>
               </ul>
               <Link href="/contact" className="btn btn-ghost">
-                {t("plans.scale.cta")}
+                {t("cta")}
               </Link>
             </div>
           </div>

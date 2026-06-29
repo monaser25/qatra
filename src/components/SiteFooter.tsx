@@ -150,7 +150,8 @@ export function SiteFooter({ contact }: SiteFooterProps) {
           <span>
             <Link href="/privacy">{t("links.privacy")}</Link> ·{" "}
             <Link href="/terms">{t("links.terms")}</Link> ·{" "}
-            <Link href="/cookies">{t("links.cookies")}</Link>
+            <Link href="/cookies">{t("links.cookies")}</Link> ·{" "}
+            <Link href="/admin/login">{t("staffLogin")}</Link>
           </span>
         </div>
       </div>

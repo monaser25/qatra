@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
+import DashboardNavLink from "./DashboardNavLink";
 
 export function SiteNav() {
   const locale = useLocale();
@@ -84,6 +85,7 @@ export function SiteNav() {
             </ul>
           </nav>
           <div className="nav-cta">
+            <DashboardNavLink />
             <button
               className="lang"
               id="langBtn"
@@ -122,6 +124,7 @@ export function SiteNav() {
         <Link href="/blog" onClick={closeDrawer}>{t("links.blog")}</Link>
         <Link href="/faq" onClick={closeDrawer}>{t("links.faq")}</Link>
         <Link href="/contact" onClick={closeDrawer}>{t("links.contact")}</Link>
+        <div onClick={closeDrawer} style={{ display: 'inline-flex', marginTop: '10px' }}><DashboardNavLink /></div>
         <Link href="/contact" className="btn btn-primary" onClick={closeDrawer}>
           {t("cta.bookCall")}
         </Link>
