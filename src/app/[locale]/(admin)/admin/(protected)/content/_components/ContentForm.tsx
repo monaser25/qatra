@@ -403,6 +403,9 @@ function ProjectServicesEditor({
   return (
     <fieldset className="content-fieldset">
       <legend>{t("content.projectServices.title")}</legend>
+      <p className="admin-muted" style={{ margin: "0 0 10px" }}>
+        {t("content.projectServices.helper")}
+      </p>
       <div className="content-link-list">
         {serviceOptions.length === 0 ? (
           <p className="admin-muted">{t("content.projectServices.empty")}</p>
@@ -420,7 +423,7 @@ function ProjectServicesEditor({
               </label>
               <div className="admin-field">
                 <label htmlFor={`service-sort-${serviceOption.id}`}>
-                  {t("content.common.sortOrder")}
+                  {t("content.projectServices.displayOrder")}
                 </label>
                 <input
                   defaultValue={linkedServiceMap.get(serviceOption.id) ?? 0}

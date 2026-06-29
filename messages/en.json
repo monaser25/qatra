@@ -1769,7 +1769,9 @@
         "ratingRange": "Rating must be between 1 and 5."
       },
       "projectServices": {
-        "title": "Linked services",
+        "title": "Services included in this project",
+        "helper": "You can select more than one service for this project. The display order controls the order they appear on the public project page.",
+        "displayOrder": "Display order",
         "empty": "Create services before linking them to this project."
       }
     },
