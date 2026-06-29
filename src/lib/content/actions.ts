@@ -1,0 +1,633 @@
+"use server";
+
+import { redirect } from "@/i18n/navigation";
+import {
+  PUBLISH_STATES,
+  SERVICE_CATEGORIES,
+  type ContentEntity,
+  type PublishState,
+  type ServiceCategory,
+} from "@/lib/content/config";
+import { getCurrentProfileWithCapabilities } from "@/lib/auth/capabilities";
+import type { Database, Json } from "@/lib/supabase/database.types";
+import { createClient } from "@/lib/supabase/server";
+
+type Locale = "en" | "ar";
+type FieldErrors = Record<string, string>;
+
+export type ContentActionState = Readonly<{
+  status: "idle" | "error";
+  messageKey: string | null;
+  fieldErrors: FieldErrors;
+}>;
+
+type ProjectsInsert = Database["public"]["Tables"]["projects"]["Insert"];
+type ProjectsUpdate = Database["public"]["Tables"]["projects"]["Update"];
+type ServicesInsert = Database["public"]["Tables"]["services"]["Insert"];
+type ServicesUpdate = Database["public"]["Tables"]["services"]["Update"];
+type BlogInsert = Database["public"]["Tables"]["blog_posts"]["Insert"];
+type BlogUpdate = Database["public"]["Tables"]["blog_posts"]["Update"];
+type TestimonialsInsert = Database["public"]["Tables"]["testimonials"]["Insert"];
+type TestimonialsUpdate = Database["public"]["Tables"]["testimonials"]["Update"];
+
+const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+const initialContentActionState: ContentActionState = {
+  status: "idle",
+  messageKey: null,
+  fieldErrors: {},
+};
+
+export async function createContentEntity(
+  entity: ContentEntity,
+  locale: Locale,
+  _prevState: ContentActionState,
+  formData: FormData,
+): Promise<ContentActionState> {
+  const authorization = await contentAuthorization();
+  if (!authorization.canManageContent) {
+    return actionError("content.errors.notAuthorized");
+  }
+
+  const formErrors: FieldErrors = {};
+  const supabase = await createClient();
+
+  if (entity === "projects") {
+    const payload = projectPayload(formData, formErrors);
+    if (hasErrors(formErrors)) return validationError(formErrors);
+    const { error } = await supabase.from("projects").insert(payload);
+    if (error) return databaseError(error);
+  } else if (entity === "services") {
+    const payload = servicePayload(formData, formErrors);
+    if (hasErrors(formErrors)) return validationError(formErrors);
+    const { error } = await supabase.from("services").insert(payload);
+    if (error) return databaseError(error);
+  } else if (entity === "blog") {
+    const payload = blogPayload(formData, formErrors, authorization.profileId);
+    if (hasErrors(formErrors)) return validationError(formErrors);
+    const { error } = await supabase.from("blog_posts").insert(payload);
+    if (error) return databaseError(error);
+  } else {
+    const payload = testimonialPayload(formData, formErrors);
+    if (hasErrors(formErrors)) return validationError(formErrors);
+    const { error } = await supabase.from("testimonials").insert(payload);
+    if (error) return databaseError(error);
+  }
+
+  redirect({ href: listHref(entity), locale });
+  return initialContentActionState;
+}
+
+export async function updateContentEntity(
+  entity: ContentEntity,
+  id: string,
+  locale: Locale,
+  _prevState: ContentActionState,
+  formData: FormData,
+): Promise<ContentActionState> {
+  const authorization = await contentAuthorization();
+  if (!authorization.canManageContent) {
+    return actionError("content.errors.notAuthorized");
+  }
+
+  const formErrors: FieldErrors = {};
+  const supabase = await createClient();
+  const updatedAt = new Date().toISOString();
+
+  if (entity === "projects") {
+    const currentPublishedAt = await projectPublishedAt(id);
+    const payload = {
+      ...projectPayload(formData, formErrors, currentPublishedAt),
+      updated_at: updatedAt,
+    } satisfies ProjectsUpdate;
+    if (hasErrors(formErrors)) return validationError(formErrors);
+    const { error } = await supabase.from("projects").update(payload).eq("id", id);
+    if (error) return databaseError(error);
+    const linkError = await syncProjectServices(id, formData);
+    if (linkError) return databaseError(linkError);
+  } else if (entity === "services") {
+    const payload = {
+      ...servicePayload(formData, formErrors),
+      updated_at: updatedAt,
+    } satisfies ServicesUpdate;
+    if (hasErrors(formErrors)) return validationError(formErrors);
+    const { error } = await supabase.from("services").update(payload).eq("id", id);
+    if (error) return databaseError(error);
+  } else if (entity === "blog") {
+    const currentPublishedAt = await blogPublishedAt(id);
+    const payload = {
+      ...blogPayload(formData, formErrors, authorization.profileId, currentPublishedAt),
+      updated_at: updatedAt,
+    } satisfies BlogUpdate;
+    if (hasErrors(formErrors)) return validationError(formErrors);
+    const { error } = await supabase.from("blog_posts").update(payload).eq("id", id);
+    if (error) return databaseError(error);
+  } else {
+    const payload = {
+      ...testimonialPayload(formData, formErrors),
+      updated_at: updatedAt,
+    } satisfies TestimonialsUpdate;
+    if (hasErrors(formErrors)) return validationError(formErrors);
+    const { error } = await supabase
+      .from("testimonials")
+      .update(payload)
+      .eq("id", id);
+    if (error) return databaseError(error);
+  }
+
+  redirect({ href: listHref(entity), locale });
+  return initialContentActionState;
+}
+
+export async function archiveContentEntity(
+  entity: ContentEntity,
+  id: string,
+  locale: Locale,
+): Promise<ContentActionState> {
+  const authorization = await contentAuthorization();
+  if (!authorization.canManageContent) {
+    return actionError("content.errors.notAuthorized");
+  }
+
+  const error = await setEntityState(entity, id, "archived");
+  if (error) return databaseError(error);
+  redirect({ href: listHref(entity), locale });
+  return initialContentActionState;
+}
+
+export async function setContentEntityState(
+  entity: ContentEntity,
+  id: string,
+  state: PublishState,
+  locale: Locale,
+): Promise<ContentActionState> {
+  const authorization = await contentAuthorization();
+  if (!authorization.canManageContent) {
+    return actionError("content.errors.notAuthorized");
+  }
+  if (!isPublishState(state)) {
+    return actionError("content.errors.state");
+  }
+
+  const error = await setEntityState(entity, id, state);
+  if (error) return databaseError(error);
+  redirect({ href: listHref(entity), locale });
+  return initialContentActionState;
+}
+
+export async function deleteContentEntity(
+  entity: ContentEntity,
+  id: string,
+  locale: Locale,
+  formData: FormData,
+): Promise<ContentActionState> {
+  const authorization = await contentAuthorization();
+  if (!authorization.isAdmin) {
+    return actionError("content.errors.notAuthorized");
+  }
+  if (textField(formData, "confirmDelete") !== "DELETE") {
+    return actionError("content.errors.confirmDelete");
+  }
+
+  const supabase = await createClient();
+  let deleteError: { code?: string } | null = null;
+  if (entity === "projects") {
+    const { error } = await supabase.from("projects").delete().eq("id", id);
+    deleteError = error;
+  } else if (entity === "services") {
+    const { error } = await supabase.from("services").delete().eq("id", id);
+    deleteError = error;
+  } else if (entity === "blog") {
+    const { error } = await supabase.from("blog_posts").delete().eq("id", id);
+    deleteError = error;
+  } else {
+    const { error } = await supabase.from("testimonials").delete().eq("id", id);
+    deleteError = error;
+  }
+
+  if (deleteError) return databaseError(deleteError);
+  redirect({ href: listHref(entity), locale });
+  return initialContentActionState;
+}
+
+function projectPayload(
+  formData: FormData,
+  fieldErrors: FieldErrors,
+  currentPublishedAt?: string | null,
+): ProjectsInsert {
+  const state = publishStateField(formData, fieldErrors);
+  const publishedAt = publishedAtValue(formData, state, fieldErrors, currentPublishedAt);
+
+  return {
+    title_en: requiredText(formData, "title_en", fieldErrors),
+    title_ar: nullableText(formData, "title_ar"),
+    subtitle_en: nullableText(formData, "subtitle_en"),
+    subtitle_ar: nullableText(formData, "subtitle_ar"),
+    type_en: nullableText(formData, "type_en"),
+    type_ar: nullableText(formData, "type_ar"),
+    industry_en: nullableText(formData, "industry_en"),
+    industry_ar: nullableText(formData, "industry_ar"),
+    role_en: nullableText(formData, "role_en"),
+    role_ar: nullableText(formData, "role_ar"),
+    duration_en: nullableText(formData, "duration_en"),
+    duration_ar: nullableText(formData, "duration_ar"),
+    goal_en: nullableText(formData, "goal_en"),
+    goal_ar: nullableText(formData, "goal_ar"),
+    problem_en: nullableText(formData, "problem_en"),
+    problem_ar: nullableText(formData, "problem_ar"),
+    solution_en: nullableText(formData, "solution_en"),
+    solution_ar: nullableText(formData, "solution_ar"),
+    result_summary_en: nullableText(formData, "result_summary_en"),
+    result_summary_ar: nullableText(formData, "result_summary_ar"),
+    client_name: nullableText(formData, "client_name"),
+    year: nullableInteger(formData, "year", fieldErrors),
+    slug: slugField(formData, fieldErrors),
+    state,
+    sort_order: integerWithDefault(formData, "sort_order", fieldErrors),
+    published_at: publishedAt,
+    featured: checkboxField(formData, "featured"),
+    og_image_url: nullableText(formData, "og_image_url"),
+    result_metrics: jsonField(formData, "result_metrics", fieldErrors, {}),
+    tags_en: tagsField(formData, "tags_en"),
+    tags_ar: tagsField(formData, "tags_ar"),
+    seo_title_en: nullableText(formData, "seo_title_en"),
+    seo_title_ar: nullableText(formData, "seo_title_ar"),
+    seo_description_en: nullableText(formData, "seo_description_en"),
+    seo_description_ar: nullableText(formData, "seo_description_ar"),
+    theme_primary: nullableText(formData, "theme_primary"),
+    theme_secondary: nullableText(formData, "theme_secondary"),
+    theme_background: nullableText(formData, "theme_background"),
+    theme_text: nullableText(formData, "theme_text"),
+    theme_button: nullableText(formData, "theme_button"),
+    theme_button_text: nullableText(formData, "theme_button_text"),
+    theme_nav_mode: nullableText(formData, "theme_nav_mode"),
+  };
+}
+
+function servicePayload(
+  formData: FormData,
+  fieldErrors: FieldErrors,
+): ServicesInsert {
+  return {
+    title_en: requiredText(formData, "title_en", fieldErrors),
+    title_ar: nullableText(formData, "title_ar"),
+    summary_en: requiredText(formData, "summary_en", fieldErrors),
+    summary_ar: nullableText(formData, "summary_ar"),
+    body_en: nullableText(formData, "body_en"),
+    body_ar: nullableText(formData, "body_ar"),
+    steps_en: nullableJsonField(formData, "steps_en", fieldErrors),
+    steps_ar: nullableJsonField(formData, "steps_ar", fieldErrors),
+    slug: slugField(formData, fieldErrors),
+    state: publishStateField(formData, fieldErrors),
+    category: serviceCategoryField(formData, fieldErrors),
+    sort_order: integerWithDefault(formData, "sort_order", fieldErrors),
+    is_featured: checkboxField(formData, "is_featured"),
+    icon_key: nullableText(formData, "icon_key"),
+    parent_id: nullableText(formData, "parent_id"),
+    seo_title_en: nullableText(formData, "seo_title_en"),
+    seo_title_ar: nullableText(formData, "seo_title_ar"),
+    seo_description_en: nullableText(formData, "seo_description_en"),
+    seo_description_ar: nullableText(formData, "seo_description_ar"),
+  };
+}
+
+function blogPayload(
+  formData: FormData,
+  fieldErrors: FieldErrors,
+  authorId: string | null,
+  currentPublishedAt?: string | null,
+): BlogInsert {
+  const state = publishStateField(formData, fieldErrors);
+  const publishedAt = publishedAtValue(formData, state, fieldErrors, currentPublishedAt);
+
+  return {
+    title_en: requiredText(formData, "title_en", fieldErrors),
+    title_ar: nullableText(formData, "title_ar"),
+    excerpt_en: requiredText(formData, "excerpt_en", fieldErrors),
+    excerpt_ar: nullableText(formData, "excerpt_ar"),
+    body_en: requiredText(formData, "body_en", fieldErrors),
+    body_ar: nullableText(formData, "body_ar"),
+    category_en: nullableText(formData, "category_en"),
+    category_ar: nullableText(formData, "category_ar"),
+    cover_alt_en: nullableText(formData, "cover_alt_en"),
+    cover_alt_ar: nullableText(formData, "cover_alt_ar"),
+    slug: slugField(formData, fieldErrors),
+    state,
+    published_at: publishedAt,
+    featured: checkboxField(formData, "featured"),
+    read_time_minutes: nullableInteger(formData, "read_time_minutes", fieldErrors),
+    cover_url: nullableText(formData, "cover_url"),
+    seo_title_en: nullableText(formData, "seo_title_en"),
+    seo_title_ar: nullableText(formData, "seo_title_ar"),
+    seo_description_en: nullableText(formData, "seo_description_en"),
+    seo_description_ar: nullableText(formData, "seo_description_ar"),
+    author_id: authorId,
+  };
+}
+
+function testimonialPayload(
+  formData: FormData,
+  fieldErrors: FieldErrors,
+): TestimonialsInsert {
+  return {
+    client_name: requiredText(formData, "client_name", fieldErrors),
+    client_title_en: nullableText(formData, "client_title_en"),
+    client_title_ar: nullableText(formData, "client_title_ar"),
+    company_name: nullableText(formData, "company_name"),
+    quote_en: requiredText(formData, "quote_en", fieldErrors),
+    quote_ar: nullableText(formData, "quote_ar"),
+    state: publishStateField(formData, fieldErrors),
+    sort_order: integerWithDefault(formData, "sort_order", fieldErrors),
+    featured: checkboxField(formData, "featured"),
+    rating: ratingField(formData, fieldErrors),
+    avatar_url: nullableText(formData, "avatar_url"),
+    logo_url: nullableText(formData, "logo_url"),
+    project_id: nullableText(formData, "project_id"),
+  };
+}
+
+async function contentAuthorization() {
+  const { profile, capabilities } = await getCurrentProfileWithCapabilities();
+  return {
+    profileId: profile?.id ?? null,
+    canManageContent: capabilities.canManageContent,
+    isAdmin: capabilities.isAdmin,
+  };
+}
+
+async function projectPublishedAt(id: string) {
+  const supabase = await createClient();
+  const { data: row } = await supabase
+    .from("projects")
+    .select("published_at")
+    .eq("id", id)
+    .maybeSingle();
+  return row?.published_at ?? null;
+}
+
+async function blogPublishedAt(id: string) {
+  const supabase = await createClient();
+  const { data: row } = await supabase
+    .from("blog_posts")
+    .select("published_at")
+    .eq("id", id)
+    .maybeSingle();
+  return row?.published_at ?? null;
+}
+
+async function syncProjectServices(projectId: string, formData: FormData) {
+  const supabase = await createClient();
+  const selectedServiceIds = formData
+    .getAll("serviceIds")
+    .filter((serviceId): serviceId is string => typeof serviceId === "string");
+  const selectedServices = selectedServiceIds.map((serviceId) => ({
+    project_id: projectId,
+    service_id: serviceId,
+    sort_order: integerInput(formData, `serviceSort_${serviceId}`) ?? 0,
+  }));
+
+  const { data: existingRows, error: readError } = await supabase
+    .from("project_services")
+    .select("service_id")
+    .eq("project_id", projectId);
+  if (readError) return readError;
+
+  const existingIds = new Set((existingRows ?? []).map((row) => row.service_id));
+  const selectedIds = new Set(selectedServiceIds);
+  const idsToDelete = [...existingIds].filter((serviceId) => !selectedIds.has(serviceId));
+  const rowsToInsert = selectedServices.filter(
+    (service) => !existingIds.has(service.service_id),
+  );
+
+  if (idsToDelete.length > 0) {
+    const { error } = await supabase
+      .from("project_services")
+      .delete()
+      .eq("project_id", projectId)
+      .in("service_id", idsToDelete);
+    if (error) return error;
+  }
+
+  if (rowsToInsert.length > 0) {
+    const { error } = await supabase.from("project_services").insert(rowsToInsert);
+    if (error) return error;
+  }
+
+  const updateResponses = await Promise.all(
+    selectedServices
+      .filter((service) => existingIds.has(service.service_id))
+      .map((service) =>
+        supabase
+          .from("project_services")
+          .update({ sort_order: service.sort_order })
+          .eq("project_id", projectId)
+          .eq("service_id", service.service_id),
+      ),
+  );
+  const updateError = updateResponses.find((response) => response.error)?.error;
+  if (updateError) return updateError;
+
+  return null;
+}
+
+async function setEntityState(entity: ContentEntity, id: string, state: PublishState) {
+  const updatedAt = new Date().toISOString();
+  const supabase = await createClient();
+
+  if (entity === "projects") {
+    const publishedAt = state === "published" ? await projectPublishedAt(id) : null;
+    const payload =
+      state === "published" && !publishedAt
+        ? { state, updated_at: updatedAt, published_at: updatedAt }
+        : { state, updated_at: updatedAt };
+    const { error } = await supabase.from("projects").update(payload).eq("id", id);
+    return error;
+  } else if (entity === "services") {
+    const { error } = await supabase
+      .from("services")
+      .update({ state, updated_at: updatedAt })
+      .eq("id", id);
+    return error;
+  } else if (entity === "blog") {
+    const publishedAt = state === "published" ? await blogPublishedAt(id) : null;
+    const payload =
+      state === "published" && !publishedAt
+        ? { state, updated_at: updatedAt, published_at: updatedAt }
+        : { state, updated_at: updatedAt };
+    const { error } = await supabase.from("blog_posts").update(payload).eq("id", id);
+    return error;
+  }
+
+  const { error } = await supabase
+    .from("testimonials")
+    .update({ state, updated_at: updatedAt })
+    .eq("id", id);
+  return error;
+}
+
+function textField(formData: FormData, name: string) {
+  const formValue = formData.get(name);
+  return typeof formValue === "string" ? formValue.trim() : "";
+}
+
+function requiredText(formData: FormData, name: string, fieldErrors: FieldErrors) {
+  const fieldValue = textField(formData, name);
+  if (!fieldValue) fieldErrors[name] = "required";
+  return fieldValue;
+}
+
+function nullableText(formData: FormData, name: string) {
+  return textField(formData, name) || null;
+}
+
+function checkboxField(formData: FormData, name: string) {
+  return formData.get(name) === "on";
+}
+
+function integerWithDefault(formData: FormData, name: string, fieldErrors: FieldErrors) {
+  return integerInputWithError(formData, name, fieldErrors) ?? 0;
+}
+
+function nullableInteger(formData: FormData, name: string, fieldErrors: FieldErrors) {
+  return integerInputWithError(formData, name, fieldErrors);
+}
+
+function ratingField(formData: FormData, fieldErrors: FieldErrors) {
+  const rating = nullableInteger(formData, "rating", fieldErrors);
+  if (rating !== null && (rating < 1 || rating > 5)) {
+    fieldErrors.rating = "ratingRange";
+  }
+  return rating;
+}
+
+function integerInputWithError(
+  formData: FormData,
+  name: string,
+  fieldErrors: FieldErrors,
+) {
+  const fieldValue = textField(formData, name);
+  if (!fieldValue) return null;
+  const parsedInteger = Number.parseInt(fieldValue, 10);
+  if (!Number.isFinite(parsedInteger)) {
+    fieldErrors[name] = "number";
+    return null;
+  }
+  return parsedInteger;
+}
+
+function integerInput(formData: FormData, name: string) {
+  const fieldValue = textField(formData, name);
+  if (!fieldValue) return null;
+  const parsedInteger = Number.parseInt(fieldValue, 10);
+  return Number.isFinite(parsedInteger) ? parsedInteger : null;
+}
+
+function tagsField(formData: FormData, name: string) {
+  return textField(formData, name)
+    .split(",")
+    .map((tag) => tag.trim())
+    .filter(Boolean);
+}
+
+function jsonField(
+  formData: FormData,
+  name: string,
+  fieldErrors: FieldErrors,
+  fallback: Json,
+) {
+  const fieldValue = textField(formData, name);
+  if (!fieldValue) return fallback;
+
+  try {
+    return JSON.parse(fieldValue) as Json;
+  } catch {
+    fieldErrors[name] = "json";
+    return fallback;
+  }
+}
+
+function nullableJsonField(formData: FormData, name: string, fieldErrors: FieldErrors) {
+  const fieldValue = textField(formData, name);
+  if (!fieldValue) return null;
+  return jsonField(formData, name, fieldErrors, null);
+}
+
+function slugField(formData: FormData, fieldErrors: FieldErrors) {
+  const slug = requiredText(formData, "slug", fieldErrors);
+  if (slug && !SLUG_PATTERN.test(slug)) {
+    fieldErrors.slug = "slug";
+  }
+  return slug;
+}
+
+function publishStateField(formData: FormData, fieldErrors: FieldErrors) {
+  const state = textField(formData, "state");
+  if (isPublishState(state)) return state;
+  fieldErrors.state = "state";
+  return "draft";
+}
+
+function serviceCategoryField(formData: FormData, fieldErrors: FieldErrors) {
+  const category = textField(formData, "category");
+  if (isServiceCategory(category)) return category;
+  fieldErrors.category = "serviceCategory";
+  return "other";
+}
+
+function publishedAtValue(
+  formData: FormData,
+  state: PublishState,
+  fieldErrors: FieldErrors,
+  currentPublishedAt?: string | null,
+) {
+  const fieldValue = textField(formData, "published_at");
+  if (fieldValue) {
+    const parsedDate = new Date(fieldValue);
+    if (Number.isNaN(parsedDate.getTime())) {
+      fieldErrors.published_at = "datetime";
+      return currentPublishedAt ?? null;
+    }
+    return parsedDate.toISOString();
+  }
+  if (state === "published" && !currentPublishedAt) return new Date().toISOString();
+  return currentPublishedAt ?? null;
+}
+
+function isPublishState(state: string): state is PublishState {
+  return PUBLISH_STATES.some((publishState) => publishState === state);
+}
+
+function isServiceCategory(category: string): category is ServiceCategory {
+  return SERVICE_CATEGORIES.some((serviceCategory) => serviceCategory === category);
+}
+
+function hasErrors(fieldErrors: FieldErrors) {
+  return Object.keys(fieldErrors).length > 0;
+}
+
+function validationError(fieldErrors: FieldErrors): ContentActionState {
+  return {
+    status: "error",
+    messageKey: "content.errors.validation",
+    fieldErrors,
+  };
+}
+
+function actionError(messageKey: string): ContentActionState {
+  return {
+    status: "error",
+    messageKey,
+    fieldErrors: {},
+  };
+}
+
+function databaseError(error: { code?: string }): ContentActionState {
+  if (error.code === "23505") {
+    return actionError("content.errors.slugTaken");
+  }
+  return actionError("content.errors.database");
+}
+
+function listHref(entity: ContentEntity) {
+  return `/admin/content/${entity}` as const;
+}
