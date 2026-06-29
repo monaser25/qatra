@@ -1564,6 +1564,172 @@
         "body": "User management tools are coming soon."
       }
     },
+    "content": {
+      "entities": {
+        "projects": "Projects",
+        "services": "Services",
+        "blog": "Blog posts",
+        "testimonials": "Testimonials"
+      },
+      "hub": {
+        "title": "Content management",
+        "description": "Create, edit, publish and archive site content in English and Arabic.",
+        "count": "{count} items",
+        "projects": {
+          "description": "Case studies and portfolio entries with service links."
+        },
+        "services": {
+          "description": "Service pages, categories, process steps and SEO copy."
+        },
+        "blog": {
+          "description": "Articles, excerpts, cover details and publication state."
+        },
+        "testimonials": {
+          "description": "Client quotes, ratings, related projects and display order."
+        }
+      },
+      "common": {
+        "new": "New",
+        "edit": "Edit",
+        "create": "Create",
+        "save": "Save changes",
+        "saving": "Saving...",
+        "cancel": "Cancel",
+        "archive": "Archive",
+        "archiveHelp": "Archiving keeps the record for staff but removes it from public publishing flows.",
+        "delete": "Delete permanently",
+        "confirmDelete": "Type DELETE to confirm permanent deletion.",
+        "newTitle": "New {entity}",
+        "editTitle": "Edit {entity}",
+        "none": "None",
+        "sortOrder": "Sort order"
+      },
+      "table": {
+        "title": "Title",
+        "state": "State",
+        "slug": "Slug",
+        "sortOrder": "Sort",
+        "updatedAt": "Updated",
+        "actions": "Actions",
+        "empty": "No records yet."
+      },
+      "sections": {
+        "english": "English content",
+        "arabic": "Arabic content",
+        "details": "Details",
+        "seo": "SEO",
+        "theme": "Theme"
+      },
+      "fields": {
+        "title_en": "Title (English)",
+        "title_ar": "Title (Arabic)",
+        "subtitle_en": "Subtitle (English)",
+        "subtitle_ar": "Subtitle (Arabic)",
+        "type_en": "Type (English)",
+        "type_ar": "Type (Arabic)",
+        "industry_en": "Industry (English)",
+        "industry_ar": "Industry (Arabic)",
+        "role_en": "Role (English)",
+        "role_ar": "Role (Arabic)",
+        "duration_en": "Duration (English)",
+        "duration_ar": "Duration (Arabic)",
+        "goal_en": "Goal (English)",
+        "goal_ar": "Goal (Arabic)",
+        "problem_en": "Problem (English)",
+        "problem_ar": "Problem (Arabic)",
+        "solution_en": "Solution (English)",
+        "solution_ar": "Solution (Arabic)",
+        "result_summary_en": "Result summary (English)",
+        "result_summary_ar": "Result summary (Arabic)",
+        "tags_en": "Tags (English, comma-separated)",
+        "tags_ar": "Tags (Arabic, comma-separated)",
+        "slug": "Slug",
+        "state": "State",
+        "sort_order": "Sort order",
+        "published_at": "Published at",
+        "client_name": "Client name",
+        "year": "Year",
+        "featured": "Featured",
+        "og_image_url": "Open Graph image URL",
+        "result_metrics": "Result metrics JSON",
+        "seo_title_en": "SEO title (English)",
+        "seo_title_ar": "SEO title (Arabic)",
+        "seo_description_en": "SEO description (English)",
+        "seo_description_ar": "SEO description (Arabic)",
+        "theme_primary": "Theme primary color",
+        "theme_secondary": "Theme secondary color",
+        "theme_background": "Theme background color",
+        "theme_text": "Theme text color",
+        "theme_button": "Theme button color",
+        "theme_button_text": "Theme button text color",
+        "theme_nav_mode": "Theme navigation mode",
+        "summary_en": "Summary (English)",
+        "summary_ar": "Summary (Arabic)",
+        "body_en": "Body (English)",
+        "body_ar": "Body (Arabic)",
+        "steps_en": "Steps JSON (English)",
+        "steps_ar": "Steps JSON (Arabic)",
+        "category": "Service category",
+        "is_featured": "Featured service",
+        "icon_key": "Icon key",
+        "parent_id": "Parent service",
+        "excerpt_en": "Excerpt (English)",
+        "excerpt_ar": "Excerpt (Arabic)",
+        "category_en": "Category (English)",
+        "category_ar": "Category (Arabic)",
+        "cover_alt_en": "Cover alt text (English)",
+        "cover_alt_ar": "Cover alt text (Arabic)",
+        "read_time_minutes": "Read time minutes",
+        "cover_url": "Cover image URL",
+        "quote_en": "Quote (English)",
+        "quote_ar": "Quote (Arabic)",
+        "client_title_en": "Client title (English)",
+        "client_title_ar": "Client title (Arabic)",
+        "company_name": "Company name",
+        "rating": "Rating",
+        "avatar_url": "Avatar URL",
+        "logo_url": "Logo URL",
+        "project_id": "Related project"
+      },
+      "state": {
+        "draft": "Draft",
+        "published": "Published",
+        "hidden": "Hidden",
+        "archived": "Archived"
+      },
+      "serviceCategory": {
+        "web": "Web",
+        "mobile": "Mobile",
+        "branding": "Branding",
+        "graphic": "Graphic design",
+        "uiux": "UI/UX",
+        "social": "Social media",
+        "strategy": "Strategy",
+        "ecommerce": "E-commerce",
+        "landing_page": "Landing page",
+        "redesign": "Redesign",
+        "other": "Other"
+      },
+      "errors": {
+        "validation": "Check the highlighted fields and try again.",
+        "required": "This field is required.",
+        "slug": "Use lowercase letters, numbers and single hyphens only.",
+        "state": "Choose a valid publishing state.",
+        "serviceCategory": "Choose a valid service category.",
+        "number": "Enter a valid whole number.",
+        "datetime": "Enter a valid date and time.",
+        "json": "Enter valid JSON.",
+        "slugTaken": "That slug is already taken.",
+        "database": "The content could not be saved. Please try again.",
+        "notAuthorized": "You do not have permission to manage content.",
+        "confirmDelete": "Type DELETE exactly before deleting permanently.",
+        "ratingRange": "Rating must be between 1 and 5."
+      },
+      "projectServices": {
+        "title": "Linked services",
+        "empty": "Create services before linking them to this project."
+      }
+    },
     "roles": {
       "admin": "Admin",
       "editor": "Editor",
