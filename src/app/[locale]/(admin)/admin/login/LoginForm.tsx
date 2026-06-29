@@ -1,61 +1,52 @@
 "use client";
 
-import type { FormEvent } from "react";
-import { useState } from "react";
+import { useActionState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 
-import { useRouter } from "@/i18n/navigation";
-import { createClient } from "@/lib/supabase/client";
+import { Link } from "@/i18n/navigation";
 
-type LoginErrorKey = "generic" | "invalidCredentials" | "noAccess";
+type LoginMessageKey =
+  | "errors.invalidCredentials"
+  | "errors.rateLimited"
+  | "errors.generic"
+  | "errors.noAccess";
 
-type Props = Readonly<{
-  initialError?: "no_access";
+type LoginActionState = Readonly<{
+  status: "idle" | "error";
+  messageKey: LoginMessageKey | null;
 }>;
 
-function authErrorKey(message: string): LoginErrorKey {
-  return message.toLowerCase().includes("invalid login credentials")
-    ? "invalidCredentials"
-    : "generic";
-}
+type LoginAction = (
+  prevState: LoginActionState,
+  formData: FormData,
+) => Promise<LoginActionState>;
 
-export function LoginForm({ initialError }: Props) {
+type Props = Readonly<{
+  action: LoginAction;
+  initialError?: "no_access";
+  nextPath?: string;
+}>;
+
+export function LoginForm({ action, initialError, nextPath }: Props) {
   const locale = useLocale();
-  const router = useRouter();
   const t = useTranslations("Admin");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [errorKey, setErrorKey] = useState<LoginErrorKey | null>(
-    initialError === "no_access" ? "noAccess" : null,
-  );
-  const [signingIn, setSigningIn] = useState(false);
 
-  async function submitLogin(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setSigningIn(true);
-    setErrorKey(null);
-
-    const supabase = createClient();
-    const { error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
-
-    if (error) {
-      setErrorKey(authErrorKey(error.message));
-      setSigningIn(false);
-      return;
-    }
-
-    router.refresh();
-    router.replace("/admin");
-  }
+  const initialState: LoginActionState = {
+    status: initialError === "no_access" ? "error" : "idle",
+    messageKey: initialError === "no_access" ? "errors.noAccess" : null,
+  };
+  const [state, formAction, pending] = useActionState(action, initialState);
 
   return (
-    <form className="admin-form" dir={locale === "ar" ? "rtl" : "ltr"} onSubmit={submitLogin}>
-      {errorKey && (
-        <p className="admin-alert" role="alert">
-          {t(`errors.${errorKey}`)}
+    <form
+      action={formAction}
+      className="admin-form"
+      dir={locale === "ar" ? "rtl" : "ltr"}
+    >
+      <input name="next" type="hidden" value={nextPath ?? ""} />
+      {state.messageKey && (
+        <p className="admin-alert" role="alert" aria-live="polite">
+          {t(state.messageKey)}
         </p>
       )}
       <div className="admin-field">
@@ -68,8 +59,6 @@ export function LoginForm({ initialError }: Props) {
           dir="ltr"
           placeholder={t("login.email.placeholder")}
           required
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
         />
       </div>
       <div className="admin-field">
@@ -82,12 +71,15 @@ export function LoginForm({ initialError }: Props) {
           dir="ltr"
           placeholder={t("login.password.placeholder")}
           required
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
         />
       </div>
-      <button className="btn btn-primary" type="submit" disabled={signingIn}>
-        {signingIn ? t("login.signingIn") : t("login.signIn")}
+      <div className="admin-form-row">
+        <Link className="admin-link" href="/admin/forgot-password">
+          {t("login.forgotPasswordLink")}
+        </Link>
+      </div>
+      <button className="btn btn-primary" type="submit" disabled={pending}>
+        {pending ? t("login.signingIn") : t("login.signIn")}
       </button>
     </form>
   );

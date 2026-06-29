@@ -10,7 +10,7 @@ type AuthCallbackPaths = Readonly<{
   fallbackLoginPath: string;
 }>;
 
-function safeRelativePath(path: string | null) {
+export function safeRelativePath(path: string | null) {
   if (!path || !path.startsWith("/") || path.startsWith("//")) {
     return null;
   }

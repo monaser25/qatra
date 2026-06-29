@@ -25,6 +25,12 @@
   font-size: 1.8rem;
 }
 
+.admin-panel-copy {
+  color: var(--slate-2);
+  font-size: .95rem;
+  margin-top: 10px;
+}
+
 .admin-form {
   display: grid;
   gap: 18px;
@@ -66,6 +72,34 @@
   padding: 12px 14px;
 }
 
+.admin-success {
+  border: 1px solid rgba(28, 132, 84, .24);
+  border-radius: var(--r-sm);
+  background: rgba(28, 132, 84, .08);
+  color: #1c8454;
+  font-size: .9rem;
+  padding: 12px 14px;
+}
+
+.admin-form-row {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.admin-link {
+  color: var(--orange-d);
+  font-size: .9rem;
+  font-weight: 800;
+}
+
+.admin-link:hover {
+  color: var(--ink);
+}
+
+.admin-link-center {
+  justify-self: center;
+}
+
 .admin-shell {
   min-height: 100vh;
   background: var(--off);
@@ -81,6 +115,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 18px;
+  flex-wrap: wrap;
   max-width: var(--maxw);
   margin: 0 auto;
   padding: 18px 28px;
@@ -102,6 +137,30 @@
 .admin-brand strong {
   color: var(--ink);
   font-size: 1.12rem;
+}
+
+.admin-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: 1;
+  flex-wrap: wrap;
+}
+
+.admin-nav-link {
+  border: 1px solid transparent;
+  border-radius: var(--r-pill);
+  color: var(--slate);
+  font-size: .9rem;
+  font-weight: 800;
+  padding: 9px 13px;
+}
+
+.admin-nav-link:hover {
+  border-color: var(--line);
+  background: var(--off);
+  color: var(--ink);
 }
 
 .admin-account {
@@ -143,6 +202,11 @@
   font-size: 2rem;
 }
 
+.admin-muted {
+  color: var(--slate-2);
+  margin-top: 10px;
+}
+
 .admin-badge {
   display: inline-flex;
   align-items: center;
@@ -156,6 +220,7 @@
 
 @media (max-width: 680px) {
   .admin-header-inner,
+  .admin-nav,
   .admin-account {
     align-items: flex-start;
     flex-direction: column;

@@ -1,7 +1,8 @@
-import { getTranslations } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 
-import { redirect } from "@/i18n/navigation";
+import { Link, redirect } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
+import { capabilitiesFor } from "@/lib/auth/capabilities";
 import { getCurrentProfile, getCurrentUser } from "@/lib/supabase/auth";
 import { signOut, signOutAndRedirect } from "@/lib/supabase/actions";
 
@@ -17,6 +18,7 @@ type Props = Readonly<{
 export default async function ProtectedAdminLayout({ children, params }: Props) {
   const { locale: rawLocale } = await params;
   const locale = rawLocale as Locale;
+  setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "Admin" });
 
   const user = await getCurrentUser();
@@ -32,6 +34,7 @@ export default async function ProtectedAdminLayout({ children, params }: Props) 
     return null;
   }
 
+  const capabilities = capabilitiesFor(profile.role);
   const logoutAction = signOutAndRedirect.bind(null, locale);
 
   return (
@@ -42,6 +45,26 @@ export default async function ProtectedAdminLayout({ children, params }: Props) 
             <span>{t("brand")}</span>
             <strong>{t("shell.title")}</strong>
           </div>
+          <nav className="admin-nav" aria-label={t("shell.title")}>
+            <Link className="admin-nav-link" href="/admin">
+              {t("nav.home")}
+            </Link>
+            {capabilities.canManageContent && (
+              <Link className="admin-nav-link" href="/admin/content">
+                {t("nav.content")}
+              </Link>
+            )}
+            {capabilities.canManageInquiries && (
+              <Link className="admin-nav-link" href="/admin/inquiries">
+                {t("nav.inquiries")}
+              </Link>
+            )}
+            {capabilities.canManageUsers && (
+              <Link className="admin-nav-link" href="/admin/users">
+                {t("nav.users")}
+              </Link>
+            )}
+          </nav>
           <div className="admin-account">
             <div className="admin-account-meta">
               <span>{user.email}</span>
