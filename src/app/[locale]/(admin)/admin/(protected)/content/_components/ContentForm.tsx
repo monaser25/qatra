@@ -252,11 +252,17 @@ function FieldControl({
 }>) {
   const fieldId = `content-${fieldConfig.name}`;
   const errorKey = state.fieldErrors[fieldConfig.name];
+  
   const isArabicField = fieldConfig.name.endsWith("_ar");
-  const fieldDirection = isArabicField ? "rtl" : locale === "ar" ? "rtl" : "ltr";
+  const isLtrField =
+    fieldConfig.name === "slug" ||
+    fieldConfig.type === "url" ||
+    fieldConfig.name.startsWith("theme_");
+  const fieldDirection = isLtrField ? "ltr" : isArabicField ? "rtl" : locale === "ar" ? "rtl" : "ltr";
+  const isFullWidth = fieldConfig.type === "textarea" || fieldConfig.type === "json";
 
   return (
-    <div className="admin-field">
+    <div className={`admin-field${isFullWidth ? " admin-field-full" : ""}`} dir={fieldDirection}>
       {fieldConfig.type !== "checkbox" && (
         <label htmlFor={fieldId}>
           {t(fieldConfig.labelKey)}
@@ -397,6 +403,9 @@ function ProjectServicesEditor({
   return (
     <fieldset className="content-fieldset">
       <legend>{t("content.projectServices.title")}</legend>
+      <p className="admin-muted" style={{ margin: "0 0 10px" }}>
+        {t("content.projectServices.helper")}
+      </p>
       <div className="content-link-list">
         {serviceOptions.length === 0 ? (
           <p className="admin-muted">{t("content.projectServices.empty")}</p>
@@ -414,7 +423,7 @@ function ProjectServicesEditor({
               </label>
               <div className="admin-field">
                 <label htmlFor={`service-sort-${serviceOption.id}`}>
-                  {t("content.common.sortOrder")}
+                  {t("content.projectServices.displayOrder")}
                 </label>
                 <input
                   defaultValue={linkedServiceMap.get(serviceOption.id) ?? 0}

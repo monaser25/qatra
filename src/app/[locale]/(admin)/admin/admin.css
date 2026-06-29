@@ -292,28 +292,53 @@
 
 .content-form {
   margin-top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
 }
 
 .content-fieldset {
-  border: 1px solid var(--line);
+  background: var(--white);
+  border: 1.5px solid var(--line);
   border-radius: var(--r-sm);
-  display: grid;
-  gap: 16px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
   margin: 0;
-  padding: 18px;
+  padding: 24px;
 }
 
 .content-fieldset legend {
   color: var(--ink);
-  font-size: .95rem;
+  font-size: 1.15rem;
   font-weight: 800;
   padding: 0 8px;
+  margin-bottom: 4px;
 }
 
 .content-field-grid {
   display: grid;
-  gap: 16px;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 20px;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 768px) {
+  .content-field-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.admin-field.admin-field-full {
+  grid-column: 1 / -1;
+}
+
+.admin-field[dir="rtl"] {
+  text-align: right;
+}
+
+.admin-field[dir="ltr"] {
+  text-align: left;
 }
 
 .admin-field textarea,

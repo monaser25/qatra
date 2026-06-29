@@ -1545,7 +1545,42 @@
       "home": "Home",
       "content": "Content",
       "inquiries": "Inquiries",
-      "users": "Users"
+      "users": "Users",
+      "settings": "Settings"
+    },
+    "settings": {
+      "title": "Site Settings",
+      "subtitle": "Manage public contact details, social links, and call-to-action defaults.",
+      "success": "Site settings updated successfully.",
+      "errors": {
+        "notAuthorized": "You are not authorized to manage site settings.",
+        "database": "An error occurred while saving settings to the database."
+      },
+      "sections": {
+        "contact": "Contact Information",
+        "address": "Address & Hours",
+        "social": "Social Links",
+        "cta": "Call to Action"
+      },
+      "fields": {
+        "email": "Email Address",
+        "phone": "Phone Number",
+        "whatsapp": "WhatsApp Number / Link",
+        "address_en": "Address (English)",
+        "address_ar": "Address (Arabic)",
+        "hours_en": "Hours (English)",
+        "hours_ar": "Hours (Arabic)",
+        "instagram": "Instagram URL",
+        "facebook": "Facebook URL",
+        "linkedin": "LinkedIn URL",
+        "behance": "Behance URL",
+        "tiktok": "TikTok URL",
+        "youtube": "YouTube URL",
+        "cta_text_en": "CTA Text (English)",
+        "cta_text_ar": "CTA Text (Arabic)"
+      },
+      "submit": "Save settings",
+      "submitting": "Saving settings..."
     },
     "home": {
       "title": "Admin home",
@@ -1734,7 +1769,9 @@
         "ratingRange": "Rating must be between 1 and 5."
       },
       "projectServices": {
-        "title": "Linked services",
+        "title": "Services included in this project",
+        "helper": "You can select more than one service for this project. The display order controls the order they appear on the public project page.",
+        "displayOrder": "Display order",
         "empty": "Create services before linking them to this project."
       }
     },

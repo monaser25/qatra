@@ -64,6 +64,11 @@ export default async function ProtectedAdminLayout({ children, params }: Props) 
                 {t("nav.users")}
               </Link>
             )}
+            {capabilities.isAdmin && (
+              <Link className="admin-nav-link" href="/admin/settings">
+                {t("nav.settings")}
+              </Link>
+            )}
           </nav>
           <div className="admin-account">
             <div className="admin-account-meta">
