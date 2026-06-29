@@ -2,8 +2,11 @@ import { buildAlternates } from "@/i18n/metadata";
 import { Metadata } from "next";
 import { Link } from "@/i18n/navigation";
 import { setRequestLocale, getTranslations } from "next-intl/server";
-import PortfolioFilterGrid from "./PortfolioFilterGrid";
+import { pickLocalized } from "@/lib/public/i18n-content";
+import { getPublishedProjects } from "@/lib/public/queries";
+import PortfolioFilterGrid, { type PortfolioProjectCard } from "./PortfolioFilterGrid";
 
+export const revalidate = 600;
 
 
 export async function generateMetadata(
@@ -22,6 +25,27 @@ export default async function PortfolioPage({ params }: { params: Promise<{ loca
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("Portfolio");
+  const publishedProjects = await getPublishedProjects();
+  const projects = publishedProjects.map((project, index): PortfolioProjectCard => {
+    const cats = project.serviceCategories.filter(isPortfolioCategory);
+    const tags = project.serviceTitles
+      .filter((service) => isPortfolioCategory(service.category))
+      .map((service) => pickLocalized(locale, service.title_en, service.title_ar))
+      .filter(Boolean);
+    const category =
+      pickLocalized(locale, project.type_en, project.type_ar) ||
+      pickLocalized(locale, project.industry_en, project.industry_ar) ||
+      pickLocalized(locale, project.subtitle_en, project.subtitle_ar);
+
+    return {
+      href: `/work/${project.slug}`,
+      className: portfolioCardClasses[index % portfolioCardClasses.length],
+      cats,
+      title: pickLocalized(locale, project.title_en, project.title_ar),
+      category,
+      tags,
+    };
+  });
 
   return (
     <>
@@ -44,7 +68,7 @@ export default async function PortfolioPage({ params }: { params: Promise<{ loca
 
       <section className="pad bg-white">
         <div className="wrap">
-          <PortfolioFilterGrid />
+          <PortfolioFilterGrid projects={projects} />
 
           <div className="pf-cta reveal">
             <Link href="/contact" className="btn btn-primary btn-arrow">
@@ -60,4 +84,27 @@ export default async function PortfolioPage({ params }: { params: Promise<{ loca
       </section>
     </>
   );
+}
+
+const portfolioCardClasses = [
+  "pf-card c-sq reveal d1",
+  "pf-card c-wide reveal d2",
+  "pf-card c-full reveal d1",
+  "pf-card c-third reveal d1",
+  "pf-card c-third reveal d2",
+  "pf-card c-third reveal d3",
+];
+
+const portfolioCategories = new Set([
+  "branding",
+  "web",
+  "mobile",
+  "uiux",
+  "social",
+  "strategy",
+  "graphic",
+]);
+
+function isPortfolioCategory(category: string): category is PortfolioProjectCard["cats"][number] {
+  return portfolioCategories.has(category);
 }

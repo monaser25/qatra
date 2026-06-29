@@ -3,8 +3,29 @@
 import { useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
+import type { ReactNode } from "react";
 
-export default function PortfolioFilterGrid() {
+export type PortfolioProjectCard = {
+  href: string;
+  className: string;
+  cats: string[];
+  title: string;
+  category: string;
+  tags: string[];
+};
+
+type FallbackProjectCard = {
+  href: string;
+  className: string;
+  cats: string[];
+  content: ReactNode;
+};
+
+export default function PortfolioFilterGrid({
+  projects,
+}: {
+  projects?: PortfolioProjectCard[];
+}) {
   const [activeFilter, setActiveFilter] = useState("all");
   const t = useTranslations("PortfolioGrid");
 
@@ -19,7 +40,7 @@ export default function PortfolioFilterGrid() {
     { id: "graphic", label: t("filters.graphic") },
   ];
 
-  const projects = [
+  const fallbackProjects: FallbackProjectCard[] = [
     {
       href: "/work/miso",
       className: "pf-card c-sq reveal d1",
@@ -228,6 +249,8 @@ export default function PortfolioFilterGrid() {
     },
   ];
 
+  const displayProjects = projects?.length ? projects : fallbackProjects;
+
   return (
     <>
       <div className="filters reveal" id="filterBar">
@@ -244,7 +267,7 @@ export default function PortfolioFilterGrid() {
       </div>
 
       <div className="pf-grid" id="pfGrid">
-        {projects.map((p, i) => {
+        {displayProjects.map((p, i) => {
           const isHidden = activeFilter !== "all" && !p.cats.includes(activeFilter);
           return (
             <Link
@@ -253,10 +276,52 @@ export default function PortfolioFilterGrid() {
               className={`${p.className}${isHidden ? " hide" : ""}`}
               data-cats={p.cats.join(" ")}
             >
-              {p.content}
+              {"content" in p ? p.content : <DbProjectCard project={p} />}
             </Link>
           );
         })}
+      </div>
+    </>
+  );
+}
+
+function DbProjectCard({ project }: { project: PortfolioProjectCard }) {
+  const aspectRatio = project.className.includes("c-full")
+    ? "21/9"
+    : project.className.includes("c-wide")
+      ? "16/10"
+      : project.className.includes("c-sq")
+        ? "1/1"
+        : "4/3";
+  const isDark = project.className.includes("c-full");
+
+  return (
+    <>
+      <div className="pf-media">
+        <div className={`ph${isDark ? " dark-ph" : ""}`} style={{ aspectRatio }}>
+          <div className="ph-label">
+            <b>{project.title}</b>
+          </div>
+        </div>
+      </div>
+      <div className="pf-rest">
+        <span className="pt">{project.title}</span>
+        <span className="ct">{project.category}</span>
+      </div>
+      <div className="pf-overlay">
+        <div className="tags">
+          {project.tags.map((tag) => (
+            <span className="tag" key={tag}>{tag}</span>
+          ))}
+        </div>
+        <h3>
+          {project.title}{" "}
+          <span className="arr">
+            <svg viewBox="0 0 24 24" width="20" fill="none" stroke="currentColor" strokeWidth="2.4">
+              <path d="M7 17L17 7M17 7H8M17 7v9" />
+            </svg>
+          </span>
+        </h3>
       </div>
     </>
   );

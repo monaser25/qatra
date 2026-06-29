@@ -4,8 +4,12 @@ import { Link } from "@/i18n/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { ReactNode } from "react";
 import "./home.css";
-import { Testimonials } from "@/components/Testimonials";
+import { Testimonials, type TestimonialCarouselItem } from "@/components/Testimonials";
 import { ContactForm } from "@/components/ContactForm";
+import { pickLocalized } from "@/lib/public/i18n-content";
+import { getPublishedTestimonials } from "@/lib/public/queries";
+
+export const revalidate = 600;
 
 const orangeItalic = (chunks: ReactNode) => (
   <span className="it or">{chunks}</span>
@@ -35,6 +39,13 @@ export default async function Home({
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("Home");
+  const testimonials = (await getPublishedTestimonials()).map((item): TestimonialCarouselItem => ({
+    quote: pickLocalized(locale, item.quote_en, item.quote_ar),
+    clientName: item.client_name,
+    clientTitle: pickLocalized(locale, item.client_title_en, item.client_title_ar),
+    companyName: item.company_name ?? "",
+    rating: item.rating,
+  }));
 
   return (
     <main data-page="home">
@@ -524,7 +535,7 @@ export default async function Home({
               })}
             </h2>
           </div>
-          <Testimonials />
+          <Testimonials items={testimonials} />
         </div>
       </section>
 
