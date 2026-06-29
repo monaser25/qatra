@@ -12,6 +12,8 @@ export type PortfolioProjectCard = {
   title: string;
   category: string;
   tags: string[];
+  coverUrl?: string | null;
+  coverAlt?: string | null;
 };
 
 type FallbackProjectCard = {
@@ -298,11 +300,21 @@ function DbProjectCard({ project }: { project: PortfolioProjectCard }) {
   return (
     <>
       <div className="pf-media">
-        <div className={`ph${isDark ? " dark-ph" : ""}`} style={{ aspectRatio }}>
-          <div className="ph-label">
-            <b>{project.title}</b>
+        {project.coverUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={project.coverUrl}
+            alt={project.coverAlt ?? project.title}
+            style={{ width: "100%", height: "100%", objectFit: "cover", aspectRatio, display: "block" }}
+            loading="lazy"
+          />
+        ) : (
+          <div className={`ph${isDark ? " dark-ph" : ""}`} style={{ aspectRatio }}>
+            <div className="ph-label">
+              <b>{project.title}</b>
+            </div>
           </div>
-        </div>
+        )}
       </div>
       <div className="pf-rest">
         <span className="pt">{project.title}</span>

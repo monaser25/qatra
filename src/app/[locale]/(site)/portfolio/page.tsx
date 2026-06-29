@@ -44,7 +44,12 @@ export default async function PortfolioPage({ params }: { params: Promise<{ loca
       title: pickLocalized(locale, project.title_en, project.title_ar),
       category,
       tags,
+      coverUrl: project.cover?.url ?? null,
+      coverAlt: project.cover
+        ? pickLocalized(locale, project.cover.alt_en, project.cover.alt_ar) || null
+        : null,
     };
+
   });
 
   return (

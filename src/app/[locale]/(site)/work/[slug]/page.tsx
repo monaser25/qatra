@@ -71,6 +71,9 @@ export default async function WorkDetailPage({ params }: Props) {
     .map((service) => pickLocalized(locale, service.title_en, service.title_ar))
     .filter(Boolean);
 
+  const cover = project.cover;
+  const gallery = project.gallery;
+
   return (
     <main style={themeStyle(project)}>
       <header className="cs-hero" data-screen-label="Case Hero">
@@ -91,11 +94,20 @@ export default async function WorkDetailPage({ params }: Props) {
             </div>
           ) : null}
           <div className="cs-cover">
-            <div className="ph" style={{ borderRadius: "var(--r-lg) var(--r-lg) 0 0" }}>
-              <div className="ph-label">
-                <b>{title}</b>
+            {cover ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={cover.url}
+                alt={pickLocalized(locale, cover.alt_en, cover.alt_ar) || title}
+                style={{ width: "100%", borderRadius: "var(--r-lg) var(--r-lg) 0 0", display: "block", objectFit: "cover" }}
+              />
+            ) : (
+              <div className="ph" style={{ borderRadius: "var(--r-lg) var(--r-lg) 0 0" }}>
+                <div className="ph-label">
+                  <b>{title}</b>
+                </div>
               </div>
-            </div>
+            )}
           </div>
         </div>
       </header>
@@ -144,15 +156,50 @@ export default async function WorkDetailPage({ params }: Props) {
               <p className="lead-p">{solution}</p>
             </div>
             <div className="cs-gallery reveal">
-              <div className="ph" style={{ aspectRatio: "1/1" }}>
-                <div className="ph-label"><b>{title}</b></div>
-              </div>
-              <div className="ph" style={{ aspectRatio: "1/1" }}>
-                <div className="ph-label"><b>{title}</b></div>
-              </div>
-              <div className="ph full" style={{ aspectRatio: "16/7" }}>
-                <div className="ph-label"><b>{title}</b></div>
-              </div>
+              {gallery.length > 0 ? (
+                gallery.map((item, i) => {
+                  const alt = pickLocalized(locale, item.alt_en, item.alt_ar) || title;
+                  const isFullWidth = i % 3 === 2;
+                  const aspectRatio = isFullWidth ? "16/7" : "1/1";
+                  const extraClass = isFullWidth ? "full" : undefined;
+                  if (item.type === "video") {
+                    return (
+                      <video
+                        key={i}
+                        src={item.url}
+                        style={{ width: "100%", aspectRatio, objectFit: "cover" }}
+                        controls
+                        preload="metadata"
+                        className={extraClass}
+                        aria-label={alt}
+                      />
+                    );
+                  }
+                  return (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      key={i}
+                      src={item.url}
+                      alt={alt}
+                      style={{ width: "100%", aspectRatio, objectFit: "cover" }}
+                      loading="lazy"
+                      className={extraClass}
+                    />
+                  );
+                })
+              ) : (
+                <>
+                  <div className="ph" style={{ aspectRatio: "1/1" }}>
+                    <div className="ph-label"><b>{title}</b></div>
+                  </div>
+                  <div className="ph" style={{ aspectRatio: "1/1" }}>
+                    <div className="ph-label"><b>{title}</b></div>
+                  </div>
+                  <div className="ph full" style={{ aspectRatio: "16/7" }}>
+                    <div className="ph-label"><b>{title}</b></div>
+                  </div>
+                </>
+              )}
             </div>
           </div>
         </section>
