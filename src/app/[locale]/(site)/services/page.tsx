@@ -2,8 +2,12 @@ import { buildAlternates } from "@/i18n/metadata";
 import type { Metadata } from "next";
 import { Link } from "@/i18n/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { pickLocalized } from "@/lib/public/i18n-content";
+import { getPublishedServices } from "@/lib/public/queries";
+import type { Enums } from "@/lib/supabase/database.types";
 import "./services.css";
 
+export const revalidate = 600;
 
 
 export async function generateMetadata(
@@ -26,6 +30,7 @@ export default async function ServicesPage({
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("Services");
+  const publishedServices = await getPublishedServices();
 
   return (
     <main>
@@ -187,12 +192,25 @@ export default async function ServicesPage({
             <h2>{t.rich("secondary.title", { accent: (chunks) => <span className="it or">{chunks}</span> })}</h2>
           </div>
           <div className="svc-grid cols-3">
-            <div className="svc-card reveal d1"><div className="svc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M12 2l2.5 6.5L21 9l-5 4.5L17.5 21 12 17l-5.5 4L8 13.5 3 9l6.5-.5z" /></svg></div><h3>{t("secondary.branding.title")}</h3><p>{t("secondary.branding.description")}</p><Link href="/contact" className="svc-more">{t("secondary.requestService")} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M5 12h14M13 6l6 6-6 6" /></svg></Link></div>
-            <div className="svc-card reveal d2"><div className="svc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18M9 21V9" /></svg></div><h3>{t("secondary.uiux.title")}</h3><p>{t("secondary.uiux.description")}</p><Link href="/contact" className="svc-more">{t("secondary.requestService")} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M5 12h14M13 6l6 6-6 6" /></svg></Link></div>
-            <div className="svc-card reveal d3"><div className="svc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M4 4h16v6H4zM4 14h10v6H4z" /></svg></div><h3>{t("secondary.landing.title")}</h3><p>{t("secondary.landing.description")}</p><Link href="/contact" className="svc-more">{t("secondary.requestService")} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M5 12h14M13 6l6 6-6 6" /></svg></Link></div>
-            <div className="svc-card reveal d1"><div className="svc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="9" cy="21" r="1" /><circle cx="18" cy="21" r="1" /><path d="M3 3h2l2.5 13h11L21 7H6" /></svg></div><h3>{t("secondary.ecommerce.title")}</h3><p>{t("secondary.ecommerce.description")}</p><Link href="/contact" className="svc-more">{t("secondary.requestService")} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M5 12h14M13 6l6 6-6 6" /></svg></Link></div>
-            <div className="svc-card reveal d2"><div className="svc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M21 12a9 9 0 11-6.2-8.5" /><path d="M21 3v6h-6" /></svg></div><h3>{t("secondary.redesign.title")}</h3><p>{t("secondary.redesign.description")}</p><Link href="/contact" className="svc-more">{t("secondary.requestService")} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M5 12h14M13 6l6 6-6 6" /></svg></Link></div>
-            <div className="svc-card reveal d3"><div className="svc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M12 19l7-7 3 3-7 7-3-3zM18 13l-1.5-7.5L2 2l3.5 14.5L13 18z" /><path d="M2 2l7.6 7.6" /><circle cx="11" cy="11" r="2" /></svg></div><h3>{t("secondary.graphic.title")}</h3><p>{t("secondary.graphic.description")}</p><Link href="/contact" className="svc-more">{t("secondary.requestService")} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M5 12h14M13 6l6 6-6 6" /></svg></Link></div>
+            {publishedServices.length > 0 ? (
+              publishedServices.map((service, index) => (
+                <div className={`svc-card reveal d${(index % 3) + 1}`} key={service.id}>
+                  <div className="svc-ico">{serviceIcon(service.category)}</div>
+                  <h3>{pickLocalized(locale, service.title_en, service.title_ar)}</h3>
+                  <p>{pickLocalized(locale, service.summary_en, service.summary_ar)}</p>
+                  <Link href="/contact" className="svc-more">{t("secondary.requestService")} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M5 12h14M13 6l6 6-6 6" /></svg></Link>
+                </div>
+              ))
+            ) : (
+              <>
+                <div className="svc-card reveal d1"><div className="svc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M12 2l2.5 6.5L21 9l-5 4.5L17.5 21 12 17l-5.5 4L8 13.5 3 9l6.5-.5z" /></svg></div><h3>{t("secondary.branding.title")}</h3><p>{t("secondary.branding.description")}</p><Link href="/contact" className="svc-more">{t("secondary.requestService")} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M5 12h14M13 6l6 6-6 6" /></svg></Link></div>
+                <div className="svc-card reveal d2"><div className="svc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18M9 21V9" /></svg></div><h3>{t("secondary.uiux.title")}</h3><p>{t("secondary.uiux.description")}</p><Link href="/contact" className="svc-more">{t("secondary.requestService")} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M5 12h14M13 6l6 6-6 6" /></svg></Link></div>
+                <div className="svc-card reveal d3"><div className="svc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M4 4h16v6H4zM4 14h10v6H4z" /></svg></div><h3>{t("secondary.landing.title")}</h3><p>{t("secondary.landing.description")}</p><Link href="/contact" className="svc-more">{t("secondary.requestService")} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M5 12h14M13 6l6 6-6 6" /></svg></Link></div>
+                <div className="svc-card reveal d1"><div className="svc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="9" cy="21" r="1" /><circle cx="18" cy="21" r="1" /><path d="M3 3h2l2.5 13h11L21 7H6" /></svg></div><h3>{t("secondary.ecommerce.title")}</h3><p>{t("secondary.ecommerce.description")}</p><Link href="/contact" className="svc-more">{t("secondary.requestService")} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M5 12h14M13 6l6 6-6 6" /></svg></Link></div>
+                <div className="svc-card reveal d2"><div className="svc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M21 12a9 9 0 11-6.2-8.5" /><path d="M21 3v6h-6" /></svg></div><h3>{t("secondary.redesign.title")}</h3><p>{t("secondary.redesign.description")}</p><Link href="/contact" className="svc-more">{t("secondary.requestService")} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M5 12h14M13 6l6 6-6 6" /></svg></Link></div>
+                <div className="svc-card reveal d3"><div className="svc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M12 19l7-7 3 3-7 7-3-3zM18 13l-1.5-7.5L2 2l3.5 14.5L13 18z" /><path d="M2 2l7.6 7.6" /><circle cx="11" cy="11" r="2" /></svg></div><h3>{t("secondary.graphic.title")}</h3><p>{t("secondary.graphic.description")}</p><Link href="/contact" className="svc-more">{t("secondary.requestService")} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M5 12h14M13 6l6 6-6 6" /></svg></Link></div>
+              </>
+            )}
           </div>
         </div>
       </section>
@@ -212,4 +230,32 @@ export default async function ServicesPage({
       </section>
     </main>
   );
+}
+
+function serviceIcon(category: Enums<"service_category">) {
+  if (category === "uiux") {
+    return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18M9 21V9" /></svg>;
+  }
+
+  if (category === "landing_page" || category === "web") {
+    return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M4 4h16v6H4zM4 14h10v6H4z" /></svg>;
+  }
+
+  if (category === "ecommerce") {
+    return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="9" cy="21" r="1" /><circle cx="18" cy="21" r="1" /><path d="M3 3h2l2.5 13h11L21 7H6" /></svg>;
+  }
+
+  if (category === "redesign" || category === "strategy") {
+    return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M21 12a9 9 0 11-6.2-8.5" /><path d="M21 3v6h-6" /></svg>;
+  }
+
+  if (category === "graphic" || category === "social") {
+    return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M12 19l7-7 3 3-7 7-3-3zM18 13l-1.5-7.5L2 2l3.5 14.5L13 18z" /><path d="M2 2l7.6 7.6" /><circle cx="11" cy="11" r="2" /></svg>;
+  }
+
+  if (category === "mobile") {
+    return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="6" y="2" width="12" height="20" rx="3" /><path d="M10 18h4" /></svg>;
+  }
+
+  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M12 2l2.5 6.5L21 9l-5 4.5L17.5 21 12 17l-5.5 4L8 13.5 3 9l6.5-.5z" /></svg>;
 }
