@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import "../globals.css";
 
 import { routing } from "@/i18n/routing";
+import { SITE_URL } from "@/i18n/metadata";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -18,12 +19,25 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "Meta.site" });
+  const title = t("title");
+  const description = t("description");
+  const brand = locale === "ar" ? "سند للإنتاج" : "Sanad Production";
+
   return {
-    title: t("title"),
-    description: t("description"),
+    title,
+    description,
     openGraph: {
       title: t("ogTitle"),
       description: t("ogDescription"),
+      type: "website",
+      siteName: brand,
+      url: SITE_URL,
+      locale: locale === "ar" ? "ar" : "en_US",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
     },
   };
 }

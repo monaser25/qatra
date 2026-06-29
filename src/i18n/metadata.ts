@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 
 /** Production origin used for absolute canonical / Open Graph / hreflang URLs. */
-export const SITE_URL = "https://sanadproduction.com";
+export const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://sanadproduction.com";
 
 /**
  * Self-referencing canonical + reciprocal hreflang alternates.

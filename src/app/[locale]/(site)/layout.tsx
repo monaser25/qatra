@@ -5,6 +5,8 @@ import { ScrollReveal } from "@/components/ScrollReveal";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteNav } from "@/components/SiteNav";
 import { getPublicContact } from "@/lib/public/settings";
+import { JsonLd } from "@/components/JsonLd";
+import { organizationJsonLd, websiteJsonLd } from "@/lib/seo/jsonLd";
 
 // Marketing-site chrome lives here (not in the locale layout) so the `(admin)`
 // group renders without the public nav/footer. Route groups don't change URLs,
@@ -27,6 +29,7 @@ export default async function SiteLayout({ children, params }: Props) {
 
   return (
     <>
+      <JsonLd data={[organizationJsonLd(locale, contact), websiteJsonLd(locale)]} />
       <SiteNav />
       {children}
       <SiteFooter contact={contact} />
