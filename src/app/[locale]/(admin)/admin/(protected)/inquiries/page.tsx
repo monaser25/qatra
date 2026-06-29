@@ -7,6 +7,7 @@ import { getCurrentProfileWithCapabilities } from "@/lib/auth/capabilities";
 import { createClient } from "@/lib/supabase/server";
 import type { Database } from "@/lib/supabase/database.types";
 import { InquiryStatusSelect } from "./_components/InquiryStatusSelect";
+import { InquiryFileLink } from "./_components/InquiryFileLink";
 
 export const dynamic = "force-dynamic";
 
@@ -75,6 +76,34 @@ export default async function AdminInquiriesPage({ params }: Props) {
     .order("created_at", { ascending: false });
 
   const rows: InquiryRow[] = inquiries ?? [];
+
+  // Group files by inquiry_id
+  const filesGroupedByInquiryId: Record<
+    string,
+    Array<{ id: string; original_filename: string; mime_type: string; size_bytes: number }>
+  > = {};
+
+  if (rows.length > 0) {
+    const inquiryIds = rows.map((r) => r.id);
+    const { data: filesData } = await supabase
+      .from("inquiry_files")
+      .select("id, inquiry_id, original_filename, mime_type, size_bytes")
+      .in("inquiry_id", inquiryIds);
+
+    if (filesData) {
+      for (const file of filesData) {
+        if (!filesGroupedByInquiryId[file.inquiry_id]) {
+          filesGroupedByInquiryId[file.inquiry_id] = [];
+        }
+        filesGroupedByInquiryId[file.inquiry_id].push({
+          id: file.id,
+          original_filename: file.original_filename,
+          mime_type: file.mime_type,
+          size_bytes: file.size_bytes,
+        });
+      }
+    }
+  }
 
   const statusLabels: StatusLabels = {
     new: t("Admin.inquiries.status.new"),
@@ -269,8 +298,28 @@ export default async function AdminInquiriesPage({ params }: Props) {
                           </div>
                         )}
 
+                        {/* Attachments Section */}
+                        <div style={{ gridColumn: "1 / -1", marginTop: "12px", borderTop: "1px solid var(--line)", paddingTop: "12px" }}>
+                          <strong style={{ color: "var(--ink)", display: "block", marginBottom: "6px" }}>
+                            {t("Admin.inquiries.detail.attachments")}
+                          </strong>
+                          {(() => {
+                            const files = filesGroupedByInquiryId[inquiry.id] || [];
+                            if (files.length === 0) {
+                              return <span style={{ color: "var(--slate-2)", fontSize: ".875rem" }}>{t("Admin.inquiries.detail.noAttachments")}</span>;
+                            }
+                            return (
+                              <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+                                {files.map((file) => (
+                                  <InquiryFileLink key={file.id} file={file} />
+                                ))}
+                              </div>
+                            );
+                          })()}
+                        </div>
+
                         {/* Status update control */}
-                        <div style={{ gridColumn: "1 / -1" }}>
+                        <div style={{ gridColumn: "1 / -1", marginTop: "12px" }}>
                           <strong style={{ color: "var(--ink)", display: "block", marginBottom: "6px", fontSize: ".82rem" }}>
                             {t("Admin.inquiries.detail.updateStatus")}
                           </strong>

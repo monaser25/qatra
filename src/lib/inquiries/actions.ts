@@ -1,6 +1,6 @@
 "use server";
 
-import { createHash } from "crypto";
+import { createHash, randomUUID } from "crypto";
 import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 
@@ -138,10 +138,91 @@ export async function submitInquiry(
     512,
   ) || null;
 
-  // ── 6. Insert via service-role client ────────────────────────────────────
+  // ── 6. File read & validation ───────────────────────────────────────────
+  const ALLOWED_MIME_TO_EXT: Record<string, string> = {
+    "application/pdf": "pdf",
+    "application/msword": "doc",
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "docx",
+    "image/png": "png",
+    "image/jpeg": "jpg",
+    "image/webp": "webp",
+  };
+  const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
+  const MAX_FILE_COUNT = 5;
+
+  const files = formData.getAll("files").filter(
+    (f): f is File => f instanceof File && f.size > 0
+  );
+
+  if (files.length > 0) {
+    if (files.length > MAX_FILE_COUNT) {
+      return { status: "error", messageKey: "Contact.form.fileError" };
+    }
+    for (const file of files) {
+      const ext = ALLOWED_MIME_TO_EXT[file.type];
+      if (!ext) {
+        return { status: "error", messageKey: "Contact.form.fileError" };
+      }
+      if (file.size > MAX_FILE_SIZE) {
+        return { status: "error", messageKey: "Contact.form.fileError" };
+      }
+    }
+  }
+
+  // ── 7. Atomic Upload and Database Insert ──────────────────────────────────
+  const inquiryId = randomUUID();
+  const uploadedPaths: string[] = [];
+  const fileMetadataList: Array<{
+    storage_path: string;
+    original_filename: string;
+    mime_type: string;
+    size_bytes: number;
+  }> = [];
+
+  const adminSupabase = createAdminClient();
+
+  if (files.length > 0) {
+    let uploadSuccess = true;
+    for (const file of files) {
+      const ext = ALLOWED_MIME_TO_EXT[file.type];
+      const fileId = randomUUID();
+      const storagePath = `inquiries/${inquiryId}/${fileId}.${ext}`;
+
+      const { error: uploadError } = await adminSupabase.storage
+        .from("inquiry-files")
+        .upload(storagePath, file, { contentType: file.type, upsert: false });
+
+      if (uploadError) {
+        console.error("[submitInquiry] File upload failed:", uploadError);
+        uploadSuccess = false;
+        break;
+      }
+
+      uploadedPaths.push(storagePath);
+      fileMetadataList.push({
+        storage_path: storagePath,
+        original_filename: file.name,
+        mime_type: file.type,
+        size_bytes: file.size,
+      });
+    }
+
+    if (!uploadSuccess) {
+      if (uploadedPaths.length > 0) {
+        try {
+          await adminSupabase.storage.from("inquiry-files").remove(uploadedPaths);
+        } catch (removeErr) {
+          console.error("[submitInquiry] Rollback upload removal failed:", removeErr);
+        }
+      }
+      return { status: "error", messageKey: "Contact.form.fileError" };
+    }
+  }
+
+  // Now insert the inquiry
   try {
-    const adminSupabase = createAdminClient();
-    const { error } = await adminSupabase.from("inquiries").insert({
+    const { error: inquiryError } = await adminSupabase.from("inquiries").insert({
+      id: inquiryId,
       name,
       email,
       phone,
@@ -160,12 +241,58 @@ export async function submitInquiry(
       user_agent: userAgent,
     });
 
-    if (error) {
-      console.error("[submitInquiry] DB insert error:", error.code, error.message);
+    if (inquiryError) {
+      console.error("[submitInquiry] DB inquiry insert error:", inquiryError.code, inquiryError.message);
+      if (uploadedPaths.length > 0) {
+        try {
+          await adminSupabase.storage.from("inquiry-files").remove(uploadedPaths);
+        } catch (removeErr) {
+          console.error("[submitInquiry] Rollback upload removal failed:", removeErr);
+        }
+      }
       return { status: "error", messageKey: "Contact.form.serverError" };
     }
+
+    // Now insert files if any
+    if (fileMetadataList.length > 0) {
+      const filesToInsert = fileMetadataList.map((meta) => ({
+        inquiry_id: inquiryId,
+        storage_path: meta.storage_path,
+        original_filename: meta.original_filename,
+        mime_type: meta.mime_type,
+        size_bytes: meta.size_bytes,
+        scan_status: "pending",
+      }));
+
+      const { error: filesError } = await adminSupabase
+        .from("inquiry_files")
+        .insert(filesToInsert);
+
+      if (filesError) {
+        console.error("[submitInquiry] DB inquiry_files insert error:", filesError.code, filesError.message);
+        // Rollback:
+        // 1. Delete inquiry
+        await adminSupabase.from("inquiries").delete().eq("id", inquiryId);
+        // 2. Delete storage files
+        if (uploadedPaths.length > 0) {
+          try {
+            await adminSupabase.storage.from("inquiry-files").remove(uploadedPaths);
+          } catch (removeErr) {
+            console.error("[submitInquiry] Rollback upload removal failed:", removeErr);
+          }
+        }
+        return { status: "error", messageKey: "Contact.form.serverError" };
+      }
+    }
   } catch (err) {
-    console.error("[submitInquiry] Unexpected error:", err);
+    console.error("[submitInquiry] Unexpected insert/upload error:", err);
+    if (uploadedPaths.length > 0) {
+      try {
+        await adminSupabase.storage.from("inquiry-files").remove(uploadedPaths);
+      } catch (removeErr) {
+        console.error("[submitInquiry] Rollback upload removal failed:", removeErr);
+      }
+    }
     return { status: "error", messageKey: "Contact.form.serverError" };
   }
 
@@ -214,4 +341,49 @@ export async function updateInquiryStatus(
   }
 
   return { status: "success", messageKey: "Admin.inquiries.statusUpdated" };
+}
+
+// ---------------------------------------------------------------------------
+// getInquiryFileUrl — creates a short-lived signed URL for an attachment
+// ---------------------------------------------------------------------------
+
+export async function getInquiryFileUrl(
+  fileId: string
+): Promise<{ url: string } | { error: string }> {
+  // ── 1. Auth / capabilities check ─────────────────────────────────────────
+  const { capabilities } = await getCurrentProfileWithCapabilities();
+  if (!capabilities.canManageInquiries) {
+    return { error: "Admin.inquiries.errors.notAuthorized" };
+  }
+
+  // ── 2. Look up the file path via user-session client (respects RLS) ──────
+  try {
+    const supabase = await createClient();
+    const { data: fileRow, error: fetchError } = await supabase
+      .from("inquiry_files")
+      .select("storage_path")
+      .eq("id", fileId)
+      .maybeSingle();
+
+    if (fetchError || !fileRow) {
+      console.error("[getInquiryFileUrl] File fetch error:", fetchError);
+      return { error: "Admin.inquiries.errors.fileNotFound" };
+    }
+
+    // ── 3. Generate signed URL via service-role client ──────────────────────
+    const adminSupabase = createAdminClient();
+    const { data: signedData, error: signedError } = await adminSupabase.storage
+      .from("inquiry-files")
+      .createSignedUrl(fileRow.storage_path, 60);
+
+    if (signedError || !signedData?.signedUrl) {
+      console.error("[getInquiryFileUrl] Signed URL creation error:", signedError);
+      return { error: "Admin.inquiries.errors.signedUrlFailed" };
+    }
+
+    return { url: signedData.signedUrl };
+  } catch (err) {
+    console.error("[getInquiryFileUrl] Unexpected error:", err);
+    return { error: "Admin.inquiries.errors.database" };
+  }
 }

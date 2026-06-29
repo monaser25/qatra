@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useActionState } from "react";
+import { useEffect, useRef, useActionState, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 
 import {
@@ -24,6 +24,62 @@ export function FullContactForm() {
   const formRef = useRef<HTMLFormElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
+  const [clientFileError, setClientFileError] = useState<string | null>(null);
+
+  const ALLOWED_MIME_TYPES = [
+    "application/pdf",
+    "application/msword",
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "image/png",
+    "image/jpeg",
+    "image/webp"
+  ];
+  const ALLOWED_EXTS = [".pdf", ".doc", ".docx", ".png", ".jpg", ".jpeg", ".webp"];
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setClientFileError(null);
+    const filesList = e.target.files;
+    if (!filesList) {
+      setSelectedFiles([]);
+      return;
+    }
+    const filesArray = Array.from(filesList);
+    if (filesArray.length === 0) {
+      setSelectedFiles([]);
+      return;
+    }
+
+    if (filesArray.length > 5) {
+      setClientFileError(t("files.errors.tooMany"));
+      setSelectedFiles([]);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      return;
+    }
+
+    for (const file of filesArray) {
+      const hasValidType =
+        ALLOWED_MIME_TYPES.includes(file.type) ||
+        ALLOWED_EXTS.some((ext) => file.name.toLowerCase().endsWith(ext));
+
+      if (!hasValidType) {
+        setClientFileError(t("files.errors.badType"));
+        setSelectedFiles([]);
+        if (fileInputRef.current) fileInputRef.current.value = "";
+        return;
+      }
+
+      if (file.size > 10 * 1024 * 1024) {
+        setClientFileError(t("files.errors.tooLarge"));
+        setSelectedFiles([]);
+        if (fileInputRef.current) fileInputRef.current.value = "";
+        return;
+      }
+    }
+
+    setSelectedFiles(filesArray);
+  };
+
   // Populate hidden UTM / referrer fields from URL on mount
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -42,6 +98,10 @@ export function FullContactForm() {
   useEffect(() => {
     if (state.status === "success") {
       formRef.current?.reset();
+      setTimeout(() => {
+        setSelectedFiles([]);
+        setClientFileError(null);
+      }, 0);
     }
   }, [state.status]);
 
@@ -171,7 +231,7 @@ export function FullContactForm() {
         <input type="url" name="links" placeholder={t("placeholders.links")} />
       </div>
 
-      {/* File upload — visual only; server action ignores files (follow-up) */}
+      {/* File upload */}
       <div className="field">
         <label>{t("labels.attachments")}</label>
         <div className="file-drop" onClick={handleFileDropClick} style={{ cursor: "pointer" }}>
@@ -179,16 +239,41 @@ export function FullContactForm() {
             <path d="M12 16V4M7 9l5-5 5 5" />
             <path d="M5 16v3a2 2 0 002 2h10a2 2 0 002-2v-3" />
           </svg>
-          <div className="fd-text">{t("files.empty")}</div>
+          <div className="fd-text">
+            {selectedFiles.length > 0 ? (
+              <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
+                <span>{t("files.selected", { count: selectedFiles.length })}</span>
+                <span style={{ fontSize: ".8rem", opacity: 0.8, wordBreak: "break-all" }}>
+                  {selectedFiles.map((f) => f.name).join(", ")}
+                </span>
+              </div>
+            ) : (
+              t("files.empty")
+            )}
+          </div>
         </div>
         <input
           type="file"
           name="files"
           multiple
-          accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.webp,.zip"
+          accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.webp"
           style={{ display: "none" }}
           ref={fileInputRef}
+          onChange={handleFileChange}
         />
+        {clientFileError && (
+          <div
+            role="alert"
+            style={{
+              color: "#a33424",
+              fontSize: ".82rem",
+              fontWeight: 700,
+              marginTop: "6px",
+            }}
+          >
+            {clientFileError}
+          </div>
+        )}
         <div className="hint">{t("files.hint")}</div>
       </div>
 
