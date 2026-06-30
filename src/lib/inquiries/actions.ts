@@ -387,3 +387,116 @@ export async function getInquiryFileUrl(
     return { error: "Admin.inquiries.errors.database" };
   }
 }
+
+// ---------------------------------------------------------------------------
+// exportInquiriesCsv — called from the admin inquiries view
+// ---------------------------------------------------------------------------
+
+export type ExportInquiriesResult =
+  | { ok: true; filename: string; csv: string }
+  | { ok: false; messageKey: string };
+
+export async function exportInquiriesCsv(): Promise<ExportInquiriesResult> {
+  // ── 1. Auth / capabilities check ─────────────────────────────────────────
+  const { capabilities } = await getCurrentProfileWithCapabilities();
+  if (!capabilities.canManageInquiries) {
+    return { ok: false, messageKey: "Admin.inquiries.errors.notAuthorized" };
+  }
+
+  // ── 2. Fetch via RLS client ──────────────────────────────────────────────
+  try {
+    const supabase = await createClient();
+    const { data: inquiries, error: fetchError } = await supabase
+      .from("inquiries")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (fetchError) {
+      console.error("[exportInquiriesCsv] DB error:", fetchError.code, fetchError.message);
+      return { ok: false, messageKey: "Admin.inquiries.errors.database" };
+    }
+
+    const rows = inquiries ?? [];
+    const attachmentCounts = new Map<string, number>();
+
+    // ── 3. Fetch attachment counts ─────────────────────────────────────────
+    if (rows.length > 0) {
+      const inquiryIds = rows.map((r) => r.id);
+      const { data: filesData, error: filesError } = await supabase
+        .from("inquiry_files")
+        .select("inquiry_id")
+        .in("inquiry_id", inquiryIds);
+
+      if (!filesError && filesData) {
+        for (const file of filesData) {
+          attachmentCounts.set(
+            file.inquiry_id,
+            (attachmentCounts.get(file.inquiry_id) || 0) + 1,
+          );
+        }
+      }
+    }
+
+    // ── 4. Build CSV ───────────────────────────────────────────────────────
+    const headers = [
+      "created_at",
+      "status",
+      "priority",
+      "name",
+      "email",
+      "phone",
+      "company",
+      "service_label",
+      "budget_range",
+      "timeline",
+      "message",
+      "reference_links",
+      "lead_source",
+      "utm_source",
+      "utm_medium",
+      "utm_campaign",
+      "referrer",
+      "user_agent",
+      "attachment_count",
+    ];
+
+    const cell = (v: unknown) => '"' + String(v ?? "").replace(/"/g, '""') + '"';
+
+    let csvContent = "";
+    // Prepend UTF-8 BOM
+    csvContent += "\uFEFF";
+    csvContent += headers.join(",") + "\r\n";
+
+    for (const row of rows) {
+      const line = [
+        row.created_at ? new Date(row.created_at).toISOString() : "",
+        row.status,
+        row.priority !== null ? String(row.priority) : "",
+        row.name,
+        row.email,
+        row.phone,
+        row.company,
+        row.service_label,
+        row.budget_range,
+        row.timeline,
+        row.message,
+        row.reference_links ? row.reference_links.join(" | ") : "",
+        row.lead_source,
+        row.utm_source,
+        row.utm_medium,
+        row.utm_campaign,
+        row.referrer,
+        row.user_agent,
+        String(attachmentCounts.get(row.id) || 0),
+      ].map(cell).join(",");
+
+      csvContent += line + "\r\n";
+    }
+
+    const filename = `sanad-inquiries-${new Date().toISOString().slice(0, 10)}.csv`;
+    return { ok: true, filename, csv: csvContent };
+  } catch (err) {
+    console.error("[exportInquiriesCsv] Unexpected error:", err);
+    return { ok: false, messageKey: "Admin.inquiries.errors.database" };
+  }
+}
