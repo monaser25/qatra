@@ -12,7 +12,7 @@
   --shadow:0 18px 40px -22px rgba(19,32,60,.28);
   --shadow-lg:0 30px 70px -30px rgba(19,32,60,.42);
   --r-sm:14px; --r:20px; --r-lg:28px; --r-pill:999px;
-  --maxw:1240px; --ease:cubic-bezier(.22,.61,.36,1);
+  --maxw:1320px; --ease:cubic-bezier(.22,.61,.36,1);
   /* Dynamic Visual Immersion — overridden per case study */
   --theme:var(--orange); --theme-d:var(--orange-d); --theme-soft:var(--orange-soft);
   --theme-bg:var(--navy); --theme-ink:#1c1205;
@@ -108,7 +108,7 @@ section{position:relative}
 .marquee-track{display:flex;width:max-content;animation:scrollx 30s linear infinite;padding:20px 0}
 .marquee:hover .marquee-track{animation-play-state:paused}
 .marquee-track span{font-size:clamp(1.2rem,2.4vw,1.9rem);font-weight:800;letter-spacing:-.01em;display:inline-flex;align-items:center}
-.marquee-track .sep{margin:0 30px;color:rgba(28,18,5,.55);display:inline-flex}
+.marquee-track .sep{margin:0 clamp(28px,3.5vw,52px);color:rgba(28,18,5,.55);display:inline-flex}
 @keyframes scrollx{to{transform:translateX(-50%)}}
 
 /* ===== service cards ===== */

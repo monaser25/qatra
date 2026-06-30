@@ -1,5 +1,6 @@
 {
   "Nav": {
+    "dashboard": "Dashboard",
     "brandName": "Sanad Production",
     "brandTagline": "Creative Agency",
     "links": {
@@ -29,6 +30,7 @@
     "menu": "Menu"
   },
   "Footer": {
+    "staffLogin": "Staff login",
     "brandName": "Sanad Production",
     "brandTagline": "Creative Agency",
     "description": "A creative studio building brands people remember — through design, story and strategy.",
@@ -590,17 +592,12 @@
     }
   },
   "Pricing": {
-    "hero": {
-      "eyebrow": "Pricing",
-      "title": "Plans that scale <accent>with you</accent>",
-      "description": "Clear starting points for every stage. Need something tailored? Every plan can be customized — just ask."
-    },
     "plans": {
       "starter": {
         "name": "Starter",
         "desc": "For founders who need a sharp brand foundation, fast.",
-        "price": "$2.4k",
-        "period": "/ project",
+        "price": "Custom quote",
+        "period": "Scoped to your project",
         "features": {
           "logo": "Logo & brand mark",
           "color": "Core color & type system",
@@ -615,8 +612,8 @@
         "badge": "Most Popular",
         "name": "Growth",
         "desc": "A full brand + digital presence built to convert.",
-        "price": "$6.8k",
-        "period": "/ project",
+        "price": "Custom quote",
+        "period": "Scoped to your project",
         "features": {
           "starter": "Everything in Starter",
           "multi": "Multi-page website or app UI",
@@ -630,8 +627,8 @@
       "scale": {
         "name": "Scale",
         "desc": "An embedded creative partner for established brands.",
-        "price": "$12k",
-        "period": "/ month",
+        "price": "Custom quote",
+        "period": "Scoped to your project",
         "features": {
           "growth": "Everything in Growth",
           "team": "Dedicated design + strategy team",
@@ -644,6 +641,14 @@
       },
       "note": "Every project is unique. <link>Request a custom quote →</link> and we'll tailor a plan to your goals and budget."
     },
+    "hero": {
+      "title": "Tailored engagements for impact",
+      "desc": "Every project is unique. We provide custom scopes and quotes based on your specific requirements rather than rigid fixed packages.",
+      "eyebrow": "Pricing",
+      "description": "Clear starting points for every stage. Need something tailored? Every plan can be customized — just ask."
+    },
+    "cta": "Request a proposal",
+    "ctaDesc": "Contact us to discuss your project requirements.",
     "faq": {
       "eyebrow": "Good to know",
       "title": "Pricing <accent>questions</accent>",
@@ -1487,6 +1492,37 @@
     "p8": "Questions about these terms? Please <link>contact us</link> and we will respond as soon as reasonably possible."
   },
   "Admin": {
+    "overview": {
+      "stats": {
+        "totalInquiries": "Total Inquiries",
+        "newInquiries": "New Inquiries",
+        "projects": "Projects",
+        "services": "Services",
+        "blogPosts": "Blog Posts",
+        "testimonials": "Testimonials",
+        "published": "Published",
+        "draft": "Draft",
+        "total": "Total",
+        "latestInquiries": "Latest Inquiries",
+        "quickActions": "Quick Actions",
+        "empty": "No inquiries yet"
+      },
+      "actions": {
+        "newProject": "New Project",
+        "newPost": "New Post",
+        "viewInquiries": "View Inquiries",
+        "editSettings": "Edit Settings"
+      },
+      "inquiriesTitle": "Inquiries",
+      "contentTitle": "Content Overview",
+      "table": {
+        "name": "Name",
+        "service": "Service",
+        "status": "Status",
+        "date": "Date",
+        "view": "View"
+      }
+    },
     "brand": "Sanad Production",
     "login": {
       "title": "Staff sign in",
