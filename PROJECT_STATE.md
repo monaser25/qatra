@@ -1,0 +1,89 @@
+# PROJECT_STATE — Sanad Production (shared handoff doc)
+
+> **This file is the shared source of truth between the two orchestrators working this repo: Claude Code and OpenCode.**
+> Whoever is driving MUST keep this file current (state, PRs, migrations, next steps) so the other can resume cold.
+> Last updated: **2026-06-30** · main = **`a54b29b`** · hosted Supabase migrations = **19**.
+
+---
+
+## 1. What this project is
+**Sanad Production** — a bilingual (EN / AR, RTL) creative-agency **marketing site + admin dashboard**.
+- **Stack:** Next.js **16** (App Router, Turbopack) · hosted **Supabase** (Postgres + Auth + Storage + RLS) · **next-intl** · target deploy **Vercel** (not set up yet).
+- **Git root = `web/`** (the parent folder is NOT a git repo). All commands/paths below are relative to `web/`.
+- **GitHub:** `monaser25/sanadproduction` (private), authed via `gh` (account `monaser25`).
+
+## 2. ⚠️ Hard rules (read before touching code)
+- **This is NOT the Next.js you know** (`web/AGENTS.md`). Read `node_modules/next/dist/docs/` before any routing/metadata/cache code. Middleware is **`src/proxy.ts`**, NOT `middleware.ts`.
+- **Gates are ONLY:** `npm run build` and `npm run lint` (in `web/`). "Verified" = BOTH pass. There is no test script.
+- **NEVER run** `next dev` / `next start` / `npm run dev` / `npm run start` — they hang with `spawn EPERM` in the agent sandbox. No browser/runtime smoke checks; rely on build+lint. (The human CAN run `npm run dev` on their own machine for visual QA.)
+- **i18n:** every user-facing string goes in **both** `messages/en.json` AND `messages/ar.json`. `setRequestLocale(locale)` before next-intl server APIs or SSG drops to dynamic. Action `messageKey`s are FULL paths (e.g. `Admin.settings.success`) → render them with a **root** `useTranslations()` translator, NOT a namespaced one (double-prefix bug).
+- **Secrets out of git:** `.env.local` + `.env.admin-test.local` are git-ignored and must stay so. Never print/commit the service-role key or the admin test password.
+
+## 3. Workflow (how we work — non-negotiable)
+1. **GitHub is the source of truth.** Work on a **feature branch** off latest `main`; every major slice = its own **PR into `main`**.
+2. **Do NOT merge a PR until the user explicitly says "merge".** Open the PR, report, wait.
+3. **Production deploy only from `main` and only with explicit user approval.** No prod deploy otherwise. (No prod domain bought yet.)
+4. **Migrations are approval-gated:** write the migration `.sql` FILE, **show the user the exact SQL, get explicit approval, THEN apply.** Never apply unreviewed. Never reset the DB, never delete data, never touch auth users/profiles without approval.
+5. **Orchestrator ↔ worker model (see global `~/.config/opencode/AGENTS.md`):** for a substantial bounded slice, delegate implementation to **agy** or **codex**; pick the model knob by difficulty; **re-run the gates yourself on the host**; review the diff vs the brief; **you commit (the worker never commits)**.
+6. **Worker quota caveat:** agy `--task security/critical` (Claude) can hit quota and silently fall back to Gemini Flash → review EXTRA strictly (build-invisible bugs like i18n keys / runtime-only paths slip through).
+
+## 4. Where we are NOW (2026-06-30)
+- **`main` = `a54b29b`** · **10 PRs merged** (#1–#10) · **no open PRs**. Build line green.
+- **Hosted Supabase** (`rxdfrzzebbetsnzbdsvi`): **19 migrations**, in sync with the repo `web/supabase/migrations/` (`20260628120001`–`20260628120019`).
+- **Buckets:** `project-media` (PUBLIC), `inquiry-files` (PRIVATE).
+- **Public-read allowlist functions:** `get_public_site_settings()` → only `public_contact`; `get_public_marketing_settings()` → only `public_hero` + `public_marquee`.
+- **Content:** 6 published **services** seeded; **1** project (`test-project`, a QA row); **blog_posts / testimonials = empty** → those public pages render the static fallback design.
+
+### Shipped so far (by PR)
+| PR | Slice |
+|----|-------|
+| #1 | Auth: proxy session-refresh, (site)/(admin) groups, localized login, RLS /admin shell |
+| #2 | Admin content CRUD (projects/services/blog/testimonials + project_services), capability-gated |
+| #3 | Public data wiring (anon client + unstable_cache, published-only, SSG/ISR) |
+| #4 | Project media / Storage uploads (public bucket, user-session uploads, no service-role in client) |
+| #5 | Inquiries: contact form → real inquiries (service-role server action) + admin view + **attachments** (private bucket, signed URLs) |
+| #6 | Admin contact settings (`public_contact` allowlist fn) + project-form polish + 6 real services |
+| #7 | SEO essentials: sitemap.xml, robots.txt, JSON-LD, OG/Twitter, `SITE_URL` env/fallback |
+| #8 | Inquiries CSV export (admin/sales, RLS client, BOM/RFC-4180, excludes ip_hash) |
+| #9 | Product alignment: admin overview dashboard, admin-entry (nav/footer/`/login`), pricing → custom-quote, layout polish |
+| #10 | Editable home hero + services marquee (`get_public_marketing_settings` allowlist, admin form, SSG fallback) |
+
+## 5. What's next (roadmap)
+**Recommended next = PR-3 (finish the product-alignment pass):**
+- **PR-3 — Scope E (project content model):** add columns to `projects`: `live_url`, `github_url`, `app_store_url`, `play_store_url`, `tech_stack text[]`, optional `project_kind` — additive/non-destructive migration; wire the admin project form (LTR URL fields, multi-tech input, keep save/media logic) + public `/work/[slug]` display (live/repo/app links, tech stack, multi-service bundle). **Needs an approval-gated migration.**
+
+**Then Phase 5 integrations (key-gated — need creds in `web/.env.local`):**
+- **Resend** transactional email (new-inquiry notifications) — highest value, needs Resend API key + from-domain.
+- **Analytics + cookie consent** (GA4 + MS Clarity + Vercel Analytics behind the existing cookie banner) — needs GA4/Clarity IDs.
+- **Turnstile + Upstash** (anti-spam + move rate-limit off in-memory) — needs Turnstile keys + Upstash creds.
+
+**Cross-cutting / pre-launch:**
+- **Populate real content** (projects/blog/testimonials via `/admin/content`) — they're empty; needed for meaningful QA/launch.
+- **Phase 6 QA** then **Phase 7 deploy** (Vercel GitHub integration; set `NEXT_PUBLIC_SITE_URL` to the prod domain in the Vercel build — it's baked into sitemap/canonical at build time; add the domain to Supabase Auth redirect URLs).
+
+## 6. Key conventions / architecture (so you don't re-derive)
+- **Supabase clients:** `@/lib/supabase/server` = cookie RLS user-session (server) · `@/lib/supabase/public` = cookie-free anon (SSG-safe reads) · `@/lib/supabase/admin` `createAdminClient()` = service-role, **server-only, never imported into a client component** · `@/lib/supabase/client` = browser anon (client components).
+- **Capabilities** (`@/lib/auth/capabilities`): `isAdmin` (admin) · `canManageContent` (admin|editor) · `canManageInquiries` (admin|sales) · `canManageUsers` (admin). Gate admin pages + re-check inside server actions (defense-in-depth).
+- **SSG/ISR:** public reads use `unstable_cache(fn, [key], { revalidate: 600 })` + anon client; dynamic routes use `generateStaticParams` + `dynamicParams = true`. Verify SSG via the build route table (● = SSG, ƒ = dynamic) or `.next/prerender-manifest.json`.
+- **SEO:** `SITE_URL` = `process.env.NEXT_PUBLIC_SITE_URL ?? "https://sanadproduction.com"` in `src/i18n/metadata.ts`; `buildAlternates(locale, path)` gives canonical + hreflang. Sitemap/robots are `app/sitemap.ts` / `app/robots.ts` (the proxy matcher excludes dotted paths so they serve correctly).
+- **Settings pattern:** public read = cached anon RPC to an allowlist SECURITY DEFINER fn (fallback to defaults); admin write = `updateXSettings` server action, **admin-gated**, RLS user-session upsert into `site_settings` (key/value jsonb), `revalidatePath` per locale. No service-role for settings.
+
+## 7. Hosted Supabase specifics
+- **Project ref:** `rxdfrzzebbetsnzbdsvi` · **org:** `yyjhzagkqhmtqlsjbdol` · region eu-central-1.
+- **MCP access caveat (IMPORTANT for OpenCode):** Claude's environment uses a specific Supabase MCP authed to the owning org. **OpenCode's `supabase` remote MCP (mcp.supabase.com) auth to org `yyjhzagkqhmtqlsjbdol` is UNVERIFIED.** Before relying on it, run `list_projects` and confirm `rxdfrzzebbetsnzbdsvi` is visible. **If OpenCode cannot see/apply to this project, do NOT guess** — propose the migration `.sql` + ask the user to have it applied (by Claude, whose MCP is authed, or via the Supabase dashboard).
+- **`apply_migration` auto-assigns a timestamp version** → after applying, correct the ledger to match the repo filename: `update supabase_migrations.schema_migrations set version='2026062812XXXX', name='...' where version='<auto>'`.
+- **`profiles_enforce_immutables` trigger** blocks role/is_active changes unless `is_admin()` (null via MCP) → to toggle roles via MCP, disable the trigger transiently+atomically inside a DO block, then re-enable. Don't otherwise touch it.
+- **Admin profile exists:** `noorsanadahmed@gmail.com` (role admin, active). Don't re-provision; reset password via the auth admin API if needed. Test password lives ONLY in git-ignored `web/.env.admin-test.local`.
+
+## 8. Known follow-ups / tech debt
+- **`ContactSettingsForm` `t(state.messageKey)` double-prefix bug** (same class fixed in `MarketingSettingsForm`) — render via a root translator. Small, do as its own fix.
+- `test-project` is a leftover QA row — decide keep/remove before launch.
+- Inquiry attachment AV scan: `scan_status` stays `pending` (not wired). `ip_hash` is unsalted. Inquiries read not widened to editor/viewer.
+- SEO: no branded `/public/og-default.png` yet; blog has no cover-image URL in the published query (so blog OG/JSON-LD carries no image).
+- 9 orphaned objects (2026-06-18) in the `project-media` bucket.
+
+## 9. The round-trip protocol (KEEP THIS WORKING)
+- **Whoever is driving updates this file** after each slice: bump "Last updated", `main` hash, migration count, the shipped-PR table, and the "What's next" section. Note any new follow-ups.
+- **Handing back to Claude:** leave this file current + ensure `git status` is clean (work committed/PR'd). Claude resumes by reading this file + `git log --oneline` + its own memory.
+- **Handing to OpenCode:** the human pastes the handoff prompt (which tells OpenCode to read this file + the global `AGENTS.md` cycle).
+- **One source of truth:** if this file and reality disagree, reality (git + hosted DB) wins — then fix this file.
