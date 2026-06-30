@@ -8,6 +8,7 @@ import { Testimonials, type TestimonialCarouselItem } from "@/components/Testimo
 import { ContactForm } from "@/components/ContactForm";
 import { pickLocalized } from "@/lib/public/i18n-content";
 import { getPublishedTestimonials } from "@/lib/public/queries";
+import { getPublicMarketing } from "@/lib/public/settings";
 
 export const revalidate = 600;
 
@@ -46,6 +47,12 @@ export default async function Home({
     companyName: item.company_name ?? "",
     rating: item.rating,
   }));
+  const marketing = await getPublicMarketing();
+  
+  const heroBadge = marketing.hero[`badge_${locale}` as "badge_en" | "badge_ar"] ?? t("hero.availability");
+  const heroSubtitle = marketing.hero[`subtitle_${locale}` as "subtitle_en" | "subtitle_ar"] ?? t("hero.subtitle");
+  const heroCtaLabel = marketing.hero[`cta_label_${locale}` as "cta_label_en" | "cta_label_ar"] ?? t("hero.cta.primary");
+  const heroTitle = marketing.hero[`title_${locale}` as "title_en" | "title_ar"];
 
   return (
     <main data-page="home">
@@ -54,20 +61,20 @@ export default async function Home({
         <div className="wrap hero-grid">
           <div className="hero-copy">
             <span className="hero-tag reveal">
-              <span className="dot"></span> {t("hero.availability")}
+              <span className="dot"></span> {heroBadge}
             </span>
             <h1 className="reveal d1">
-              {t.rich("hero.title", {
+              {heroTitle ? heroTitle : t.rich("hero.title", {
                 br: () => <br />,
                 remember: orangeUnderline,
               })}
             </h1>
             <p className="lead reveal d2">
-              {t("hero.subtitle")}
+              {heroSubtitle}
             </p>
             <div className="hero-cta reveal d3">
               <Link href="/contact" className="btn btn-primary btn-arrow">
-                {t("hero.cta.primary")}
+                {heroCtaLabel}
                 <span className="circ">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
                     <path d="M7 17L17 7M17 7H8M17 7v9" />

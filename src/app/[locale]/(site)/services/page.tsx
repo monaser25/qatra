@@ -4,6 +4,7 @@ import { Link } from "@/i18n/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { pickLocalized } from "@/lib/public/i18n-content";
 import { getPublishedServices } from "@/lib/public/queries";
+import { getPublicMarketing } from "@/lib/public/settings";
 import type { Enums } from "@/lib/supabase/database.types";
 import "./services.css";
 
@@ -31,6 +32,9 @@ export default async function ServicesPage({
   setRequestLocale(locale);
   const t = await getTranslations("Services");
   const publishedServices = await getPublishedServices();
+  const marketing = await getPublicMarketing();
+
+  const starSep = <span className="sep"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z" /></svg></span>;
 
   return (
     <main>
@@ -52,12 +56,20 @@ export default async function ServicesPage({
       {/* marquee */}
       <div className="marquee" aria-hidden="true">
         <div className="marquee-track" id="marquee">
-          <span>{t("marquee.appDesign")} <span className="sep"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z" /></svg></span></span>
-          <span>{t("marquee.webDesign")} <span className="sep"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z" /></svg></span></span>
-          <span>{t("marquee.socialMedia")} <span className="sep"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z" /></svg></span></span>
-          <span>{t("marquee.marketingStrategy")} <span className="sep"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z" /></svg></span></span>
-          <span>{t("marquee.branding")} <span className="sep"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z" /></svg></span></span>
-          <span>{t("marquee.uiUx")} <span className="sep"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z" /></svg></span></span>
+          {marketing.marquee.length > 0 ? (
+            marketing.marquee.map((item, i) => (
+              <span key={i}>{item[locale as "en" | "ar"]} {starSep}</span>
+            ))
+          ) : (
+            <>
+              <span>{t("marquee.appDesign")} {starSep}</span>
+              <span>{t("marquee.webDesign")} {starSep}</span>
+              <span>{t("marquee.socialMedia")} {starSep}</span>
+              <span>{t("marquee.marketingStrategy")} {starSep}</span>
+              <span>{t("marquee.branding")} {starSep}</span>
+              <span>{t("marquee.uiUx")} {starSep}</span>
+            </>
+          )}
         </div>
       </div>
 

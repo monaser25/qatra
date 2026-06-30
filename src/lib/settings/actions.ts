@@ -88,3 +88,80 @@ export async function updateContactSettings(
 
   return { status: "success", messageKey: "Admin.settings.success" };
 }
+
+export async function updateMarketingSettings(
+  _prevState: SettingsActionState,
+  formData: FormData,
+): Promise<SettingsActionState> {
+  const { profile, capabilities } = await getCurrentProfileWithCapabilities();
+  if (!profile || !capabilities.isAdmin) {
+    return { status: "error", messageKey: "Admin.settings.errors.notAuthorized" };
+  }
+
+  const heroObj = {
+    badge_en: formData.get("badge_en")?.toString().trim() || null,
+    badge_ar: formData.get("badge_ar")?.toString().trim() || null,
+    title_en: formData.get("title_en")?.toString().trim() || null,
+    title_ar: formData.get("title_ar")?.toString().trim() || null,
+    subtitle_en: formData.get("subtitle_en")?.toString().trim() || null,
+    subtitle_ar: formData.get("subtitle_ar")?.toString().trim() || null,
+    cta_label_en: formData.get("cta_label_en")?.toString().trim() || null,
+    cta_label_ar: formData.get("cta_label_ar")?.toString().trim() || null,
+  };
+
+  const marqueeEnRaw = formData.get("marquee_en")?.toString() || "";
+  const marqueeArRaw = formData.get("marquee_ar")?.toString() || "";
+
+  const enLines = marqueeEnRaw.split("\n").map(l => l.trim());
+  const arLines = marqueeArRaw.split("\n").map(l => l.trim());
+  const maxLen = Math.max(enLines.length, arLines.length);
+
+  // Zip the two textareas by line index: skip a row only when both sides are
+  // blank, and fall back to the other language when one side is missing.
+  const marqueeArr: { en: string; ar: string }[] = [];
+  for (let i = 0; i < maxLen; i++) {
+    const en = enLines[i] || "";
+    const ar = arLines[i] || "";
+    if (!en && !ar) continue;
+    marqueeArr.push({ en: en || ar, ar: ar || en });
+  }
+
+
+  try {
+    const supabase = await createClient();
+    const { error } = await supabase
+      .from("site_settings")
+      .upsert(
+        [
+          {
+            key: "public_hero",
+            value: heroObj as unknown as Json,
+            updated_by: profile.id,
+            updated_at: new Date().toISOString(),
+          },
+          {
+            key: "public_marquee",
+            value: marqueeArr as unknown as Json,
+            updated_by: profile.id,
+            updated_at: new Date().toISOString(),
+          }
+        ],
+        { onConflict: "key" },
+      );
+
+    if (error) {
+      console.error("[updateMarketingSettings] DB error:", error.code, error.message);
+      return { status: "error", messageKey: "Admin.settings.errors.database" };
+    }
+  } catch (err) {
+    console.error("[updateMarketingSettings] Unexpected error:", err);
+    return { status: "error", messageKey: "Admin.settings.errors.database" };
+  }
+
+  for (const locale of routing.locales) {
+    revalidatePath(`/${locale}`);
+    revalidatePath(`/${locale}/services`);
+  }
+
+  return { status: "success", messageKey: "Admin.settings.success" };
+}

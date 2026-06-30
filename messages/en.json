@@ -1616,7 +1616,20 @@
         "cta_text_ar": "CTA Text (Arabic)"
       },
       "submit": "Save settings",
-      "submitting": "Saving settings..."
+      "submitting": "Saving settings...",
+      "marketing": {
+        "title": "Marketing Settings",
+        "heroSection": "Home Hero",
+        "badge": "Badge text",
+        "heroTitle": "Title",
+        "subtitle": "Subtitle",
+        "ctaLabel": "Primary CTA Label",
+        "marqueeSection": "Services Marquee",
+        "marqueeEn": "Marquee Items (English, one per line)",
+        "marqueeAr": "Marquee Items (Arabic, one per line)",
+        "marqueeHelp": "Enter one item per line. Arabic items should match the line number of English items.",
+        "submit": "Save marketing settings"
+      }
     },
     "home": {
       "title": "Admin home",
