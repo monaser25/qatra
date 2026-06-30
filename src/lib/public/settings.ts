@@ -80,3 +80,72 @@ export const getPublicContact = unstable_cache(
   ["public-contact"],
   { revalidate: 600 }
 );
+
+export type PublicHero = {
+  badge_en: string | null; badge_ar: string | null;
+  title_en: string | null; title_ar: string | null;
+  subtitle_en: string | null; subtitle_ar: string | null;
+  cta_label_en: string | null; cta_label_ar: string | null;
+};
+export type MarqueeItem = { en: string; ar: string };
+export type PublicMarketing = { hero: PublicHero; marquee: MarqueeItem[] };
+
+const DEFAULT_MARKETING: PublicMarketing = {
+  hero: {
+    badge_en: null, badge_ar: null,
+    title_en: null, title_ar: null,
+    subtitle_en: null, subtitle_ar: null,
+    cta_label_en: null, cta_label_ar: null,
+  },
+  marquee: [],
+};
+
+export const getPublicMarketing = unstable_cache(
+  async (): Promise<PublicMarketing> => {
+    try {
+      const supabase = createClient() as unknown as {
+        rpc: (name: string) => Promise<{ data: unknown; error: unknown }>;
+      };
+      const { data, error } = await supabase.rpc("get_public_marketing_settings");
+      
+      if (error) {
+        return DEFAULT_MARKETING;
+      }
+      
+      if (!data || typeof data !== "object") {
+        return DEFAULT_MARKETING;
+      }
+      
+      const raw = data as {
+        hero?: Record<string, unknown>;
+        marquee?: unknown[];
+      };
+      
+      const rawHero = raw.hero || {};
+      const hero: PublicHero = {
+        badge_en: typeof rawHero.badge_en === "string" ? rawHero.badge_en : null,
+        badge_ar: typeof rawHero.badge_ar === "string" ? rawHero.badge_ar : null,
+        title_en: typeof rawHero.title_en === "string" ? rawHero.title_en : null,
+        title_ar: typeof rawHero.title_ar === "string" ? rawHero.title_ar : null,
+        subtitle_en: typeof rawHero.subtitle_en === "string" ? rawHero.subtitle_en : null,
+        subtitle_ar: typeof rawHero.subtitle_ar === "string" ? rawHero.subtitle_ar : null,
+        cta_label_en: typeof rawHero.cta_label_en === "string" ? rawHero.cta_label_en : null,
+        cta_label_ar: typeof rawHero.cta_label_ar === "string" ? rawHero.cta_label_ar : null,
+      };
+
+      let marquee: MarqueeItem[] = [];
+      if (Array.isArray(raw.marquee)) {
+        marquee = raw.marquee
+          .filter((item): item is Record<string, unknown> => typeof item === "object" && item !== null)
+          .filter((item) => typeof item.en === "string" && typeof item.ar === "string")
+          .map((item) => ({ en: item.en as string, ar: item.ar as string }));
+      }
+
+      return { hero, marquee };
+    } catch {
+      return DEFAULT_MARKETING;
+    }
+  },
+  ["public-marketing"],
+  { revalidate: 600 }
+);
