@@ -2,7 +2,7 @@
 
 > **This file is the shared source of truth between the two orchestrators working this repo: Claude Code and OpenCode.**
 > Whoever is driving MUST keep this file current (state, PRs, migrations, next steps) so the other can resume cold.
-> Last updated: **2026-06-30** · main = **`a54b29b`** · hosted Supabase migrations = **19**.
+> Last updated: **2026-07-01** · main = **`12a173e`** · hosted Supabase migrations = **20**.
 
 ---
 
@@ -27,9 +27,9 @@
 5. **Orchestrator ↔ worker model (see global `~/.config/opencode/AGENTS.md`):** for a substantial bounded slice, delegate implementation to **agy** or **codex**; pick the model knob by difficulty; **re-run the gates yourself on the host**; review the diff vs the brief; **you commit (the worker never commits)**.
 6. **Worker quota caveat:** agy `--task security/critical` (Claude) can hit quota and silently fall back to Gemini Flash → review EXTRA strictly (build-invisible bugs like i18n keys / runtime-only paths slip through).
 
-## 4. Where we are NOW (2026-06-30)
-- **`main` = `a54b29b`** · **10 PRs merged** (#1–#10) · **no open PRs**. Build line green.
-- **Hosted Supabase** (`rxdfrzzebbetsnzbdsvi`): **19 migrations**, in sync with the repo `web/supabase/migrations/` (`20260628120001`–`20260628120019`).
+## 4. Where we are NOW (2026-07-01)
+- **`main` = `12a173e`** · **10 PRs merged** (#1–#10) · **open PR #11**. PR #11 build/lint gates pass; do not merge until explicit user approval.
+- **Hosted Supabase** (`rxdfrzzebbetsnzbdsvi`): **20 migrations** applied (`20260628120001`–`20260628120020`). Migration #20 is in open PR #11 and will be in `main` only after that PR merges.
 - **Buckets:** `project-media` (PUBLIC), `inquiry-files` (PRIVATE).
 - **Public-read allowlist functions:** `get_public_site_settings()` → only `public_contact`; `get_public_marketing_settings()` → only `public_hero` + `public_marquee`.
 - **Content:** 6 published **services** seeded; **1** project (`test-project`, a QA row); **blog_posts / testimonials = empty** → those public pages render the static fallback design.
@@ -48,9 +48,14 @@
 | #9 | Product alignment: admin overview dashboard, admin-entry (nav/footer/`/login`), pricing → custom-quote, layout polish |
 | #10 | Editable home hero + services marquee (`get_public_marketing_settings` allowlist, admin form, SSG fallback) |
 
+### Open PRs
+| PR | Branch | Slice | Status |
+|----|--------|-------|--------|
+| #11 | `feat/project-content-model` | PR-3 Scope E: project links, app/repo URLs, tech stack, optional kind, admin form wiring, public work-detail display, migration `20260628120020_projects_scope_e_links.sql` | Open; `npm run build` + `npm run lint` pass; hosted migration applied after approval; not merged |
+
 ## 5. What's next (roadmap)
-**Recommended next = PR-3 (finish the product-alignment pass):**
-- **PR-3 — Scope E (project content model):** add columns to `projects`: `live_url`, `github_url`, `app_store_url`, `play_store_url`, `tech_stack text[]`, optional `project_kind` — additive/non-destructive migration; wire the admin project form (LTR URL fields, multi-tech input, keep save/media logic) + public `/work/[slug]` display (live/repo/app links, tech stack, multi-service bundle). **Needs an approval-gated migration.**
+**Current open slice = PR #11 (PR-3 / Scope E project content model):**
+- Review PR #11, run any desired human visual QA locally, then merge only after the user explicitly says **"merge"**. No deploy has been run.
 
 **Then Phase 5 integrations (key-gated — need creds in `web/.env.local`):**
 - **Resend** transactional email (new-inquiry notifications) — highest value, needs Resend API key + from-domain.
@@ -70,7 +75,7 @@
 
 ## 7. Hosted Supabase specifics
 - **Project ref:** `rxdfrzzebbetsnzbdsvi` · **org:** `yyjhzagkqhmtqlsjbdol` · region eu-central-1.
-- **MCP access caveat (IMPORTANT for OpenCode):** Claude's environment uses a specific Supabase MCP authed to the owning org. **OpenCode's `supabase` remote MCP (mcp.supabase.com) auth to org `yyjhzagkqhmtqlsjbdol` is UNVERIFIED.** Before relying on it, run `list_projects` and confirm `rxdfrzzebbetsnzbdsvi` is visible. **If OpenCode cannot see/apply to this project, do NOT guess** — propose the migration `.sql` + ask the user to have it applied (by Claude, whose MCP is authed, or via the Supabase dashboard).
+- **MCP access caveat:** OpenCode's `supabase` remote MCP access to org `yyjhzagkqhmtqlsjbdol` was verified on **2026-07-01** with `list_projects`, and it successfully applied migration `20260628120020` after user approval. Still run `list_projects` before future applies; if the project is not visible, do NOT guess — propose the migration `.sql` + ask the user to have it applied (by Claude, whose MCP is authed, or via the Supabase dashboard).
 - **`apply_migration` auto-assigns a timestamp version** → after applying, correct the ledger to match the repo filename: `update supabase_migrations.schema_migrations set version='2026062812XXXX', name='...' where version='<auto>'`.
 - **`profiles_enforce_immutables` trigger** blocks role/is_active changes unless `is_admin()` (null via MCP) → to toggle roles via MCP, disable the trigger transiently+atomically inside a DO block, then re-enable. Don't otherwise touch it.
 - **Admin profile exists:** `noorsanadahmed@gmail.com` (role admin, active). Don't re-provision; reset password via the auth admin API if needed. Test password lives ONLY in git-ignored `web/.env.admin-test.local`.
