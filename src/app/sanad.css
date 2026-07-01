@@ -386,6 +386,8 @@ section{position:relative}
 .cs-block p{font-size:1.06rem;margin-bottom:16px}
 .cs-pills{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
 .cs-pill{background:var(--theme-soft);color:var(--theme-d);font-weight:700;font-size:.9rem;padding:8px 16px;border-radius:var(--r-pill)}
+.cs-project-links{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}
+.cs-project-links .btn{white-space:normal}
 .cs-gallery{display:grid;grid-template-columns:repeat(2,1fr);gap:22px;margin-top:10px}
 .cs-gallery .full{grid-column:span 2}
 .cs-result{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:10px}

@@ -2,7 +2,7 @@
 
 > **This file is the shared source of truth between the two orchestrators working this repo: Claude Code and OpenCode.**
 > Whoever is driving MUST keep this file current (state, PRs, migrations, next steps) so the other can resume cold.
-> Last updated: **2026-07-01** · main = **`12a173e`** · hosted Supabase migrations = **20** (`main` repo currently has 19; PR #11 carries migration 20).
+> Last updated: **2026-07-01** · main = **`c820dfe`** · hosted Supabase migrations = **20**.
 
 ---
 
@@ -28,10 +28,9 @@
 6. **Worker quota caveat:** agy `--task security/critical` (Claude) can hit quota and silently fall back to Gemini Flash → review EXTRA strictly (build-invisible bugs like i18n keys / runtime-only paths slip through).
 
 ## 4. Where we are NOW (2026-07-01)
-- **`main` = `12a173e`** · **10 PRs merged** (#1–#10) plus the shared `PROJECT_STATE.md` handoff doc commit. Build line green.
-- **Open PR #11:** `feat/project-content-model` → `main` (`Add project links and tech stack`). It is **not merged**. Its migration `20260628120020_projects_scope_e_links.sql` has already been applied to hosted Supabase and the hosted ledger was corrected to `20260628120020`.
-- **Current active branch:** `feat/contact-pipeline-hardening` for Phase 5A. Verified locally with `npm run lint` and `npm run build`.
-- **Hosted Supabase** (`rxdfrzzebbetsnzbdsvi`): **20 migrations**. Important drift: `main` currently has migration files `20260628120001`–`20260628120019`; migration 20 is present only in open PR #11 until that PR merges.
+- **`main` = `c820dfe`** · **11 PRs merged** (#1–#11). Build line green at the time of PR #11 merge.
+- **Current active branch:** `feat/contact-pipeline-hardening` for Phase 5A / PR #12. Latest `main` has been merged into the branch; `npm run lint` and `npm run build` pass.
+- **Hosted Supabase** (`rxdfrzzebbetsnzbdsvi`): **20 migrations** applied and now represented in `main` (`20260628120001`–`20260628120020`).
 - **Buckets:** `project-media` (PUBLIC), `inquiry-files` (PRIVATE).
 - **Public-read allowlist functions:** `get_public_site_settings()` → only `public_contact`; `get_public_marketing_settings()` → only `public_hero` + `public_marquee`.
 - **Content:** 6 published **services** seeded; **1** project (`test-project`, a QA row); **blog_posts / testimonials = empty** → those public pages render the static fallback design.
@@ -49,11 +48,16 @@
 | #8 | Inquiries CSV export (admin/sales, RLS client, BOM/RFC-4180, excludes ip_hash) |
 | #9 | Product alignment: admin overview dashboard, admin-entry (nav/footer/`/login`), pricing → custom-quote, layout polish |
 | #10 | Editable home hero + services marquee (`get_public_marketing_settings` allowlist, admin form, SSG fallback) |
+| #11 | Project content model links and tech stack (`projects` links/app URLs/tech stack/kind, admin/public wiring, migration `20260628120020`) |
+
+### Open PRs
+| PR | Branch | Slice | Status |
+|----|--------|-------|--------|
+| #12 | `feat/contact-pipeline-hardening` | Phase 5A: Turnstile, Upstash rate limiting, Resend notifications, salted `ip_hash`, AV/retention/privacy docs | Open; latest `main` merged into branch; `npm run lint` + `npm run build` pass |
 
 ## 5. What's next (roadmap)
 **Immediate open work:**
-- **PR #11 — project content model:** open and unmerged. Do not merge until the user explicitly says `merge`. Remember hosted DB already has its migration.
-- **Phase 5A contact pipeline hardening:** current branch implements Turnstile, Upstash Redis rate limiting, Resend management notifications, salted `ip_hash`, and AV/retention/privacy docs. Open a PR from this branch if one does not already exist; do not merge until the user explicitly says `merge`.
+- **PR #12 — Phase 5A contact pipeline hardening:** verify after merging latest `main`, run any desired human visual QA locally, then merge only after explicit approval. No deploy has been run.
 
 **Then Phase 5B integrations (key-gated — need creds in `web/.env.local` / Vercel env):**
 - **Analytics + cookie consent** (GA4 + MS Clarity + Vercel Analytics behind the existing cookie banner) — needs GA4/Clarity IDs.
@@ -72,7 +76,7 @@
 
 ## 7. Hosted Supabase specifics
 - **Project ref:** `rxdfrzzebbetsnzbdsvi` · **org:** `yyjhzagkqhmtqlsjbdol` · region eu-central-1.
-- **MCP access caveat (IMPORTANT for OpenCode):** Claude's environment uses a specific Supabase MCP authed to the owning org. **OpenCode's `supabase` remote MCP (mcp.supabase.com) auth to org `yyjhzagkqhmtqlsjbdol` is UNVERIFIED.** Before relying on it, run `list_projects` and confirm `rxdfrzzebbetsnzbdsvi` is visible. **If OpenCode cannot see/apply to this project, do NOT guess** — propose the migration `.sql` + ask the user to have it applied (by Claude, whose MCP is authed, or via the Supabase dashboard).
+- **MCP access caveat:** OpenCode's `supabase` remote MCP access to org `yyjhzagkqhmtqlsjbdol` was verified on **2026-07-01** with `list_projects`, and it successfully applied migration `20260628120020` after user approval. Still run `list_projects` before future applies; if the project is not visible, do NOT guess — propose the migration `.sql` + ask the user to have it applied (by Claude, whose MCP is authed, or via the Supabase dashboard).
 - **`apply_migration` auto-assigns a timestamp version** → after applying, correct the ledger to match the repo filename: `update supabase_migrations.schema_migrations set version='2026062812XXXX', name='...' where version='<auto>'`.
 - **`profiles_enforce_immutables` trigger** blocks role/is_active changes unless `is_admin()` (null via MCP) → to toggle roles via MCP, disable the trigger transiently+atomically inside a DO block, then re-enable. Don't otherwise touch it.
 - **Admin profile exists:** `noorsanadahmed@gmail.com` (role admin, active). Don't re-provision; reset password via the auth admin API if needed. Test password lives ONLY in git-ignored `web/.env.admin-test.local`.

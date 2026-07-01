@@ -998,6 +998,9 @@
       }
     },
     "facts": {
+      "kind": {
+        "label": "نوع المشروع"
+      },
       "type": {
         "label": "النوع",
         "value": "هوية · تواصل اجتماعي"
@@ -1017,6 +1020,22 @@
         "label": "الخدمات",
         "value": "هوية، محتوى"
       }
+    },
+    "services": {
+      "eyebrow": "الخدمات",
+      "title": "ما شمله المشروع"
+    },
+    "techStack": {
+      "eyebrow": "التقنيات",
+      "title": "تم بناؤه باستخدام"
+    },
+    "links": {
+      "eyebrow": "روابط المشروع",
+      "title": "استكشف المشروع",
+      "live": "الموقع المباشر",
+      "github": "المستودع",
+      "appStore": "App Store",
+      "playStore": "Play Store"
     },
     "challenge": {
       "eyebrow": "التحدي",
@@ -1741,8 +1760,14 @@
         "sort_order": "ترتيب العرض",
         "published_at": "تاريخ النشر",
         "client_name": "اسم العميل",
+        "project_kind": "نوع المشروع",
         "year": "السنة",
         "featured": "مميز",
+        "live_url": "رابط المشروع المباشر",
+        "github_url": "رابط مستودع GitHub",
+        "app_store_url": "رابط App Store",
+        "play_store_url": "رابط Play Store",
+        "tech_stack": "التقنيات المستخدمة (مفصولة بفواصل)",
         "og_image_url": "رابط صورة المشاركة",
         "result_metrics": "بيانات النتائج بصيغة JSON",
         "seo_title_en": "عنوان SEO (إنجليزي)",

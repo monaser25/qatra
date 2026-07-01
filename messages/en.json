@@ -998,6 +998,9 @@
       }
     },
     "facts": {
+      "kind": {
+        "label": "Kind"
+      },
       "type": {
         "label": "Type",
         "value": "Branding · Social"
@@ -1017,6 +1020,22 @@
         "label": "Services",
         "value": "Identity, Content"
       }
+    },
+    "services": {
+      "eyebrow": "Services",
+      "title": "What was included"
+    },
+    "techStack": {
+      "eyebrow": "Tech stack",
+      "title": "Built with"
+    },
+    "links": {
+      "eyebrow": "Project links",
+      "title": "Explore the project",
+      "live": "Live site",
+      "github": "Repository",
+      "appStore": "App Store",
+      "playStore": "Play Store"
     },
     "challenge": {
       "eyebrow": "The challenge",
@@ -1741,8 +1760,14 @@
         "sort_order": "Sort order",
         "published_at": "Published at",
         "client_name": "Client name",
+        "project_kind": "Project kind",
         "year": "Year",
         "featured": "Featured",
+        "live_url": "Live project URL",
+        "github_url": "GitHub repository URL",
+        "app_store_url": "App Store URL",
+        "play_store_url": "Play Store URL",
+        "tech_stack": "Tech stack (comma-separated)",
         "og_image_url": "Open Graph image URL",
         "result_metrics": "Result metrics JSON",
         "seo_title_en": "SEO title (English)",

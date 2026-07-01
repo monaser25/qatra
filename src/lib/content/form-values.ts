@@ -27,6 +27,7 @@ export function defaultContentValues(entity: ContentEntity): ContentFormValues {
       result_metrics: {},
       tags_en: [],
       tags_ar: [],
+      tech_stack: [],
     };
   }
 
