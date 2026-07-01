@@ -1,12 +1,108 @@
 "use client";
 
-import { useEffect, useRef, useActionState, useState } from "react";
+import { useEffect, useRef, useActionState, useState, useCallback } from "react";
 import { useLocale, useTranslations } from "next-intl";
 
 import {
   submitInquiry,
   type InquiryActionState,
 } from "@/lib/inquiries/actions";
+
+// ---------------------------------------------------------------------------
+// Turnstile widget — rendered only on the client.
+// If NEXT_PUBLIC_TURNSTILE_SITE_KEY is not set, the widget is skipped (renders
+// nothing) and submission proceeds without a client-side token.  The server
+// action handles the missing-token case gracefully (allows in non-production,
+// blocks in production).
+// ---------------------------------------------------------------------------
+
+const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "";
+
+declare global {
+  interface Window {
+    turnstile?: {
+      render: (
+        container: HTMLElement,
+        params: {
+          sitekey: string;
+          callback: (token: string) => void;
+          "expired-callback": () => void;
+          "error-callback": () => void;
+          theme?: "auto" | "light" | "dark";
+          size?: "normal" | "compact" | "flexible";
+        },
+      ) => string;
+      reset: (widgetId: string) => void;
+      remove: (widgetId: string) => void;
+    };
+  }
+}
+
+function TurnstileWidget({
+  onToken,
+  onExpire,
+  widgetRef,
+}: {
+  onToken: (token: string) => void;
+  onExpire: () => void;
+  widgetRef: React.MutableRefObject<string | null>;
+}) {
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!TURNSTILE_SITE_KEY) return;
+
+    function mount() {
+      if (!containerRef.current || !window.turnstile) return;
+      if (widgetRef.current) return; // already mounted
+      widgetRef.current = window.turnstile.render(containerRef.current, {
+        sitekey: TURNSTILE_SITE_KEY,
+        callback: onToken,
+        "expired-callback": onExpire,
+        "error-callback": onExpire,
+        theme: "auto",
+      });
+    }
+
+    if (window.turnstile) {
+      mount();
+      return;
+    }
+
+    // Load the Turnstile script lazily.
+    if (!document.getElementById("cf-turnstile-script")) {
+      const script = document.createElement("script");
+      script.id = "cf-turnstile-script";
+      script.src =
+        "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+      script.async = true;
+      script.defer = true;
+      script.onload = mount;
+      document.head.appendChild(script);
+    } else {
+      // Script already loading — poll briefly.
+      const interval = setInterval(() => {
+        if (window.turnstile) {
+          clearInterval(interval);
+          mount();
+        }
+      }, 100);
+      return () => clearInterval(interval);
+    }
+  }, [onToken, onExpire, widgetRef]);
+
+  if (!TURNSTILE_SITE_KEY) return null;
+
+  return (
+    <div
+      ref={containerRef}
+      style={{ margin: "0 0 14px" }}
+      aria-label="Human verification challenge"
+    />
+  );
+}
+
+// ---------------------------------------------------------------------------
 
 const initialState: InquiryActionState = {
   status: "idle",
@@ -24,6 +120,22 @@ export function FullContactForm() {
   const formRef = useRef<HTMLFormElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  // Turnstile token state
+  const turnstileTokenRef = useRef<HTMLInputElement>(null);
+  const turnstileWidgetId = useRef<string | null>(null);
+
+  const handleTurnstileToken = useCallback((token: string) => {
+    if (turnstileTokenRef.current) {
+      turnstileTokenRef.current.value = token;
+    }
+  }, []);
+
+  const handleTurnstileExpire = useCallback(() => {
+    if (turnstileTokenRef.current) {
+      turnstileTokenRef.current.value = "";
+    }
+  }, []);
+
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [clientFileError, setClientFileError] = useState<string | null>(null);
 
@@ -33,7 +145,7 @@ export function FullContactForm() {
     "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
     "image/png",
     "image/jpeg",
-    "image/webp"
+    "image/webp",
   ];
   const ALLOWED_EXTS = [".pdf", ".doc", ".docx", ".png", ".jpg", ".jpeg", ".webp"];
 
@@ -98,6 +210,13 @@ export function FullContactForm() {
   useEffect(() => {
     if (state.status === "success") {
       formRef.current?.reset();
+      // Reset Turnstile widget
+      if (turnstileWidgetId.current && window.turnstile) {
+        window.turnstile.reset(turnstileWidgetId.current);
+      }
+      if (turnstileTokenRef.current) {
+        turnstileTokenRef.current.value = "";
+      }
       setTimeout(() => {
         setSelectedFiles([]);
         setClientFileError(null);
@@ -137,6 +256,13 @@ export function FullContactForm() {
       <input type="hidden" name="utm_medium" />
       <input type="hidden" name="utm_campaign" />
       <input type="hidden" name="referrer" />
+
+      {/* Turnstile token — populated by the widget callback */}
+      <input
+        type="hidden"
+        name="cf-turnstile-response"
+        ref={turnstileTokenRef}
+      />
 
       <div className="form-row">
         <div className={getFieldClass("name")}>
@@ -277,8 +403,15 @@ export function FullContactForm() {
         <div className="hint">{t("files.hint")}</div>
       </div>
 
+      {/* Cloudflare Turnstile widget */}
+      <TurnstileWidget
+        onToken={handleTurnstileToken}
+        onExpire={handleTurnstileExpire}
+        widgetRef={turnstileWidgetId}
+      />
+
       <div className="hint" style={{ marginBottom: "14px" }}>
-        {t.rich("recaptcha", { placeholder: (chunks) => <span style={{ opacity: 0.7 }}>{chunks}</span> })}
+        {t("protection")}
       </div>
 
       {/* Server-side error message */}

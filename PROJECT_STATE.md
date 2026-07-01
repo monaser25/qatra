@@ -2,7 +2,7 @@
 
 > **This file is the shared source of truth between the two orchestrators working this repo: Claude Code and OpenCode.**
 > Whoever is driving MUST keep this file current (state, PRs, migrations, next steps) so the other can resume cold.
-> Last updated: **2026-06-30** · main = **`a54b29b`** · hosted Supabase migrations = **19**.
+> Last updated: **2026-07-01** · main = **`12a173e`** · hosted Supabase migrations = **20** (`main` repo currently has 19; PR #11 carries migration 20).
 
 ---
 
@@ -27,9 +27,11 @@
 5. **Orchestrator ↔ worker model (see global `~/.config/opencode/AGENTS.md`):** for a substantial bounded slice, delegate implementation to **agy** or **codex**; pick the model knob by difficulty; **re-run the gates yourself on the host**; review the diff vs the brief; **you commit (the worker never commits)**.
 6. **Worker quota caveat:** agy `--task security/critical` (Claude) can hit quota and silently fall back to Gemini Flash → review EXTRA strictly (build-invisible bugs like i18n keys / runtime-only paths slip through).
 
-## 4. Where we are NOW (2026-06-30)
-- **`main` = `a54b29b`** · **10 PRs merged** (#1–#10) · **no open PRs**. Build line green.
-- **Hosted Supabase** (`rxdfrzzebbetsnzbdsvi`): **19 migrations**, in sync with the repo `web/supabase/migrations/` (`20260628120001`–`20260628120019`).
+## 4. Where we are NOW (2026-07-01)
+- **`main` = `12a173e`** · **10 PRs merged** (#1–#10) plus the shared `PROJECT_STATE.md` handoff doc commit. Build line green.
+- **Open PR #11:** `feat/project-content-model` → `main` (`Add project links and tech stack`). It is **not merged**. Its migration `20260628120020_projects_scope_e_links.sql` has already been applied to hosted Supabase and the hosted ledger was corrected to `20260628120020`.
+- **Current active branch:** `feat/contact-pipeline-hardening` for Phase 5A. Verified locally with `npm run lint` and `npm run build`.
+- **Hosted Supabase** (`rxdfrzzebbetsnzbdsvi`): **20 migrations**. Important drift: `main` currently has migration files `20260628120001`–`20260628120019`; migration 20 is present only in open PR #11 until that PR merges.
 - **Buckets:** `project-media` (PUBLIC), `inquiry-files` (PRIVATE).
 - **Public-read allowlist functions:** `get_public_site_settings()` → only `public_contact`; `get_public_marketing_settings()` → only `public_hero` + `public_marquee`.
 - **Content:** 6 published **services** seeded; **1** project (`test-project`, a QA row); **blog_posts / testimonials = empty** → those public pages render the static fallback design.
@@ -49,13 +51,13 @@
 | #10 | Editable home hero + services marquee (`get_public_marketing_settings` allowlist, admin form, SSG fallback) |
 
 ## 5. What's next (roadmap)
-**Recommended next = PR-3 (finish the product-alignment pass):**
-- **PR-3 — Scope E (project content model):** add columns to `projects`: `live_url`, `github_url`, `app_store_url`, `play_store_url`, `tech_stack text[]`, optional `project_kind` — additive/non-destructive migration; wire the admin project form (LTR URL fields, multi-tech input, keep save/media logic) + public `/work/[slug]` display (live/repo/app links, tech stack, multi-service bundle). **Needs an approval-gated migration.**
+**Immediate open work:**
+- **PR #11 — project content model:** open and unmerged. Do not merge until the user explicitly says `merge`. Remember hosted DB already has its migration.
+- **Phase 5A contact pipeline hardening:** current branch implements Turnstile, Upstash Redis rate limiting, Resend management notifications, salted `ip_hash`, and AV/retention/privacy docs. Open a PR from this branch if one does not already exist; do not merge until the user explicitly says `merge`.
 
-**Then Phase 5 integrations (key-gated — need creds in `web/.env.local`):**
-- **Resend** transactional email (new-inquiry notifications) — highest value, needs Resend API key + from-domain.
+**Then Phase 5B integrations (key-gated — need creds in `web/.env.local` / Vercel env):**
 - **Analytics + cookie consent** (GA4 + MS Clarity + Vercel Analytics behind the existing cookie banner) — needs GA4/Clarity IDs.
-- **Turnstile + Upstash** (anti-spam + move rate-limit off in-memory) — needs Turnstile keys + Upstash creds.
+- **Production env setup** for Phase 5A: `IP_HASH_PEPPER`, Resend API/from/recipient, Turnstile site/secret keys, Upstash REST URL/token.
 
 **Cross-cutting / pre-launch:**
 - **Populate real content** (projects/blog/testimonials via `/admin/content`) — they're empty; needed for meaningful QA/launch.
@@ -78,7 +80,9 @@
 ## 8. Known follow-ups / tech debt
 - **`ContactSettingsForm` `t(state.messageKey)` double-prefix bug** (same class fixed in `MarketingSettingsForm`) — render via a root translator. Small, do as its own fix.
 - `test-project` is a leftover QA row — decide keep/remove before launch.
-- Inquiry attachment AV scan: `scan_status` stays `pending` (not wired). `ip_hash` is unsalted. Inquiries read not widened to editor/viewer.
+- Inquiry attachment AV scan: `scan_status` stays `pending` (not wired); Phase 5A documents the approved interim posture and follow-up workflow, but no scanner exists yet.
+- Phase 5A follow-ups after merge: client autoresponder (optional), retention enforcement job/UI, and production secret setup in Vercel/Supabase environment.
+- Inquiries read not widened to editor/viewer.
 - SEO: no branded `/public/og-default.png` yet; blog has no cover-image URL in the published query (so blog OG/JSON-LD carries no image).
 - 9 orphaned objects (2026-06-18) in the `project-media` bucket.
 

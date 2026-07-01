@@ -766,11 +766,12 @@
         }
       },
       "fileError": "One or more files did not meet the requirements. Please try again.",
-      "recaptcha": "Protected by reCAPTCHA & honeypot. <placeholder>[ reCAPTCHA widget placeholder ]</placeholder>",
+      "protection": "Protected by Cloudflare Turnstile & honeypot spam filter.",
       "submit": "Send & Book a Call",
       "success": "Thanks! We've received your request and will reply within one business day.",
       "serverError": "Something went wrong. Please check the form and try again.",
-      "rateLimited": "Too many submissions. Please wait a few minutes and try again."
+      "rateLimited": "Too many submissions. Please wait a few minutes and try again.",
+      "turnstileFailed": "Human verification failed. Please complete the challenge and try again."
     },
     "crumbs": {
       "home": "Home",

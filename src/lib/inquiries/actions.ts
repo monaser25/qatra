@@ -6,10 +6,13 @@ import { revalidatePath } from "next/cache";
 
 import { routing } from "@/i18n/routing";
 import { getCurrentProfileWithCapabilities } from "@/lib/auth/capabilities";
-import { checkRateLimit, rateLimitKey } from "@/lib/rate-limit";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import type { Database } from "@/lib/supabase/database.types";
+
+import { verifyTurnstile } from "./turnstile";
+import { checkContactRateLimit } from "./upstash-rate-limit";
+import { sendInquiryNotification } from "./notify";
 
 type Locale = (typeof routing.locales)[number];
 type InquiryStatus = Database["public"]["Enums"]["inquiry_status"];
@@ -51,12 +54,36 @@ function cap(val: string, max: number): string {
   return val.slice(0, max);
 }
 
-function firstHop(value: string | null): string {
-  return value?.split(",")[0]?.trim() ?? "unknown";
+function firstHop(value: string | null): string | null {
+  return value?.split(",")[0]?.trim() || null;
 }
 
-function sha256(input: string): string {
-  return createHash("sha256").update(input).digest("hex");
+/**
+ * Compute a salted SHA-256 hash of the IP address.
+ *
+ * Salt source priority:
+ *   1. IP_HASH_PEPPER env var (production requirement - add to .env.local).
+ *   2. If env var missing in non-production, uses a documented static dev
+ *      fallback ("dev-only-pepper") and logs a warning.
+ *   3. If env var missing in production, returns null (handled by early failure in caller).
+ */
+function saltedIpHash(ip: string): string | null {
+  if (ip === "unknown") return null;
+
+  const pepper = process.env.IP_HASH_PEPPER;
+  if (!pepper) {
+    if (process.env.NODE_ENV === "production") {
+      return null;
+    }
+    console.warn(
+      "[submitInquiry] IP_HASH_PEPPER not set - using static dev fallback (non-production only).",
+    );
+  }
+
+  const effectivePepper = pepper ?? "dev-only-pepper";
+  return createHash("sha256")
+    .update(effectivePepper + ip)
+    .digest("hex");
 }
 
 // ---------------------------------------------------------------------------
@@ -75,12 +102,47 @@ export async function submitInquiry(
     return { status: "success", messageKey: "Contact.form.success" };
   }
 
-  // ── 2. Rate limit ────────────────────────────────────────────────────────
-  const headerStore = await headers();
-  const ip = firstHop(headerStore.get("x-forwarded-for")) || firstHop(headerStore.get("x-real-ip")) || "unknown";
+  // ── 2. Turnstile verification ────────────────────────────────────────────
+  const turnstileToken = tf(formData, "cf-turnstile-response") || null;
+  try {
+    const tsResult = await verifyTurnstile(turnstileToken);
+    if (!tsResult.ok) {
+      return {
+        status: "error",
+        messageKey: "Contact.form.turnstileFailed",
+      };
+    }
+  } catch (err) {
+    // verifyTurnstile only throws in production (misconfig or hard network failure).
+    console.error("[submitInquiry] Turnstile hard failure:", err);
+    return {
+      status: "error",
+      messageKey: "Contact.form.serverError",
+    };
+  }
 
-  const limit = checkRateLimit(
-    rateLimitKey("contact-inquiry", ip),
+  // ── 3. Rate limit ────────────────────────────────────────────────────────
+  if (process.env.NODE_ENV === "production" && !process.env.IP_HASH_PEPPER) {
+    console.error("[submitInquiry] IP_HASH_PEPPER is not configured in production.");
+    return {
+      status: "error",
+      messageKey: "Contact.form.serverError",
+    };
+  }
+
+  const headerStore = await headers();
+  const ip =
+    firstHop(headerStore.get("x-forwarded-for")) ??
+    firstHop(headerStore.get("x-real-ip")) ??
+    "unknown";
+
+  // Use salted hash as the rate-limit key - never store/log raw IP.
+  const ipHash = saltedIpHash(ip);
+  const rlIdentifier = ipHash ?? "unknown";
+
+  const limit = await checkContactRateLimit(
+    "contact-inquiry",
+    rlIdentifier,
     { limit: 5, windowMs: 10 * 60 * 1000 },
   );
 
@@ -91,7 +153,7 @@ export async function submitInquiry(
     };
   }
 
-  // ── 3. Server-side validation ────────────────────────────────────────────
+  // ── 4. Server-side validation ────────────────────────────────────────────
   const name = cap(tf(formData, "name"), 200);
   const email = cap(tf(formData, "email"), 320);
   const phone = cap(tf(formData, "phone"), 200) || null;
@@ -120,7 +182,7 @@ export async function submitInquiry(
     return { status: "error", messageKey: "Contact.form.serverError", fieldErrors };
   }
 
-  // ── 4. reference_links ───────────────────────────────────────────────────
+  // ── 5. reference_links ───────────────────────────────────────────────────
   let referenceLinks: string[] = [];
   try {
     if (linksRaw) {
@@ -131,14 +193,11 @@ export async function submitInquiry(
     referenceLinks = [];
   }
 
-  // ── 5. ip_hash / user_agent ───────────────────────────────────────────────
-  const ipHash = ip !== "unknown" ? sha256(ip) : null;
-  const userAgent = cap(
-    headerStore.get("user-agent") ?? "",
-    512,
-  ) || null;
+  // ── 6. user_agent ─────────────────────────────────────────────────────────
+  const userAgent =
+    cap(headerStore.get("user-agent") ?? "", 512) || null;
 
-  // ── 6. File read & validation ───────────────────────────────────────────
+  // ── 7. File read & validation ───────────────────────────────────────────
   const ALLOWED_MIME_TO_EXT: Record<string, string> = {
     "application/pdf": "pdf",
     "application/msword": "doc",
@@ -151,7 +210,7 @@ export async function submitInquiry(
   const MAX_FILE_COUNT = 5;
 
   const files = formData.getAll("files").filter(
-    (f): f is File => f instanceof File && f.size > 0
+    (f): f is File => f instanceof File && f.size > 0,
   );
 
   if (files.length > 0) {
@@ -169,7 +228,7 @@ export async function submitInquiry(
     }
   }
 
-  // ── 7. Atomic Upload and Database Insert ──────────────────────────────────
+  // ── 8. Atomic Upload and Database Insert ──────────────────────────────────
   const inquiryId = randomUUID();
   const uploadedPaths: string[] = [];
   const fileMetadataList: Array<{
@@ -242,7 +301,11 @@ export async function submitInquiry(
     });
 
     if (inquiryError) {
-      console.error("[submitInquiry] DB inquiry insert error:", inquiryError.code, inquiryError.message);
+      console.error(
+        "[submitInquiry] DB inquiry insert error:",
+        inquiryError.code,
+        inquiryError.message,
+      );
       if (uploadedPaths.length > 0) {
         try {
           await adminSupabase.storage.from("inquiry-files").remove(uploadedPaths);
@@ -269,7 +332,11 @@ export async function submitInquiry(
         .insert(filesToInsert);
 
       if (filesError) {
-        console.error("[submitInquiry] DB inquiry_files insert error:", filesError.code, filesError.message);
+        console.error(
+          "[submitInquiry] DB inquiry_files insert error:",
+          filesError.code,
+          filesError.message,
+        );
         // Rollback:
         // 1. Delete inquiry
         await adminSupabase.from("inquiries").delete().eq("id", inquiryId);
@@ -294,6 +361,28 @@ export async function submitInquiry(
       }
     }
     return { status: "error", messageKey: "Contact.form.serverError" };
+  }
+
+  // ── 9. Email notification (best-effort - failure does not fail submission) ──
+  const notifyResult = await sendInquiryNotification({
+    inquiryId,
+    name,
+    email,
+    phone,
+    company,
+    serviceLabel,
+    budgetRange,
+    timeline,
+    message,
+    fileCount: fileMetadataList.length,
+    locale,
+  }).catch((err) => {
+    console.warn("[submitInquiry] Unexpected notify error:", err);
+    return { ok: false as const, skipped: false, reason: String(err) };
+  });
+
+  if (!notifyResult.ok) {
+    console.warn("[submitInquiry] Notification dispatch unsuccessful.");
   }
 
   return { status: "success", messageKey: "Contact.form.success" };
@@ -348,7 +437,7 @@ export async function updateInquiryStatus(
 // ---------------------------------------------------------------------------
 
 export async function getInquiryFileUrl(
-  fileId: string
+  fileId: string,
 ): Promise<{ url: string } | { error: string }> {
   // ── 1. Auth / capabilities check ─────────────────────────────────────────
   const { capabilities } = await getCurrentProfileWithCapabilities();
