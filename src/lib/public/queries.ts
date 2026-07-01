@@ -55,6 +55,7 @@ export type PublishedProject = Pick<
   | "subtitle_en"
   | "subtitle_ar"
   | "client_name"
+  | "project_kind"
   | "industry_en"
   | "industry_ar"
   | "type_en"
@@ -75,6 +76,11 @@ export type PublishedProject = Pick<
   | "result_metrics"
   | "tags_en"
   | "tags_ar"
+  | "live_url"
+  | "github_url"
+  | "app_store_url"
+  | "play_store_url"
+  | "tech_stack"
   | "theme_primary"
   | "theme_secondary"
   | "theme_background"
@@ -142,6 +148,7 @@ const PROJECT_SELECT = `
   subtitle_en,
   subtitle_ar,
   client_name,
+  project_kind,
   industry_en,
   industry_ar,
   type_en,
@@ -162,6 +169,11 @@ const PROJECT_SELECT = `
   result_metrics,
   tags_en,
   tags_ar,
+  live_url,
+  github_url,
+  app_store_url,
+  play_store_url,
+  tech_stack,
   theme_primary,
   theme_secondary,
   theme_background,
@@ -443,4 +455,3 @@ export const getPublishedPostSlugs = unstable_cache(
   ["public-blog-post-slugs"],
   { revalidate: 600 },
 );
-

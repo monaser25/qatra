@@ -455,20 +455,25 @@ export type Database = {
       }
       projects: {
         Row: {
+          app_store_url: string | null
           client_name: string | null
           cover_media_id: string | null
           created_at: string
           duration_ar: string | null
           duration_en: string | null
           featured: boolean
+          github_url: string | null
           goal_ar: string | null
           goal_en: string | null
           id: string
           industry_ar: string | null
           industry_en: string | null
+          live_url: string | null
           og_image_url: string | null
+          play_store_url: string | null
           problem_ar: string | null
           problem_en: string | null
+          project_kind: string | null
           published_at: string | null
           result_metrics: Json
           result_summary_ar: string | null
@@ -488,6 +493,7 @@ export type Database = {
           subtitle_en: string | null
           tags_ar: string[]
           tags_en: string[]
+          tech_stack: string[]
           theme_background: string | null
           theme_button: string | null
           theme_button_text: string | null
@@ -503,20 +509,25 @@ export type Database = {
           year: number | null
         }
         Insert: {
+          app_store_url?: string | null
           client_name?: string | null
           cover_media_id?: string | null
           created_at?: string
           duration_ar?: string | null
           duration_en?: string | null
           featured?: boolean
+          github_url?: string | null
           goal_ar?: string | null
           goal_en?: string | null
           id?: string
           industry_ar?: string | null
           industry_en?: string | null
+          live_url?: string | null
           og_image_url?: string | null
+          play_store_url?: string | null
           problem_ar?: string | null
           problem_en?: string | null
+          project_kind?: string | null
           published_at?: string | null
           result_metrics?: Json
           result_summary_ar?: string | null
@@ -536,6 +547,7 @@ export type Database = {
           subtitle_en?: string | null
           tags_ar?: string[]
           tags_en?: string[]
+          tech_stack?: string[]
           theme_background?: string | null
           theme_button?: string | null
           theme_button_text?: string | null
@@ -551,20 +563,25 @@ export type Database = {
           year?: number | null
         }
         Update: {
+          app_store_url?: string | null
           client_name?: string | null
           cover_media_id?: string | null
           created_at?: string
           duration_ar?: string | null
           duration_en?: string | null
           featured?: boolean
+          github_url?: string | null
           goal_ar?: string | null
           goal_en?: string | null
           id?: string
           industry_ar?: string | null
           industry_en?: string | null
+          live_url?: string | null
           og_image_url?: string | null
+          play_store_url?: string | null
           problem_ar?: string | null
           problem_en?: string | null
+          project_kind?: string | null
           published_at?: string | null
           result_metrics?: Json
           result_summary_ar?: string | null
@@ -584,6 +601,7 @@ export type Database = {
           subtitle_en?: string | null
           tags_ar?: string[]
           tags_en?: string[]
+          tech_stack?: string[]
           theme_background?: string | null
           theme_button?: string | null
           theme_button_text?: string | null

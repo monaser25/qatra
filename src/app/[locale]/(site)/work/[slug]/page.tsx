@@ -75,9 +75,19 @@ export default async function WorkDetailPage({ params }: Props) {
   const role = pickLocalized(locale, project.role_en, project.role_ar);
   const resultSummary = pickLocalized(locale, project.result_summary_en, project.result_summary_ar);
   const tags = pickLocalizedList(locale, project.tags_en, project.tags_ar);
+  const projectKind = project.project_kind;
+  const techStack = project.tech_stack ?? [];
   const services = project.serviceTitles
     .map((service) => pickLocalized(locale, service.title_en, service.title_ar))
     .filter(Boolean);
+  const projectLinks = [
+    project.live_url ? { href: project.live_url, label: t("links.live") } : null,
+    project.github_url ? { href: project.github_url, label: t("links.github") } : null,
+    project.app_store_url ? { href: project.app_store_url, label: t("links.appStore") } : null,
+    project.play_store_url ? { href: project.play_store_url, label: t("links.playStore") } : null,
+  ].filter((link): link is { href: string; label: string } => Boolean(link));
+  const hasProjectScope =
+    services.length > 0 || techStack.length > 0 || projectLinks.length > 0;
 
   const cover = project.cover;
   const gallery = project.gallery;
@@ -94,7 +104,11 @@ export default async function WorkDetailPage({ params }: Props) {
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M9 6l6 6-6 6" /></svg>
             <span>{title}</span>
           </div>
-          {type ? <span className="eyebrow" style={{ color: "var(--theme)" }}>{type}</span> : null}
+          {projectKind || type ? (
+            <span className="eyebrow" style={{ color: "var(--theme)" }}>
+              {projectKind ?? type}
+            </span>
+          ) : null}
           <h1>{title}</h1>
           {subtitle ? <p className="sub">{subtitle}</p> : null}
           {tags.length ? (
@@ -124,6 +138,7 @@ export default async function WorkDetailPage({ params }: Props) {
       <section className="bg-off" style={{ paddingBottom: "clamp(60px,7vw,90px)" }}>
         <div className="wrap">
           <div className="cs-facts reveal">
+            {projectKind ? <div className="cs-fact"><b>{t("facts.kind.label")}</b><span>{projectKind}</span></div> : null}
             {type ? <div className="cs-fact"><b>{t("facts.type.label")}</b><span>{type}</span></div> : null}
             {industry ? <div className="cs-fact"><b>{t("facts.industry.label")}</b><span>{industry}</span></div> : null}
             {duration ? <div className="cs-fact"><b>{t("facts.duration.label")}</b><span>{duration}</span></div> : null}
@@ -132,6 +147,53 @@ export default async function WorkDetailPage({ params }: Props) {
           </div>
         </div>
       </section>
+
+      {hasProjectScope ? (
+        <section className="pad-sm bg-off">
+          <div className="wrap">
+            <div className="cs-block reveal">
+              {services.length ? (
+                <div>
+                  <span className="eyebrow">{t("services.eyebrow")}</span>
+                  <h2>{t("services.title")}</h2>
+                  <div className="cs-pills">
+                    {services.map((service) => <span className="cs-pill" key={service}>{service}</span>)}
+                  </div>
+                </div>
+              ) : null}
+              {techStack.length ? (
+                <div>
+                  <span className="eyebrow">{t("techStack.eyebrow")}</span>
+                  <h2>{t("techStack.title")}</h2>
+                  <div className="cs-pills">
+                    {techStack.map((technology) => <span className="cs-pill" key={technology}>{technology}</span>)}
+                  </div>
+                </div>
+              ) : null}
+              {projectLinks.length ? (
+                <div>
+                  <span className="eyebrow">{t("links.eyebrow")}</span>
+                  <h2>{t("links.title")}</h2>
+                  <div className="cs-project-links">
+                    {projectLinks.map((link) => (
+                      <a
+                        className="btn btn-ghost btn-sm"
+                        href={link.href}
+                        key={link.href}
+                        rel="noreferrer noopener"
+                        target="_blank"
+                      >
+                        {link.label}
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M7 17L17 7M17 7H8M17 7v9" /></svg>
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
+            </div>
+          </div>
+        </section>
+      ) : null}
 
       {(problem || goal) ? (
         <section className="pad-sm bg-off">
