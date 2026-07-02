@@ -5,7 +5,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { ReactNode } from "react";
 import "./home.css";
 import { Testimonials, type TestimonialCarouselItem } from "@/components/Testimonials";
-import { ContactForm } from "@/components/ContactForm";
+import { FullContactForm } from "@/components/FullContactForm";
 import { pickLocalized } from "@/lib/public/i18n-content";
 import { getPublishedTestimonials } from "@/lib/public/queries";
 import { getPublicMarketing } from "@/lib/public/settings";
@@ -719,7 +719,7 @@ export default async function Home({
               </a>
             </div>
           </div>
-          <ContactForm />
+          <FullContactForm />
         </div>
       </section>
     </main>

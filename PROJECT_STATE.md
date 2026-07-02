@@ -2,7 +2,7 @@
 
 > **This file is the shared source of truth between the two orchestrators working this repo: Claude Code and OpenCode.**
 > Whoever is driving MUST keep this file current (state, PRs, migrations, next steps) so the other can resume cold.
-> Last updated: **2026-07-01** · main = **`c820dfe`** · hosted Supabase migrations = **20**.
+> Last updated: **2026-07-01** · main = **`d7736a4`** · hosted Supabase migrations = **20**.
 
 ---
 
@@ -28,8 +28,8 @@
 6. **Worker quota caveat:** agy `--task security/critical` (Claude) can hit quota and silently fall back to Gemini Flash → review EXTRA strictly (build-invisible bugs like i18n keys / runtime-only paths slip through).
 
 ## 4. Where we are NOW (2026-07-01)
-- **`main` = `c820dfe`** · **11 PRs merged** (#1–#11). Build line green at the time of PR #11 merge.
-- **Current active branch:** `feat/contact-pipeline-hardening` for Phase 5A / PR #12. Latest `main` has been merged into the branch; `npm run lint` and `npm run build` pass.
+- **`main` = `d7736a4`** · **12 PRs merged** (#1–#12). Build line green at the time of PR #12 merge.
+- **Current active branch:** `fix/phase-6-launch-blockers` for Phase 6 QA launch-blocker fixes / PR #13. `npm run lint` and `npm run build` pass.
 - **Hosted Supabase** (`rxdfrzzebbetsnzbdsvi`): **20 migrations** applied and now represented in `main` (`20260628120001`–`20260628120020`).
 - **Buckets:** `project-media` (PUBLIC), `inquiry-files` (PRIVATE).
 - **Public-read allowlist functions:** `get_public_site_settings()` → only `public_contact`; `get_public_marketing_settings()` → only `public_hero` + `public_marquee`.
@@ -49,15 +49,16 @@
 | #9 | Product alignment: admin overview dashboard, admin-entry (nav/footer/`/login`), pricing → custom-quote, layout polish |
 | #10 | Editable home hero + services marquee (`get_public_marketing_settings` allowlist, admin form, SSG fallback) |
 | #11 | Project content model links and tech stack (`projects` links/app URLs/tech stack/kind, admin/public wiring, migration `20260628120020`) |
+| #12 | Contact pipeline hardening (Turnstile, Upstash rate limiting, Resend notifications, salted `ip_hash`, AV/retention/privacy docs) |
 
 ### Open PRs
 | PR | Branch | Slice | Status |
 |----|--------|-------|--------|
-| #12 | `feat/contact-pipeline-hardening` | Phase 5A: Turnstile, Upstash rate limiting, Resend notifications, salted `ip_hash`, AV/retention/privacy docs | Open; latest `main` merged into branch; `npm run lint` + `npm run build` pass |
+| #13 | `fix/phase-6-launch-blockers` | Phase 6 launch blockers: real home CTA inquiry form + remove nonexistent `/work` sitemap entries | Open; `npm run lint` + `npm run build` pass |
 
 ## 5. What's next (roadmap)
 **Immediate open work:**
-- **PR #12 — Phase 5A contact pipeline hardening:** verify after merging latest `main`, run any desired human visual QA locally, then merge only after explicit approval. No deploy has been run.
+- **PR #13 — Phase 6 launch-blocker fixes:** review and merge when approved. No deploy has been run.
 
 **Then Phase 5B integrations (key-gated — need creds in `web/.env.local` / Vercel env):**
 - **Analytics + cookie consent** (GA4 + MS Clarity + Vercel Analytics behind the existing cookie banner) — needs GA4/Clarity IDs.
