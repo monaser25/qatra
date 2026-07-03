@@ -1,7 +1,9 @@
 import { useTranslations } from "next-intl";
 
+import { Editable } from "@/components/admin-edit/Editable";
 import { Link } from "@/i18n/navigation";
 import type { PublicContact } from "@/lib/public/settings";
+import { saveContactInline } from "@/lib/settings/actions";
 
 type SiteFooterProps = {
   contact?: PublicContact;
@@ -9,6 +11,7 @@ type SiteFooterProps = {
 
 export function SiteFooter({ contact }: SiteFooterProps) {
   const t = useTranslations("Footer");
+  const tAdmin = useTranslations("Admin");
 
   // Determine if we should show settings socials or fallback socials
   const hasSocialSettings = contact && (
@@ -33,7 +36,68 @@ export function SiteFooter({ contact }: SiteFooterProps) {
               </span>
             </Link>
             <p>{t("description")}</p>
-            <div className="foot-socs">
+            <Editable
+              capability="settings"
+              label={tAdmin("settings.sections.social")}
+              fields={[
+                {
+                  name: "email",
+                  label: tAdmin("settings.fields.email"),
+                  value: contact?.email ?? "",
+                  dir: "ltr",
+                },
+                {
+                  name: "phone",
+                  label: tAdmin("settings.fields.phone"),
+                  value: contact?.phone ?? "",
+                  dir: "ltr",
+                },
+                {
+                  name: "whatsapp",
+                  label: tAdmin("settings.fields.whatsapp"),
+                  value: contact?.whatsapp ?? "",
+                  dir: "ltr",
+                },
+                {
+                  name: "instagram",
+                  label: tAdmin("settings.fields.instagram"),
+                  value: contact?.instagram ?? "",
+                  dir: "ltr",
+                },
+                {
+                  name: "facebook",
+                  label: tAdmin("settings.fields.facebook"),
+                  value: contact?.facebook ?? "",
+                  dir: "ltr",
+                },
+                {
+                  name: "linkedin",
+                  label: tAdmin("settings.fields.linkedin"),
+                  value: contact?.linkedin ?? "",
+                  dir: "ltr",
+                },
+                {
+                  name: "behance",
+                  label: tAdmin("settings.fields.behance"),
+                  value: contact?.behance ?? "",
+                  dir: "ltr",
+                },
+                {
+                  name: "tiktok",
+                  label: tAdmin("settings.fields.tiktok"),
+                  value: contact?.tiktok ?? "",
+                  dir: "ltr",
+                },
+                {
+                  name: "youtube",
+                  label: tAdmin("settings.fields.youtube"),
+                  value: contact?.youtube ?? "",
+                  dir: "ltr",
+                },
+              ]}
+              onSave={saveContactInline}
+              render={(
+                <div className="foot-socs">
               {!hasSocialSettings ? (
                 <>
                   <a href="#" aria-label={t("social.instagram")}>
@@ -109,7 +173,9 @@ export function SiteFooter({ contact }: SiteFooterProps) {
                   )}
                 </>
               )}
-            </div>
+                </div>
+              )}
+            />
           </div>
           <div className="foot-col">
             <h4>{t("columns.studio")}</h4>

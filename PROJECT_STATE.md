@@ -2,7 +2,7 @@
 
 > **This file is the shared source of truth between the two orchestrators working this repo: Claude Code and OpenCode.**
 > Whoever is driving MUST keep this file current (state, PRs, migrations, next steps) so the other can resume cold.
-> Last updated: **2026-07-01** · main = **`d7736a4`** · hosted Supabase migrations = **20**.
+> Last updated: **2026-07-03** · main = **`7598659`** · hosted Supabase migrations = **20**.
 
 ---
 
@@ -27,10 +27,10 @@
 5. **Orchestrator ↔ worker model (see global `~/.config/opencode/AGENTS.md`):** for a substantial bounded slice, delegate implementation to **agy** or **codex**; pick the model knob by difficulty; **re-run the gates yourself on the host**; review the diff vs the brief; **you commit (the worker never commits)**.
 6. **Worker quota caveat:** agy `--task security/critical` (Claude) can hit quota and silently fall back to Gemini Flash → review EXTRA strictly (build-invisible bugs like i18n keys / runtime-only paths slip through).
 
-## 4. Where we are NOW (2026-07-01)
-- **`main` = `d7736a4`** · **12 PRs merged** (#1–#12). Build line green at the time of PR #12 merge.
-- **Current active branch:** `fix/phase-6-launch-blockers` for Phase 6 QA launch-blocker fixes / PR #13. `npm run lint` and `npm run build` pass.
-- **Hosted Supabase** (`rxdfrzzebbetsnzbdsvi`): **20 migrations** applied and now represented in `main` (`20260628120001`–`20260628120020`).
+## 4. Where we are NOW (2026-07-03)
+- **`main` = `7598659`** · **13 PRs merged** (#1–#13). Build line green (lint + build verified on `main`).
+- **In progress:** branch `feat/inline-admin-editing` — inline (live) admin editing on the public site, **PR-1** (framework + settings-backed content); PR-2 will extend it to DB content.
+- **Hosted Supabase** (`rxdfrzzebbetsnzbdsvi`): **20 migrations** applied and represented in `main` (`20260628120001`–`20260628120020`).
 - **Buckets:** `project-media` (PUBLIC), `inquiry-files` (PRIVATE).
 - **Public-read allowlist functions:** `get_public_site_settings()` → only `public_contact`; `get_public_marketing_settings()` → only `public_hero` + `public_marquee`.
 - **Content:** 6 published **services** seeded; **1** project (`test-project`, a QA row); **blog_posts / testimonials = empty** → those public pages render the static fallback design.
@@ -50,15 +50,14 @@
 | #10 | Editable home hero + services marquee (`get_public_marketing_settings` allowlist, admin form, SSG fallback) |
 | #11 | Project content model links and tech stack (`projects` links/app URLs/tech stack/kind, admin/public wiring, migration `20260628120020`) |
 | #12 | Contact pipeline hardening (Turnstile, Upstash rate limiting, Resend notifications, salted `ip_hash`, AV/retention/privacy docs) |
+| #13 | Phase 6 launch blockers: real home CTA inquiry form + removed nonexistent `/work` sitemap entries |
 
-### Open PRs
-| PR | Branch | Slice | Status |
-|----|--------|-------|--------|
-| #13 | `fix/phase-6-launch-blockers` | Phase 6 launch blockers: real home CTA inquiry form + remove nonexistent `/work` sitemap entries | Open; `npm run lint` + `npm run build` pass |
+### Open work (branch, not yet merged)
+- **`feat/inline-admin-editing` (PR-1):** inline/live admin editing on the PUBLIC site — `EditModeProvider` (client-side role detection via `profiles_select_self`, SSG-safe) + `Editable` (pencil-on-hover + popover) + merge-based inline settings actions (`saveHeroInline`/`saveMarqueeInline`/`saveContactInline`, admin-gated, RLS, no service-role). Wires home hero, services marquee, footer contact/socials. No migration. Public pages stay SSG (verified). **PR-2** will extend `<Editable>` to DB content (projects on `/work`, services, blog) with RLS write actions.
 
 ## 5. What's next (roadmap)
-**Immediate open work:**
-- **PR #13 — Phase 6 launch-blocker fixes:** review and merge when approved. No deploy has been run.
+**Immediate:**
+- **Inline admin editing:** review/merge PR-1, then build **PR-2** (DB content inline editing).
 
 **Then Phase 5B integrations (key-gated — need creds in `web/.env.local` / Vercel env):**
 - **Analytics + cookie consent** (GA4 + MS Clarity + Vercel Analytics behind the existing cookie banner) — needs GA4/Clarity IDs.

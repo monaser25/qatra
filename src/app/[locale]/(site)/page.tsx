@@ -6,9 +6,11 @@ import type { ReactNode } from "react";
 import "./home.css";
 import { Testimonials, type TestimonialCarouselItem } from "@/components/Testimonials";
 import { FullContactForm } from "@/components/FullContactForm";
+import { Editable } from "@/components/admin-edit/Editable";
 import { pickLocalized } from "@/lib/public/i18n-content";
 import { getPublishedTestimonials } from "@/lib/public/queries";
 import { getPublicMarketing } from "@/lib/public/settings";
+import { saveHeroInline } from "@/lib/settings/actions";
 
 export const revalidate = 600;
 
@@ -40,6 +42,7 @@ export default async function Home({
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("Home");
+  const tAdmin = await getTranslations("Admin");
   const testimonials = (await getPublishedTestimonials()).map((item): TestimonialCarouselItem => ({
     quote: pickLocalized(locale, item.quote_en, item.quote_ar),
     clientName: item.client_name,
@@ -53,6 +56,10 @@ export default async function Home({
   const heroSubtitle = marketing.hero[`subtitle_${locale}` as "subtitle_en" | "subtitle_ar"] ?? t("hero.subtitle");
   const heroCtaLabel = marketing.hero[`cta_label_${locale}` as "cta_label_en" | "cta_label_ar"] ?? t("hero.cta.primary");
   const heroTitle = marketing.hero[`title_${locale}` as "title_en" | "title_ar"];
+  const heroTitleRender = heroTitle ? heroTitle : t.rich("hero.title", {
+    br: () => <br />,
+    remember: orangeUnderline,
+  });
 
   return (
     <main data-page="home">
@@ -60,27 +67,102 @@ export default async function Home({
       <section className="hero" id="home" data-screen-label="Hero">
         <div className="wrap hero-grid">
           <div className="hero-copy">
-            <span className="hero-tag reveal">
-              <span className="dot"></span> {heroBadge}
-            </span>
-            <h1 className="reveal d1">
-              {heroTitle ? heroTitle : t.rich("hero.title", {
-                br: () => <br />,
-                remember: orangeUnderline,
-              })}
-            </h1>
-            <p className="lead reveal d2">
-              {heroSubtitle}
-            </p>
-            <div className="hero-cta reveal d3">
-              <Link href="/contact" className="btn btn-primary btn-arrow">
-                {heroCtaLabel}
-                <span className="circ">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
-                    <path d="M7 17L17 7M17 7H8M17 7v9" />
-                  </svg>
+            <Editable
+              capability="settings"
+              label={tAdmin("settings.marketing.badge")}
+              fields={[
+                {
+                  name: "badge_en",
+                  label: `${tAdmin("settings.marketing.badge")} (EN)`,
+                  value: marketing.hero.badge_en ?? "",
+                  dir: "ltr",
+                },
+                {
+                  name: "badge_ar",
+                  label: `${tAdmin("settings.marketing.badge")} (AR)`,
+                  value: marketing.hero.badge_ar ?? "",
+                  dir: "rtl",
+                },
+              ]}
+              onSave={saveHeroInline}
+              render={(
+                <span className="hero-tag reveal">
+                  <span className="dot"></span> {heroBadge}
                 </span>
-              </Link>
+              )}
+            />
+            <Editable
+              capability="settings"
+              label={tAdmin("settings.marketing.heroTitle")}
+              fields={[
+                {
+                  name: "title_en",
+                  label: `${tAdmin("settings.marketing.heroTitle")} (EN)`,
+                  value: marketing.hero.title_en ?? "",
+                  dir: "ltr",
+                },
+                {
+                  name: "title_ar",
+                  label: `${tAdmin("settings.marketing.heroTitle")} (AR)`,
+                  value: marketing.hero.title_ar ?? "",
+                  dir: "rtl",
+                },
+              ]}
+              onSave={saveHeroInline}
+              render={<h1 className="reveal d1">{heroTitleRender}</h1>}
+            />
+            <Editable
+              capability="settings"
+              label={tAdmin("settings.marketing.subtitle")}
+              fields={[
+                {
+                  name: "subtitle_en",
+                  label: `${tAdmin("settings.marketing.subtitle")} (EN)`,
+                  value: marketing.hero.subtitle_en ?? "",
+                  dir: "ltr",
+                  multiline: true,
+                },
+                {
+                  name: "subtitle_ar",
+                  label: `${tAdmin("settings.marketing.subtitle")} (AR)`,
+                  value: marketing.hero.subtitle_ar ?? "",
+                  dir: "rtl",
+                  multiline: true,
+                },
+              ]}
+              onSave={saveHeroInline}
+              render={<p className="lead reveal d2">{heroSubtitle}</p>}
+            />
+            <div className="hero-cta reveal d3">
+              <Editable
+                capability="settings"
+                label={tAdmin("settings.marketing.ctaLabel")}
+                fields={[
+                  {
+                    name: "cta_label_en",
+                    label: `${tAdmin("settings.marketing.ctaLabel")} (EN)`,
+                    value: marketing.hero.cta_label_en ?? "",
+                    dir: "ltr",
+                  },
+                  {
+                    name: "cta_label_ar",
+                    label: `${tAdmin("settings.marketing.ctaLabel")} (AR)`,
+                    value: marketing.hero.cta_label_ar ?? "",
+                    dir: "rtl",
+                  },
+                ]}
+                onSave={saveHeroInline}
+                render={(
+                  <Link href="/contact" className="btn btn-primary btn-arrow">
+                    {heroCtaLabel}
+                    <span className="circ">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
+                        <path d="M7 17L17 7M17 7H8M17 7v9" />
+                      </svg>
+                    </span>
+                  </Link>
+                )}
+              />
               <Link href="/portfolio" className="btn btn-ghost">
                 {t("hero.cta.secondary")}
               </Link>

@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { routing } from "@/i18n/routing";
 import { getCurrentProfileWithCapabilities } from "@/lib/auth/capabilities";
+import type { Profile } from "@/lib/supabase/auth";
 import { createClient } from "@/lib/supabase/server";
 import type { Json } from "@/lib/supabase/database.types";
 
@@ -10,6 +11,40 @@ export type SettingsActionState = {
   status: "idle" | "success" | "error";
   messageKey: string | null;
 };
+
+export type InlineSettingsActionResult =
+  | { ok: true }
+  | { ok: false; error: string };
+
+function normalizeInlinePartial(partial: Record<string, string | null>) {
+  return Object.fromEntries(
+    Object.entries(partial).map(([key, value]) => [
+      key,
+      typeof value === "string" ? value.trim() || null : null,
+    ]),
+  ) as Record<string, string | null>;
+}
+
+function jsonObject(value: Json | null | undefined) {
+  if (value && typeof value === "object" && !Array.isArray(value)) {
+    return value as Record<string, Json | undefined>;
+  }
+
+  return {};
+}
+
+type RequireAdminProfileResult =
+  | { profile: Profile }
+  | { error: string };
+
+async function requireAdminProfile(): Promise<RequireAdminProfileResult> {
+  const { profile, capabilities } = await getCurrentProfileWithCapabilities();
+  if (!profile || !capabilities.isAdmin) {
+    return { error: "Admin.settings.errors.notAuthorized" };
+  }
+
+  return { profile };
+}
 
 export async function updateContactSettings(
   _prevState: SettingsActionState,
@@ -87,6 +122,194 @@ export async function updateContactSettings(
   }
 
   return { status: "success", messageKey: "Admin.settings.success" };
+}
+
+export async function saveHeroInline(
+  partial: Record<string, string | null>,
+): Promise<InlineSettingsActionResult> {
+  const admin = await requireAdminProfile();
+  if ("error" in admin) {
+    return { ok: false, error: admin.error };
+  }
+
+  try {
+    const supabase = await createClient();
+    const { data, error: readError } = await supabase
+      .from("site_settings")
+      .select("value")
+      .eq("key", "public_hero")
+      .maybeSingle();
+
+    if (readError) {
+      console.error("[saveHeroInline] DB read error:", readError.code, readError.message);
+      return { ok: false, error: "Admin.settings.errors.database" };
+    }
+
+    const value = {
+      ...jsonObject(data?.value),
+      ...normalizeInlinePartial(partial),
+    };
+
+    const { error } = await supabase
+      .from("site_settings")
+      .upsert(
+        {
+          key: "public_hero",
+          value: value as unknown as Json,
+          updated_by: admin.profile.id,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: "key" },
+      );
+
+    if (error) {
+      console.error("[saveHeroInline] DB write error:", error.code, error.message);
+      return { ok: false, error: "Admin.settings.errors.database" };
+    }
+  } catch (err) {
+    console.error("[saveHeroInline] Unexpected error:", err);
+    return { ok: false, error: "Admin.settings.errors.database" };
+  }
+
+  for (const locale of routing.locales) {
+    revalidatePath(`/${locale}`);
+  }
+
+  return { ok: true };
+}
+
+function marqueeItemsFromInput(
+  input: { en: string; ar: string }[] | Record<string, string>,
+) {
+  if (!Array.isArray(input)) {
+    const enLines = (input.marquee_en || "").split("\n").map((line) => line.trim());
+    const arLines = (input.marquee_ar || "").split("\n").map((line) => line.trim());
+    const maxLen = Math.max(enLines.length, arLines.length);
+
+    const items: { en: string; ar: string }[] = [];
+    for (let index = 0; index < maxLen; index++) {
+      const en = enLines[index] || "";
+      const ar = arLines[index] || "";
+      if (!en && !ar) continue;
+      items.push({ en: en || ar, ar: ar || en });
+    }
+
+    return items;
+  }
+
+  return input
+    .map((item) => {
+      const en = typeof item?.en === "string" ? item.en.trim() : "";
+      const ar = typeof item?.ar === "string" ? item.ar.trim() : "";
+      return { en, ar };
+    })
+    .filter((item) => item.en || item.ar)
+    .map((item) => ({
+      en: item.en || item.ar,
+      ar: item.ar || item.en,
+    }));
+}
+
+export async function saveMarqueeInline(
+  items: { en: string; ar: string }[],
+): Promise<InlineSettingsActionResult>;
+export async function saveMarqueeInline(
+  values: Record<string, string>,
+): Promise<InlineSettingsActionResult>;
+export async function saveMarqueeInline(
+  input: { en: string; ar: string }[] | Record<string, string>,
+): Promise<InlineSettingsActionResult> {
+  const admin = await requireAdminProfile();
+  if ("error" in admin) {
+    return { ok: false, error: admin.error };
+  }
+
+  const value = marqueeItemsFromInput(input);
+
+  try {
+    const supabase = await createClient();
+    const { error } = await supabase
+      .from("site_settings")
+      .upsert(
+        {
+          key: "public_marquee",
+          value: value as unknown as Json,
+          updated_by: admin.profile.id,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: "key" },
+      );
+
+    if (error) {
+      console.error("[saveMarqueeInline] DB write error:", error.code, error.message);
+      return { ok: false, error: "Admin.settings.errors.database" };
+    }
+  } catch (err) {
+    console.error("[saveMarqueeInline] Unexpected error:", err);
+    return { ok: false, error: "Admin.settings.errors.database" };
+  }
+
+  for (const locale of routing.locales) {
+    revalidatePath(`/${locale}`);
+    revalidatePath(`/${locale}/services`);
+  }
+
+  return { ok: true };
+}
+
+export async function saveContactInline(
+  partial: Record<string, string | null>,
+): Promise<InlineSettingsActionResult> {
+  const admin = await requireAdminProfile();
+  if ("error" in admin) {
+    return { ok: false, error: admin.error };
+  }
+
+  try {
+    const supabase = await createClient();
+    const { data, error: readError } = await supabase
+      .from("site_settings")
+      .select("value")
+      .eq("key", "public_contact")
+      .maybeSingle();
+
+    if (readError) {
+      console.error("[saveContactInline] DB read error:", readError.code, readError.message);
+      return { ok: false, error: "Admin.settings.errors.database" };
+    }
+
+    const value = {
+      ...jsonObject(data?.value),
+      ...normalizeInlinePartial(partial),
+    };
+
+    const { error } = await supabase
+      .from("site_settings")
+      .upsert(
+        {
+          key: "public_contact",
+          value: value as unknown as Json,
+          updated_by: admin.profile.id,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: "key" },
+      );
+
+    if (error) {
+      console.error("[saveContactInline] DB write error:", error.code, error.message);
+      return { ok: false, error: "Admin.settings.errors.database" };
+    }
+  } catch (err) {
+    console.error("[saveContactInline] Unexpected error:", err);
+    return { ok: false, error: "Admin.settings.errors.database" };
+  }
+
+  for (const locale of routing.locales) {
+    revalidatePath(`/${locale}`);
+    revalidatePath(`/${locale}/contact`);
+  }
+
+  return { ok: true };
 }
 
 export async function updateMarketingSettings(

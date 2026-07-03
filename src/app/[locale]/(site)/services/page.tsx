@@ -1,10 +1,12 @@
 import { buildAlternates } from "@/i18n/metadata";
+import { Editable } from "@/components/admin-edit/Editable";
 import type { Metadata } from "next";
 import { Link } from "@/i18n/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { pickLocalized } from "@/lib/public/i18n-content";
 import { getPublishedServices } from "@/lib/public/queries";
 import { getPublicMarketing } from "@/lib/public/settings";
+import { saveMarqueeInline } from "@/lib/settings/actions";
 import type { Enums } from "@/lib/supabase/database.types";
 import "./services.css";
 
@@ -31,10 +33,13 @@ export default async function ServicesPage({
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("Services");
+  const tAdmin = await getTranslations("Admin");
   const publishedServices = await getPublishedServices();
   const marketing = await getPublicMarketing();
 
   const starSep = <span className="sep"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z" /></svg></span>;
+  const marqueeEn = marketing.marquee.map((item) => item.en).join("\n");
+  const marqueeAr = marketing.marquee.map((item) => item.ar).join("\n");
 
   return (
     <main>
@@ -54,24 +59,47 @@ export default async function ServicesPage({
       </header>
 
       {/* marquee */}
-      <div className="marquee" aria-hidden="true">
-        <div className="marquee-track" id="marquee">
-          {marketing.marquee.length > 0 ? (
-            marketing.marquee.map((item, i) => (
-              <span key={i}>{item[locale as "en" | "ar"]} {starSep}</span>
-            ))
-          ) : (
-            <>
-              <span>{t("marquee.appDesign")} {starSep}</span>
-              <span>{t("marquee.webDesign")} {starSep}</span>
-              <span>{t("marquee.socialMedia")} {starSep}</span>
-              <span>{t("marquee.marketingStrategy")} {starSep}</span>
-              <span>{t("marquee.branding")} {starSep}</span>
-              <span>{t("marquee.uiUx")} {starSep}</span>
-            </>
-          )}
-        </div>
-      </div>
+      <Editable
+        capability="settings"
+        label={tAdmin("settings.marketing.marqueeSection")}
+        fields={[
+          {
+            name: "marquee_en",
+            label: tAdmin("settings.marketing.marqueeEn"),
+            value: marqueeEn,
+            dir: "ltr",
+            multiline: true,
+          },
+          {
+            name: "marquee_ar",
+            label: tAdmin("settings.marketing.marqueeAr"),
+            value: marqueeAr,
+            dir: "rtl",
+            multiline: true,
+          },
+        ]}
+        onSave={saveMarqueeInline}
+        render={(
+          <div className="marquee" aria-hidden="true">
+            <div className="marquee-track" id="marquee">
+              {marketing.marquee.length > 0 ? (
+                marketing.marquee.map((item, i) => (
+                  <span key={i}>{item[locale as "en" | "ar"]} {starSep}</span>
+                ))
+              ) : (
+                <>
+                  <span>{t("marquee.appDesign")} {starSep}</span>
+                  <span>{t("marquee.webDesign")} {starSep}</span>
+                  <span>{t("marquee.socialMedia")} {starSep}</span>
+                  <span>{t("marquee.marketingStrategy")} {starSep}</span>
+                  <span>{t("marquee.branding")} {starSep}</span>
+                  <span>{t("marquee.uiUx")} {starSep}</span>
+                </>
+              )}
+            </div>
+          </div>
+        )}
+      />
 
       {/* DETAILED SERVICES */}
       <section className="pad-sm bg-white">

@@ -1604,6 +1604,16 @@
       "users": "Users",
       "settings": "Settings"
     },
+    "inlineEdit": {
+      "toggle": "Edit page",
+      "exit": "Done",
+      "edit": "Edit",
+      "save": "Save",
+      "saving": "Saving…",
+      "cancel": "Cancel",
+      "saved": "Saved",
+      "error": "Couldn't save. Try again."
+    },
     "settings": {
       "title": "Site Settings",
       "subtitle": "Manage public contact details, social links, and call-to-action defaults.",
