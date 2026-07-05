@@ -12,6 +12,7 @@ import { createClient } from "@/lib/supabase/server";
 
 type MediaType = Database["public"]["Enums"]["media_type"];
 type MediaInsert = Database["public"]["Tables"]["project_media"]["Insert"];
+type SupabaseClient = Awaited<ReturnType<typeof createClient>>;
 
 export type MediaActionState = Readonly<{
   status: "idle" | "success" | "error";
@@ -71,6 +72,96 @@ function revalidateProjectPaths(slug: string) {
   }
 }
 
+type ValidatedMediaFile =
+  | {
+      ok: true;
+      file: File;
+      ext: string;
+      mediaType: MediaType;
+    }
+  | {
+      ok: false;
+      state: MediaActionState;
+    };
+
+function validateMediaFile(formData: FormData): ValidatedMediaFile {
+  const file = formData.get("file");
+  if (!(file instanceof File) || file.size === 0) {
+    return { ok: false, state: mediaActionError("No file provided.") };
+  }
+  if (!ALLOWED_MIME_TYPES.has(file.type)) {
+    return {
+      ok: false,
+      state: mediaActionError(
+        "Unsupported file type. Allowed: PNG, JPEG, WebP, MP4.",
+      ),
+    };
+  }
+  if (file.size > MAX_FILE_BYTES) {
+    return { ok: false, state: mediaActionError("File exceeds 50 MB limit.") };
+  }
+
+  return {
+    ok: true,
+    file,
+    ext: MIME_TO_EXT[file.type],
+    mediaType: MIME_TO_MEDIA_TYPE[file.type],
+  };
+}
+
+function buildStoragePath(projectId: string, ext: string) {
+  return `projects/${projectId}/${crypto.randomUUID()}.${ext}`;
+}
+
+async function getNextSortOrder(
+  supabase: SupabaseClient,
+  projectId: string,
+) {
+  const { data: maxRow, error } = await supabase
+    .from("project_media")
+    .select("sort_order")
+    .eq("project_id", projectId)
+    .order("sort_order", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  return {
+    sortOrder: maxRow ? maxRow.sort_order + 1 : 0,
+    error,
+  };
+}
+
+async function cleanupUploadedMedia(
+  supabase: SupabaseClient,
+  storagePath: string,
+  mediaId?: string,
+) {
+  if (mediaId) {
+    await supabase.from("project_media").delete().eq("id", mediaId);
+  }
+
+  await supabase.storage.from(BUCKET).remove([storagePath]);
+}
+
+async function restorePreviousCover(
+  supabase: SupabaseClient,
+  projectId: string,
+  previousCoverId: string | null,
+) {
+  if (previousCoverId) {
+    await supabase
+      .from("project_media")
+      .update({ is_cover: true })
+      .eq("id", previousCoverId)
+      .eq("project_id", projectId);
+  }
+
+  await supabase
+    .from("projects")
+    .update({ cover_media_id: previousCoverId })
+    .eq("id", projectId);
+}
+
 // ---------------------------------------------------------------------------
 // A. uploadProjectMedia
 // ---------------------------------------------------------------------------
@@ -97,23 +188,13 @@ export async function uploadProjectMedia(
     return mediaActionError("Not authorized.");
   }
 
-  const file = formData.get("file");
-  if (!(file instanceof File) || file.size === 0) {
-    return mediaActionError("No file provided.");
-  }
-  if (!ALLOWED_MIME_TYPES.has(file.type)) {
-    return mediaActionError(
-      "Unsupported file type. Allowed: PNG, JPEG, WebP, MP4.",
-    );
-  }
-  if (file.size > MAX_FILE_BYTES) {
-    return mediaActionError("File exceeds 50 MB limit.");
+  const validation = validateMediaFile(formData);
+  if (!validation.ok) {
+    return validation.state;
   }
 
-  const ext = MIME_TO_EXT[file.type];
-  const mediaType = MIME_TO_MEDIA_TYPE[file.type];
-  const storagePath = `projects/${projectId}/${crypto.randomUUID()}.${ext}`;
-
+  const { file, ext, mediaType } = validation;
+  const storagePath = buildStoragePath(projectId, ext);
 
   const supabase = await createClient();
 
@@ -139,15 +220,10 @@ export async function uploadProjectMedia(
   const isFirstMedia = (existingCount ?? 1) === 0;
 
   // Determine next sort_order.
-  const { data: maxRow } = await supabase
-    .from("project_media")
-    .select("sort_order")
-    .eq("project_id", projectId)
-    .order("sort_order", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-
-  const nextSortOrder = maxRow ? maxRow.sort_order + 1 : 0;
+  const { sortOrder: nextSortOrder } = await getNextSortOrder(
+    supabase,
+    projectId,
+  );
 
   // If is_cover=true on this insert, clear any existing cover first to avoid
   // violating the unique partial index (project_id) WHERE is_cover.
@@ -193,6 +269,137 @@ export async function uploadProjectMedia(
   await revalidateForProject(projectId, supabase);
 
   return mediaActionSuccess("Media uploaded successfully.");
+}
+
+// ---------------------------------------------------------------------------
+// A2. uploadProjectCover
+// ---------------------------------------------------------------------------
+
+/**
+ * Upload a media file and make it the project cover in one gated server action.
+ *
+ * The new row is inserted first as non-cover, then the previous cover is cleared,
+ * the new row is marked as cover, and projects.cover_media_id is mirrored. If a
+ * DB step after upload fails, the newly uploaded object and row are removed on a
+ * best-effort basis, and the previous cover flag is restored when possible.
+ */
+export async function uploadProjectCover(
+  projectId: string,
+  _prevState: MediaActionState,
+  formData: FormData,
+): Promise<MediaActionState> {
+  const { capabilities } = await getCurrentProfileWithCapabilities();
+  if (!capabilities.canManageContent) {
+    return mediaActionError("Not authorized.");
+  }
+
+  const validation = validateMediaFile(formData);
+  if (!validation.ok) {
+    return validation.state;
+  }
+
+  const { file, ext, mediaType } = validation;
+  const storagePath = buildStoragePath(projectId, ext);
+  const supabase = await createClient();
+
+  const { error: uploadError } = await supabase.storage
+    .from(BUCKET)
+    .upload(storagePath, file, { contentType: file.type, upsert: false });
+
+  if (uploadError) {
+    return mediaActionError(`Upload failed: ${uploadError.message}`);
+  }
+
+  const {
+    sortOrder: nextSortOrder,
+    error: sortOrderError,
+  } = await getNextSortOrder(supabase, projectId);
+
+  if (sortOrderError) {
+    await cleanupUploadedMedia(supabase, storagePath);
+    return mediaActionError(
+      `Failed to determine media order: ${sortOrderError.message}`,
+    );
+  }
+
+  const insertRow: MediaInsert = {
+    project_id: projectId,
+    type: mediaType,
+    storage_path: storagePath,
+    mime_type: file.type,
+    size_bytes: file.size,
+    sort_order: nextSortOrder,
+    is_cover: false,
+  };
+
+  const { data: insertedMedia, error: insertError } = await supabase
+    .from("project_media")
+    .insert(insertRow)
+    .select("id")
+    .single();
+
+  if (insertError || !insertedMedia?.id) {
+    await cleanupUploadedMedia(supabase, storagePath);
+    return mediaActionError(
+      `Database error: ${insertError?.message ?? "Media row was not returned."}`,
+    );
+  }
+
+  const mediaId = insertedMedia.id;
+  const { data: previousCover, error: previousCoverError } = await supabase
+    .from("project_media")
+    .select("id")
+    .eq("project_id", projectId)
+    .eq("is_cover", true)
+    .maybeSingle();
+
+  if (previousCoverError) {
+    await cleanupUploadedMedia(supabase, storagePath, mediaId);
+    return mediaActionError(
+      `Failed to read old cover: ${previousCoverError.message}`,
+    );
+  }
+
+  const previousCoverId = previousCover?.id ?? null;
+
+  const { error: clearError } = await supabase
+    .from("project_media")
+    .update({ is_cover: false })
+    .eq("project_id", projectId)
+    .eq("is_cover", true);
+
+  if (clearError) {
+    await cleanupUploadedMedia(supabase, storagePath, mediaId);
+    return mediaActionError(`Failed to clear old cover: ${clearError.message}`);
+  }
+
+  const { error: setError } = await supabase
+    .from("project_media")
+    .update({ is_cover: true })
+    .eq("id", mediaId)
+    .eq("project_id", projectId);
+
+  if (setError) {
+    await cleanupUploadedMedia(supabase, storagePath, mediaId);
+    await restorePreviousCover(supabase, projectId, previousCoverId);
+    return mediaActionError(`Failed to set new cover: ${setError.message}`);
+  }
+
+  const { error: projectError } = await supabase
+    .from("projects")
+    .update({ cover_media_id: mediaId })
+    .eq("id", projectId);
+
+  if (projectError) {
+    await cleanupUploadedMedia(supabase, storagePath, mediaId);
+    await restorePreviousCover(supabase, projectId, previousCoverId);
+    return mediaActionError(
+      `Cover set in media table but projects.cover_media_id update failed: ${projectError.message}`,
+    );
+  }
+
+  await revalidateForProject(projectId, supabase);
+  return mediaActionSuccess("Cover uploaded successfully.");
 }
 
 // ---------------------------------------------------------------------------
