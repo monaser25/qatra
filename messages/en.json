@@ -140,6 +140,8 @@
       "title": "Brands we've <accent>shaped</accent>",
       "description": "A look at recent identity, product and growth work. Hover to preview — click to open the full case study.",
       "cta": "View All Projects",
+      "addProject": "Add project",
+      "addProjectHint": "Create a case study",
       "tags": {
         "appDesign": "App Design",
         "webDesign": "Web Design",

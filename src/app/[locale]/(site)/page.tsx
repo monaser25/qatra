@@ -6,8 +6,13 @@ import type { ReactNode } from "react";
 import "./home.css";
 import { Testimonials, type TestimonialCarouselItem } from "@/components/Testimonials";
 import { FullContactForm } from "@/components/FullContactForm";
+import AddProjectSlot from "@/components/admin-edit/AddProjectSlot";
 import { pickLocalized } from "@/lib/public/i18n-content";
-import { getPublishedTestimonials } from "@/lib/public/queries";
+import {
+  getPublishedProjects,
+  getPublishedTestimonials,
+  type PublishedProject,
+} from "@/lib/public/queries";
 import { getPublicMarketing } from "@/lib/public/settings";
 
 export const revalidate = 600;
@@ -19,6 +24,14 @@ const orangeItalic = (chunks: ReactNode) => (
 const orangeUnderline = (chunks: ReactNode) => (
   <span className="uline or">{chunks}</span>
 );
+
+const featuredProjectSlots = [
+  { slotClass: "c-sq", aspectRatio: "1/1", dark: false, reveal: "d1" },
+  { slotClass: "c-wide", aspectRatio: "16/10", dark: false, reveal: "d2" },
+  { slotClass: "c-full", aspectRatio: "21/9", dark: true, reveal: "d1" },
+] as const;
+
+type FeaturedProjectSlot = (typeof featuredProjectSlots)[number];
 
 export async function generateMetadata(
   { params }: { params: Promise<{ locale: string }> },
@@ -40,6 +53,7 @@ export default async function Home({
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("Home");
+  const featuredProjects = (await getPublishedProjects()).slice(0, 3);
   const testimonials = (await getPublishedTestimonials()).map((item): TestimonialCarouselItem => ({
     quote: pickLocalized(locale, item.quote_en, item.quote_ar),
     clientName: item.client_name,
@@ -357,109 +371,21 @@ export default async function Home({
             </p>
           </div>
           <div className="pf-grid">
-            <Link href="/work/miso" className="pf-card c-sq reveal d1">
-              <div className="pf-media">
-                <div className="ph" style={{ aspectRatio: "1/1" }}>
-                  <div className="ph-label">
-                    <svg className="ph-icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                      <rect x="3" y="3" width="18" height="18" rx="2" />
-                      <circle cx="9" cy="9" r="2" />
-                      <path d="M21 15l-5-5L5 21" />
-                    </svg>
-                    <b>Miso & Morning</b>
-                    1:1 square brand grid<br />
-                    drop 1080 × 1080px
-                  </div>
-                </div>
-              </div>
-              <div className="pf-rest">
-                <span className="pt">{t("portfolio.items.miso.title")}</span>
-                <span className="ct">{t("portfolio.items.miso.category")}</span>
-              </div>
-              <div className="pf-overlay">
-                <div className="tags">
-                  <span className="tag">{t("portfolio.tags.branding")}</span>
-                  <span className="tag">{t("portfolio.tags.socialMedia")}</span>
-                </div>
-                <h3>
-                  {t("portfolio.items.miso.title")}{" "}
-                  <span className="arr">
-                    <svg viewBox="0 0 24 24" width="20" fill="none" stroke="currentColor" strokeWidth="2.4">
-                      <path d="M7 17L17 7M17 7H8M17 7v9" />
-                    </svg>
-                  </span>
-                </h3>
-              </div>
-            </Link>
-            <Link href="/work/haven" className="pf-card c-wide reveal d2">
-              <div className="pf-media">
-                <div className="ph" style={{ aspectRatio: "16/10" }}>
-                  <div className="ph-label">
-                    <svg className="ph-icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                      <rect x="3" y="3" width="18" height="18" rx="2" />
-                      <circle cx="9" cy="9" r="2" />
-                      <path d="M21 15l-5-5L5 21" />
-                    </svg>
-                    <b>Haven & Hill</b>
-                    wide brand-board image<br />
-                    drop 1600 × 1000px
-                  </div>
-                </div>
-              </div>
-              <div className="pf-rest">
-                <span className="pt">{t("portfolio.items.haven.title")}</span>
-                <span className="ct">{t("portfolio.items.haven.category")}</span>
-              </div>
-              <div className="pf-overlay">
-                <div className="tags">
-                  <span className="tag">{t("portfolio.tags.branding")}</span>
-                  <span className="tag">{t("portfolio.tags.marketingStrategy")}</span>
-                  <span className="tag">{t("portfolio.tags.socialMedia")}</span>
-                </div>
-                <h3>
-                  {t("portfolio.items.haven.title")}{" "}
-                  <span className="arr">
-                    <svg viewBox="0 0 24 24" width="20" fill="none" stroke="currentColor" strokeWidth="2.4">
-                      <path d="M7 17L17 7M17 7H8M17 7v9" />
-                    </svg>
-                  </span>
-                </h3>
-              </div>
-            </Link>
-            <Link href="/work/signal" className="pf-card c-full reveal d1">
-              <div className="pf-media">
-                <div className="ph dark-ph" style={{ aspectRatio: "21/9" }}>
-                  <div className="ph-label">
-                    <svg className="ph-icn" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                      <rect x="2" y="4" width="20" height="14" rx="2" />
-                      <path d="M2 10h20M7 18h10" />
-                    </svg>
-                    <b>Signal Vault</b>
-                    dark dashboard UI — wide<br />
-                    drop 2100 × 900px
-                  </div>
-                </div>
-              </div>
-              <div className="pf-rest">
-                <span className="pt">{t("portfolio.items.signal.title")}</span>
-                <span className="ct">{t("portfolio.items.signal.category")}</span>
-              </div>
-              <div className="pf-overlay">
-                <div className="tags">
-                  <span className="tag">{t("portfolio.tags.appDesign")}</span>
-                  <span className="tag">{t("portfolio.tags.webDesign")}</span>
-                  <span className="tag">{t("portfolio.tags.branding")}</span>
-                </div>
-                <h3>
-                  {t("portfolio.items.signal.title")}{" "}
-                  <span className="arr">
-                    <svg viewBox="0 0 24 24" width="20" fill="none" stroke="currentColor" strokeWidth="2.4">
-                      <path d="M7 17L17 7M17 7H8M17 7v9" />
-                    </svg>
-                  </span>
-                </h3>
-              </div>
-            </Link>
+            {featuredProjects.map((project, index) => (
+              <FeaturedProjectCard
+                key={project.id}
+                locale={locale}
+                project={project}
+                slot={featuredProjectSlots[index]}
+              />
+            ))}
+            {featuredProjectSlots.slice(featuredProjects.length).map((slot) => (
+              <AddProjectSlot
+                key={slot.slotClass}
+                slot={slot.slotClass}
+                reveal={slot.reveal}
+              />
+            ))}
           </div>
           <div className="pf-cta reveal">
             <Link href="/portfolio" className="btn btn-primary btn-arrow">
@@ -724,4 +650,92 @@ export default async function Home({
       </section>
     </main>
   );
+}
+
+function FeaturedProjectCard({
+  locale,
+  project,
+  slot,
+}: {
+  locale: string;
+  project: PublishedProject;
+  slot: FeaturedProjectSlot;
+}) {
+  const title = pickLocalized(locale, project.title_en, project.title_ar);
+  const category =
+    pickLocalized(locale, project.type_en, project.type_ar) ||
+    pickLocalized(locale, project.industry_en, project.industry_ar) ||
+    pickLocalized(locale, project.subtitle_en, project.subtitle_ar);
+  const tags = project.serviceTitles
+    .filter((service) => isPortfolioCategory(service.category))
+    .map((service) => pickLocalized(locale, service.title_en, service.title_ar))
+    .filter(Boolean)
+    .slice(0, 3);
+  const coverAlt = project.cover
+    ? pickLocalized(locale, project.cover.alt_en, project.cover.alt_ar)
+    : "";
+
+  return (
+    <Link href={`/work/${project.slug}`} className={`pf-card ${slot.slotClass} reveal ${slot.reveal}`}>
+      <div className="pf-media">
+        {project.cover ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={project.cover.url}
+            alt={coverAlt || title}
+            style={{
+              width: "100%",
+              height: "100%",
+              objectFit: "cover",
+              aspectRatio: slot.aspectRatio,
+              display: "block",
+            }}
+            loading="lazy"
+          />
+        ) : (
+          <div
+            className={`ph${slot.dark ? " dark-ph" : ""}`}
+            style={{ aspectRatio: slot.aspectRatio }}
+          >
+            <div className="ph-label">
+              <b>{title}</b>
+            </div>
+          </div>
+        )}
+      </div>
+      <div className="pf-rest">
+        <span className="pt">{title}</span>
+        <span className="ct">{category}</span>
+      </div>
+      <div className="pf-overlay">
+        <div className="tags">
+          {tags.map((tag) => (
+            <span className="tag" key={tag}>{tag}</span>
+          ))}
+        </div>
+        <h3>
+          {title}{" "}
+          <span className="arr">
+            <svg viewBox="0 0 24 24" width="20" fill="none" stroke="currentColor" strokeWidth="2.4">
+              <path d="M7 17L17 7M17 7H8M17 7v9" />
+            </svg>
+          </span>
+        </h3>
+      </div>
+    </Link>
+  );
+}
+
+const portfolioCategories = new Set([
+  "branding",
+  "web",
+  "mobile",
+  "uiux",
+  "social",
+  "strategy",
+  "graphic",
+]);
+
+function isPortfolioCategory(category: string) {
+  return portfolioCategories.has(category);
 }
