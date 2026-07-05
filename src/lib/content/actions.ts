@@ -1,6 +1,9 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
+
 import { redirect } from "@/i18n/navigation";
+import { routing } from "@/i18n/routing";
 import {
   PUBLISH_STATES,
   SERVICE_CATEGORIES,
@@ -29,8 +32,51 @@ type BlogInsert = Database["public"]["Tables"]["blog_posts"]["Insert"];
 type BlogUpdate = Database["public"]["Tables"]["blog_posts"]["Update"];
 type TestimonialsInsert = Database["public"]["Tables"]["testimonials"]["Insert"];
 type TestimonialsUpdate = Database["public"]["Tables"]["testimonials"]["Update"];
+type ProjectInlineValue = string | string[] | number | null;
+type ProjectInlinePayloadResult =
+  | { ok: true; payload: ProjectsUpdate }
+  | { ok: false };
 
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const PROJECT_INLINE_COLUMNS = [
+  "title_en",
+  "title_ar",
+  "subtitle_en",
+  "subtitle_ar",
+  "client_name",
+  "industry_en",
+  "industry_ar",
+  "type_en",
+  "type_ar",
+  "duration_en",
+  "duration_ar",
+  "year",
+  "problem_en",
+  "problem_ar",
+  "goal_en",
+  "goal_ar",
+  "solution_en",
+  "solution_ar",
+  "role_en",
+  "role_ar",
+  "result_summary_en",
+  "result_summary_ar",
+  "project_kind",
+  "live_url",
+  "github_url",
+  "app_store_url",
+  "play_store_url",
+  "tech_stack",
+  "tags_en",
+  "tags_ar",
+] as const satisfies readonly (keyof ProjectsUpdate)[];
+const PROJECT_INLINE_COLUMN_SET = new Set<string>(PROJECT_INLINE_COLUMNS);
+const PROJECT_INLINE_ARRAY_COLUMNS = new Set<ProjectInlineColumn>([
+  "tech_stack",
+  "tags_en",
+  "tags_ar",
+]);
+type ProjectInlineColumn = (typeof PROJECT_INLINE_COLUMNS)[number];
 
 const initialContentActionState: ContentActionState = {
   status: "idle",
@@ -137,6 +183,38 @@ export async function updateContentEntity(
 
   redirect({ href: listHref(entity), locale });
   return initialContentActionState;
+}
+
+export async function updateProjectInline(
+  projectId: string,
+  partial: Record<string, string>,
+  slug: string,
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  const { capabilities } = await getCurrentProfileWithCapabilities();
+  if (!capabilities.canManageContent) {
+    return { ok: false, error: "Admin.inlineEdit.error" };
+  }
+
+  const payloadResult = projectInlinePayload(partial);
+  if (!payloadResult.ok) return { ok: false, error: "Admin.inlineEdit.error" };
+
+  if (Object.keys(payloadResult.payload).length === 0) {
+    return { ok: true };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("projects")
+    .update(payloadResult.payload)
+    .eq("id", projectId);
+  if (error) {
+    console.error("[updateProjectInline] DB error:", error.code, error.message);
+    return { ok: false, error: "Admin.inlineEdit.error" };
+  }
+
+  revalidateProjectInlinePaths(slug);
+
+  return { ok: true };
 }
 
 export async function archiveContentEntity(
@@ -359,6 +437,62 @@ async function contentAuthorization() {
     canManageContent: capabilities.canManageContent,
     isAdmin: capabilities.isAdmin,
   };
+}
+
+function isProjectInlineColumn(column: string): column is ProjectInlineColumn {
+  return PROJECT_INLINE_COLUMN_SET.has(column);
+}
+
+function projectInlinePayload(
+  partial: Record<string, string>,
+): ProjectInlinePayloadResult {
+  const payload = {} as ProjectsUpdate;
+
+  for (const [column, rawValue] of Object.entries(partial)) {
+    if (!isProjectInlineColumn(column)) {
+      return { ok: false };
+    }
+
+    const coercedValue = coerceProjectInlineValue(column, rawValue);
+    if (coercedValue === undefined) continue;
+
+    (payload as Record<ProjectInlineColumn, ProjectInlineValue>)[column] =
+      coercedValue;
+  }
+
+  return { ok: true, payload };
+}
+
+function coerceProjectInlineValue(
+  column: ProjectInlineColumn,
+  rawValue: string,
+): ProjectInlineValue | undefined {
+  if (PROJECT_INLINE_ARRAY_COLUMNS.has(column)) {
+    return splitInlineList(rawValue);
+  }
+
+  const trimmedValue = rawValue.trim();
+  if (column === "year") {
+    if (!trimmedValue) return null;
+    const parsedYear = Number.parseInt(trimmedValue, 10);
+    return Number.isFinite(parsedYear) ? parsedYear : undefined;
+  }
+
+  return trimmedValue || null;
+}
+
+function splitInlineList(rawValue: string) {
+  return rawValue
+    .split(/[\n,]+/)
+    .map((item) => item.trim())
+    .filter(Boolean);
+}
+
+function revalidateProjectInlinePaths(slug: string) {
+  for (const locale of routing.locales) {
+    revalidatePath(`/${locale}/work/${slug}`);
+    revalidatePath(`/${locale}/portfolio`);
+  }
 }
 
 async function projectPublishedAt(id: string) {
