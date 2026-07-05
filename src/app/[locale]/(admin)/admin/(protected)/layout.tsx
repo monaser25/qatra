@@ -75,6 +75,9 @@ export default async function ProtectedAdminLayout({ children, params }: Props) 
               <span>{user.email}</span>
               <small className="admin-badge">{t(`roles.${profile.role}`)}</small>
             </div>
+            <Link className="btn btn-ghost btn-sm" href="/">
+              {t("nav.viewSite")}
+            </Link>
             <form action={logoutAction}>
               <button className="btn btn-ghost btn-sm" type="submit">
                 {t("logout")}

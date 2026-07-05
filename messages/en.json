@@ -1602,7 +1602,38 @@
       "content": "Content",
       "inquiries": "Inquiries",
       "users": "Users",
-      "settings": "Settings"
+      "settings": "Settings",
+      "viewSite": "View site"
+    },
+    "inlineEdit": {
+      "toggle": "Edit page",
+      "exit": "Done",
+      "edit": "Edit",
+      "save": "Save",
+      "saving": "Saving…",
+      "cancel": "Cancel",
+      "saved": "Saved",
+      "error": "Couldn't save. Try again.",
+      "add": {
+        "title": "Add title",
+        "subtitle": "Add subtitle",
+        "projectKind": "Add project kind",
+        "type": "Add type",
+        "industry": "Add industry",
+        "duration": "Add duration",
+        "year": "Add year",
+        "problem": "Add problem",
+        "goal": "Add goal",
+        "solution": "Add solution",
+        "role": "Add role",
+        "resultSummary": "Add result summary",
+        "tags": "Add tags",
+        "techStack": "Add tech stack",
+        "liveLink": "Add live project link",
+        "githubLink": "Add GitHub link",
+        "appStoreLink": "Add App Store link",
+        "playStoreLink": "Add Google Play link"
+      }
     },
     "settings": {
       "title": "Site Settings",

@@ -1,6 +1,7 @@
 import { setRequestLocale } from "next-intl/server";
 
 import { CookieBanner } from "@/components/CookieBanner";
+import { EditModeProvider } from "@/components/admin-edit/EditModeProvider";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteNav } from "@/components/SiteNav";
@@ -30,12 +31,13 @@ export default async function SiteLayout({ children, params }: Props) {
   return (
     <>
       <JsonLd data={[organizationJsonLd(locale, contact), websiteJsonLd(locale)]} />
-      <SiteNav />
-      {children}
-      <SiteFooter contact={contact} />
-      <CookieBanner />
-      <ScrollReveal />
+      <EditModeProvider>
+        <SiteNav />
+        {children}
+        <SiteFooter contact={contact} />
+        <CookieBanner />
+        <ScrollReveal />
+      </EditModeProvider>
     </>
   );
 }
-

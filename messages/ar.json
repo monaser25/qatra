@@ -1602,7 +1602,38 @@
       "content": "المحتوى",
       "inquiries": "الاستفسارات",
       "users": "المستخدمون",
-      "settings": "الإعدادات"
+      "settings": "الإعدادات",
+      "viewSite": "زيارة الموقع"
+    },
+    "inlineEdit": {
+      "toggle": "تعديل الصفحة",
+      "exit": "تم",
+      "edit": "تعديل",
+      "save": "حفظ",
+      "saving": "جارٍ الحفظ…",
+      "cancel": "إلغاء",
+      "saved": "تم الحفظ",
+      "error": "تعذّر الحفظ. حاول مرة أخرى.",
+      "add": {
+        "title": "إضافة العنوان",
+        "subtitle": "إضافة العنوان الفرعي",
+        "projectKind": "إضافة نوع المشروع",
+        "type": "إضافة النوع",
+        "industry": "إضافة القطاع",
+        "duration": "إضافة المدة",
+        "year": "إضافة السنة",
+        "problem": "إضافة المشكلة",
+        "goal": "إضافة الهدف",
+        "solution": "إضافة الحل",
+        "role": "إضافة الدور",
+        "resultSummary": "إضافة ملخص النتائج",
+        "tags": "إضافة الوسوم",
+        "techStack": "إضافة التقنيات المستخدمة",
+        "liveLink": "إضافة رابط المشروع المباشر",
+        "githubLink": "إضافة رابط GitHub",
+        "appStoreLink": "إضافة رابط App Store",
+        "playStoreLink": "إضافة رابط Google Play"
+      }
     },
     "settings": {
       "title": "إعدادات الموقع",
