@@ -1602,7 +1602,8 @@
       "content": "Content",
       "inquiries": "Inquiries",
       "users": "Users",
-      "settings": "Settings"
+      "settings": "Settings",
+      "viewSite": "View site"
     },
     "inlineEdit": {
       "toggle": "Edit page",
