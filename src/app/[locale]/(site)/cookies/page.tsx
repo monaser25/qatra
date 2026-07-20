@@ -8,8 +8,8 @@ import { SolidNavFlag } from "@/components/SolidNavFlag";
 
 
 const emailLink = (
-  <a href="mailto:privacy@sanadproduction.com" style={{ color: "var(--orange-d)", fontWeight: 700 }}>
-    privacy@sanadproduction.com
+  <a href="mailto:privacy@qatra.agency" style={{ color: "var(--orange-d)", fontWeight: 700 }}>
+    privacy@qatra.agency
   </a>
 );
 

@@ -6,6 +6,10 @@ import { SITE_URL } from "@/i18n/metadata";
 // locale layout's generateMetadata.
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
+  icons: {
+    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
+    shortcut: "/icon.svg",
+  },
 };
 
 export default function RootLayout({

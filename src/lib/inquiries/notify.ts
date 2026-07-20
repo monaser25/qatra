@@ -63,7 +63,7 @@ function buildHtml(p: InquiryNotificationPayload): string {
 <head><meta charset="utf-8"><title>New Inquiry</title></head>
 <body style="font-family:sans-serif;color:#1a1a1a;background:#f5f5f5;padding:24px">
   <div style="max-width:560px;margin:0 auto;background:#fff;border-radius:8px;padding:28px;border:1px solid #e0e0e0">
-    <h2 style="margin-top:0;font-size:1.2rem">New inquiry - Sanad Production</h2>
+    <h2 style="margin-top:0;font-size:1.2rem">New inquiry - Qatra</h2>
     <table style="border-collapse:collapse;width:100%">
       ${row("Name", escapeHtml(p.name))}
       ${row("Email", escapeHtml(p.email))}
@@ -90,7 +90,7 @@ function buildText(p: InquiryNotificationPayload): string {
     value ? `${label}: ${value}\n` : "";
 
   return [
-    "New inquiry - Sanad Production\n",
+    "New inquiry - Qatra\n",
     line("Name", p.name),
     line("Email", p.email),
     line("Phone", p.phone),
@@ -121,7 +121,7 @@ export async function sendInquiryNotification(
   }
 
   const subjectName = subjectPart(payload.name, "Unknown contact");
-  const subjectService = subjectPart(payload.serviceLabel, "Sanad Production");
+  const subjectService = subjectPart(payload.serviceLabel, "Qatra");
   const subject = `New inquiry from ${subjectName} - ${subjectService}`;
 
   const body = {

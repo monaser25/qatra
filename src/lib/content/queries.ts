@@ -24,23 +24,36 @@ export type ProjectServiceLink = Readonly<{
   sortOrder: number;
 }>;
 
+export type PackageRelationLinks = Readonly<{
+  projectIds: string[];
+  serviceIds: string[];
+}>;
+
+export type CollectionRelationLinks = Readonly<{
+  projects: ReadonlyArray<{ projectId: string; sortOrder: number }>;
+}>;
+
 export type ContentCounts = Record<ContentEntity, number>;
 
 export type EditRecord =
   | Database["public"]["Tables"]["projects"]["Row"]
+  | Database["public"]["Tables"]["project_collections"]["Row"]
   | Database["public"]["Tables"]["services"]["Row"]
+  | Database["public"]["Tables"]["service_packages"]["Row"]
   | Database["public"]["Tables"]["blog_posts"]["Row"]
   | Database["public"]["Tables"]["testimonials"]["Row"];
 
 export async function getContentCounts(): Promise<ContentCounts> {
-  const [projects, services, blog, testimonials] = await Promise.all([
+  const [projects, collections, services, packages, blog, testimonials] = await Promise.all([
     countRows("projects"),
+    countRows("project_collections"),
     countRows("services"),
+    countRows("service_packages"),
     countRows("blog_posts"),
     countRows("testimonials"),
   ]);
 
-  return { projects, services, blog, testimonials };
+  return { projects, collections, services, packages, blog, testimonials };
 }
 
 export async function getContentListRows(
@@ -66,6 +79,27 @@ export async function getContentListRows(
     }));
   }
 
+  if (entity === "collections") {
+    const { data: rows, error } = await supabase
+      .from("project_collections")
+      .select("id,title_en,state,slug,sort_order,created_at,updated_at")
+      .order("sort_order", { ascending: true })
+      .order("created_at", { ascending: false });
+    if (error) {
+      if (isMissingCollectionsTable(error)) return [];
+      throw error;
+    }
+    return (rows ?? []).map((row) => ({
+      id: row.id,
+      title: row.title_en,
+      state: row.state,
+      slug: row.slug,
+      sortOrder: row.sort_order,
+      createdAt: row.created_at,
+      updatedAt: row.updated_at,
+    }));
+  }
+
   if (entity === "services") {
     const { data: rows, error } = await supabase
       .from("services")
@@ -78,6 +112,27 @@ export async function getContentListRows(
       title: row.title_en,
       state: row.state,
       slug: row.slug,
+      sortOrder: row.sort_order,
+      createdAt: row.created_at,
+      updatedAt: row.updated_at,
+    }));
+  }
+
+  if (entity === "packages") {
+    const { data: rows, error } = await supabase
+      .from("service_packages")
+      .select("id,name_en,state,sort_order,created_at,updated_at")
+      .order("sort_order", { ascending: true })
+      .order("created_at", { ascending: false });
+    if (error) {
+      if (isMissingPackagesTable(error)) return [];
+      throw error;
+    }
+    return (rows ?? []).map((row) => ({
+      id: row.id,
+      title: row.name_en,
+      state: row.state,
+      slug: null,
       sortOrder: row.sort_order,
       createdAt: row.created_at,
       updatedAt: row.updated_at,
@@ -131,6 +186,19 @@ export async function getEditRecord(entity: ContentEntity, id: string) {
     return row;
   }
 
+  if (entity === "collections") {
+    const { data: row, error } = await supabase
+      .from("project_collections")
+      .select("*")
+      .eq("id", id)
+      .maybeSingle();
+    if (error) {
+      if (isMissingCollectionsTable(error)) return null;
+      throw error;
+    }
+    return row;
+  }
+
   if (entity === "services") {
     const { data: row, error } = await supabase
       .from("services")
@@ -138,6 +206,19 @@ export async function getEditRecord(entity: ContentEntity, id: string) {
       .eq("id", id)
       .maybeSingle();
     if (error) throw error;
+    return row;
+  }
+
+  if (entity === "packages") {
+    const { data: row, error } = await supabase
+      .from("service_packages")
+      .select("*")
+      .eq("id", id)
+      .maybeSingle();
+    if (error) {
+      if (isMissingPackagesTable(error)) return null;
+      throw error;
+    }
     return row;
   }
 
@@ -177,6 +258,43 @@ export async function getProjectServiceLinks(
   }));
 }
 
+export async function getPackageRelationLinks(
+  packageId: string,
+): Promise<PackageRelationLinks> {
+  const supabase = await createClient();
+  const [projectsResult, servicesResult] = await Promise.all([
+    supabase.from("package_projects").select("project_id").eq("package_id", packageId),
+    supabase.from("package_services").select("service_id").eq("package_id", packageId),
+  ]);
+  if (projectsResult.error) throw projectsResult.error;
+  if (servicesResult.error) throw servicesResult.error;
+  return {
+    projectIds: (projectsResult.data ?? []).map((row) => row.project_id),
+    serviceIds: (servicesResult.data ?? []).map((row) => row.service_id),
+  };
+}
+
+export async function getCollectionRelationLinks(
+  collectionId: string,
+): Promise<CollectionRelationLinks> {
+  const supabase = await createClient();
+  const { data: rows, error } = await supabase
+    .from("project_collection_items")
+    .select("project_id,sort_order")
+    .eq("collection_id", collectionId)
+    .order("sort_order", { ascending: true });
+  if (error) {
+    if (isMissingCollectionsTable(error)) return { projects: [] };
+    throw error;
+  }
+  return {
+    projects: (rows ?? []).map((row) => ({
+      projectId: row.project_id,
+      sortOrder: row.sort_order,
+    })),
+  };
+}
+
 export async function getServiceOptions(): Promise<RelationOption[]> {
   const supabase = await createClient();
   const { data: rows, error } = await supabase
@@ -203,12 +321,32 @@ export async function getProjectOptions(): Promise<RelationOption[]> {
   return (rows ?? []).map((row) => ({ id: row.id, label: row.title_en }));
 }
 
-async function countRows(table: "blog_posts" | "projects" | "services" | "testimonials") {
+async function countRows(
+  table:
+    | "blog_posts"
+    | "project_collections"
+    | "projects"
+    | "service_packages"
+    | "services"
+    | "testimonials",
+) {
   const supabase = await createClient();
   const { count, error } = await supabase
     .from(table)
     .select("id", { count: "exact", head: true });
 
-  if (error) throw error;
+  if (error) {
+    if (table === "service_packages" && isMissingPackagesTable(error)) return 0;
+    if (table === "project_collections" && isMissingCollectionsTable(error)) return 0;
+    throw error;
+  }
   return count ?? 0;
+}
+
+function isMissingPackagesTable(error: { code?: string; message?: string }) {
+  return error.code === "42P01" || error.code === "PGRST205";
+}
+
+function isMissingCollectionsTable(error: { code?: string; message?: string }) {
+  return error.code === "42P01" || error.code === "PGRST205";
 }

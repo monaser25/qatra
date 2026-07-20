@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useMemo, useState } from "react";
+import { useActionState, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 
 import { Link } from "@/i18n/navigation";
@@ -12,8 +12,14 @@ import {
   type ContentField,
 } from "@/lib/content/config";
 import type { ContentActionState } from "@/lib/content/actions";
-import type { ProjectServiceLink, RelationOption } from "@/lib/content/queries";
+import type {
+  PackageRelationLinks,
+  ProjectServiceLink,
+  RelationOption,
+} from "@/lib/content/queries";
 import type { Json } from "@/lib/supabase/database.types";
+
+import { ProjectAiIntake } from "./ProjectAiIntake";
 
 type FormRecordValue = Json | boolean | number | string | string[] | null;
 type FormRecord = Record<string, FormRecordValue | undefined>;
@@ -29,10 +35,12 @@ type Props = Readonly<{
   archiveAction?: () => Promise<ContentActionState>;
   deleteAction?: (formData: FormData) => Promise<ContentActionState>;
   currentId?: string;
+  collectionProjects?: ReadonlyArray<{ projectId: string; sortOrder: number }>;
   entity: ContentEntity;
   initialValues: FormRecord;
   isAdmin: boolean;
   linkedServices?: ProjectServiceLink[];
+  packageRelations?: PackageRelationLinks;
   locale: "en" | "ar";
   mode: "create" | "edit";
   projectOptions: RelationOption[];
@@ -44,12 +52,14 @@ const FIELD_SECTIONS = ["english", "arabic", "details", "seo", "theme"] as const
 export function ContentForm({
   action,
   archiveAction,
+  collectionProjects = [],
   currentId,
   deleteAction,
   entity,
   initialValues,
   isAdmin,
   linkedServices = [],
+  packageRelations = { projectIds: [], serviceIds: [] },
   locale,
   mode,
   projectOptions,
@@ -63,6 +73,7 @@ export function ContentForm({
   const initialSlug = stringValue(initialValues.slug);
   const [slug, setSlug] = useState(initialSlug);
   const [slugEdited, setSlugEdited] = useState(Boolean(initialSlug));
+  const formRef = useRef<HTMLFormElement>(null);
   const fields = contentConfigs[entity].fields;
   const linkedServiceMap = useMemo(
     () => new Map(linkedServices.map((link) => [link.serviceId, link.sortOrder])),
@@ -91,11 +102,23 @@ export function ContentForm({
         action={formAction}
         className="admin-form content-form"
         dir={locale === "ar" ? "rtl" : "ltr"}
+        ref={formRef}
       >
         {state.messageKey && (
           <p className="admin-alert" role="alert" aria-live="polite">
             {t(state.messageKey)}
           </p>
+        )}
+        {entity === "projects" && (
+          <ProjectAiIntake
+            formRef={formRef}
+            locale={locale}
+            onSlugImported={(nextSlug) => {
+              setSlugEdited(true);
+              setSlug(nextSlug);
+            }}
+            serviceOptions={serviceOptions}
+          />
         )}
         {FIELD_SECTIONS.map((section) => (
           <FieldSection
@@ -117,9 +140,24 @@ export function ContentForm({
             onTitleChange={updateTitle}
           />
         ))}
-        {entity === "projects" && mode === "edit" && (
+        {entity === "projects" && (
           <ProjectServicesEditor
             linkedServiceMap={linkedServiceMap}
+            serviceOptions={serviceOptions}
+            t={t}
+          />
+        )}
+        {entity === "collections" && (
+          <CollectionProjectsEditor
+            linkedProjects={collectionProjects}
+            projectOptions={projectOptions}
+            t={t}
+          />
+        )}
+        {entity === "packages" && (
+          <PackageRelationsEditor
+            packageRelations={packageRelations}
+            projectOptions={projectOptions}
             serviceOptions={serviceOptions}
             t={t}
           />
@@ -256,6 +294,7 @@ function FieldControl({
   const isArabicField = fieldConfig.name.endsWith("_ar");
   const isLtrField =
     fieldConfig.name === "slug" ||
+    fieldConfig.name === "cta_url" ||
     fieldConfig.type === "url" ||
     fieldConfig.name.startsWith("theme_");
   const fieldDirection = isLtrField ? "ltr" : isArabicField ? "rtl" : locale === "ar" ? "rtl" : "ltr";
@@ -437,6 +476,125 @@ function ProjectServicesEditor({
         )}
       </div>
     </fieldset>
+  );
+}
+
+function PackageRelationsEditor({
+  packageRelations,
+  projectOptions,
+  serviceOptions,
+  t,
+}: Readonly<{
+  packageRelations: PackageRelationLinks;
+  projectOptions: RelationOption[];
+  serviceOptions: RelationOption[];
+  t: Translator;
+}>) {
+  return (
+    <fieldset className="content-fieldset">
+      <legend>{t("content.packageRelations.title")}</legend>
+      <p className="admin-muted" style={{ margin: "0 0 16px" }}>
+        {t("content.packageRelations.helper")}
+      </p>
+      <RelationChecklist
+        checkedIds={packageRelations.serviceIds}
+        emptyLabel={t("content.packageRelations.noServices")}
+        label={t("content.packageRelations.services")}
+        name="packageServiceIds"
+        options={serviceOptions}
+      />
+      <RelationChecklist
+        checkedIds={packageRelations.projectIds}
+        emptyLabel={t("content.packageRelations.noProjects")}
+        label={t("content.packageRelations.projects")}
+        name="packageProjectIds"
+        options={projectOptions}
+      />
+    </fieldset>
+  );
+}
+
+function CollectionProjectsEditor({
+  linkedProjects,
+  projectOptions,
+  t,
+}: Readonly<{
+  linkedProjects: ReadonlyArray<{ projectId: string; sortOrder: number }>;
+  projectOptions: RelationOption[];
+  t: Translator;
+}>) {
+  const linkedProjectMap = new Map(
+    linkedProjects.map((project) => [project.projectId, project.sortOrder]),
+  );
+  return (
+    <fieldset className="content-fieldset">
+      <legend>{t("content.collectionRelations.title")}</legend>
+      <p className="admin-muted" style={{ margin: "0 0 16px" }}>
+        {t("content.collectionRelations.helper")}
+      </p>
+      <strong>{t("content.collectionRelations.projects")}</strong>
+      {projectOptions.length ? (
+        <div className="content-link-list">
+          {projectOptions.map((project) => (
+            <div className="content-link-row" key={project.id}>
+              <label className="content-checkbox">
+                <input
+                  defaultChecked={linkedProjectMap.has(project.id)}
+                  name="collectionProjectIds"
+                  type="checkbox"
+                  value={project.id}
+                />
+                {project.label}
+              </label>
+              <div className="admin-field">
+                <label htmlFor={`collection-sort-${project.id}`}>
+                  {t("content.common.sortOrder")}
+                </label>
+                <input
+                  defaultValue={linkedProjectMap.get(project.id) ?? 0}
+                  id={`collection-sort-${project.id}`}
+                  name={`collectionSort_${project.id}`}
+                  type="number"
+                />
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <p className="admin-muted">{t("content.collectionRelations.noProjects")}</p>
+      )}
+    </fieldset>
+  );
+}
+
+function RelationChecklist({
+  checkedIds,
+  emptyLabel,
+  label,
+  name,
+  options,
+}: Readonly<{
+  checkedIds: string[];
+  emptyLabel: string;
+  label: string;
+  name: string;
+  options: RelationOption[];
+}>) {
+  const selected = new Set(checkedIds);
+  return (
+    <div className="admin-field admin-field-full">
+      <strong>{label}</strong>
+      {options.length ? (
+        <div className="content-link-list">
+          {options.map((option) => (
+            <label className="content-checkbox" key={option.id}>
+              <input defaultChecked={selected.has(option.id)} name={name} type="checkbox" value={option.id} />
+              {option.label}
+            </label>
+          ))}
+        </div>
+      ) : <p className="admin-muted">{emptyLabel}</p>}
+    </div>
   );
 }
 

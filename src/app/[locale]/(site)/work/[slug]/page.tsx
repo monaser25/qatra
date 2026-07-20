@@ -9,7 +9,11 @@ import { Editable, EditableGroup, type EditableField } from "@/components/admin-
 import { JsonLd } from "@/components/JsonLd";
 import { updateProjectInline } from "@/lib/content/actions";
 import { pickLocalized, pickLocalizedList } from "@/lib/public/i18n-content";
-import { getPublishedProjectBySlug, getPublishedProjects } from "@/lib/public/queries";
+import {
+  getPublishedProjectBySlug,
+  getPublishedProjects,
+  type PublishedMediaItem,
+} from "@/lib/public/queries";
 import { creativeWorkJsonLd } from "@/lib/seo/jsonLd";
 
 export const revalidate = 600;
@@ -516,7 +520,7 @@ export default async function WorkDetailPage({ params }: Props) {
                 {gallery.length > 0 ? (
                   gallery.map((item, i) => {
                     const alt = pickLocalized(locale, item.alt_en, item.alt_ar) || title;
-                    const isFullWidth = i % 3 === 2;
+                    const isFullWidth = isWideMedia(item, i);
                     const aspectRatio = isFullWidth ? "16/7" : "1/1";
                     const extraClass = isFullWidth ? "full" : undefined;
                     if (item.type === "video") {
@@ -655,6 +659,14 @@ export default async function WorkDetailPage({ params }: Props) {
       </section>
     </main>
   );
+}
+
+function isWideMedia(mediaItem: PublishedMediaItem, index: number) {
+  if (mediaItem.type === "video") return true;
+  if (mediaItem.width && mediaItem.height) {
+    return mediaItem.width / mediaItem.height >= 1.8;
+  }
+  return index % 3 === 2;
 }
 
 function themeStyle(project: Awaited<ReturnType<typeof getPublishedProjectBySlug>>): CSSProperties {

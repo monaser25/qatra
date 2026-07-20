@@ -1,9 +1,9 @@
 import { SITE_URL } from "@/i18n/metadata";
 import type { PublicContact } from "@/lib/public/settings";
-import type { PublishedPost, PublishedProject } from "@/lib/public/queries";
+import type { PublishedCollection, PublishedPost, PublishedProject } from "@/lib/public/queries";
 
 export function getBrandName(locale: string): string {
-  return locale === "ar" ? "سند للإنتاج" : "Sanad Production";
+  return locale === "ar" ? "Qatra" : "Qatra";
 }
 
 export function organizationJsonLd(locale: string, contact: PublicContact) {
@@ -96,5 +96,27 @@ export function creativeWorkJsonLd(locale: string, project: PublishedProject) {
       "name": brand,
     },
     ...(project.published_at ? { "datePublished": project.published_at } : {}),
+  };
+}
+
+export function clientStoryJsonLd(locale: string, story: PublishedCollection) {
+  const name = locale === "ar" ? (story.title_ar ?? story.title_en) : story.title_en;
+  const description = locale === "ar" ? (story.summary_ar ?? story.summary_en) : story.summary_en;
+  const firstCover = story.linkedProjects.find((project) => project.cover)?.cover?.url;
+  return {
+    "@context": "https://schema.org",
+    "@type": "CreativeWork",
+    name,
+    description,
+    inLanguage: locale,
+    url: `${SITE_URL}/${locale}/stories/${story.slug}`,
+    ...(story.cover_url || firstCover ? { image: story.cover_url || firstCover } : {}),
+    creator: { "@type": "Organization", name: getBrandName(locale) },
+    hasPart: story.linkedProjects.map((project) => ({
+      "@type": "CreativeWork",
+      name: locale === "ar" ? (project.title_ar ?? project.title_en) : project.title_en,
+      url: `${SITE_URL}/${locale}/work/${project.slug}`,
+    })),
+    ...(story.published_at ? { datePublished: story.published_at } : {}),
   };
 }

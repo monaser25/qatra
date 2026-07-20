@@ -7,40 +7,31 @@ export function ScrollReveal() {
   const pathname = usePathname();
 
   useEffect(() => {
-    // 1. Reveal
+    if (!("IntersectionObserver" in window)) return;
+
+    const revealElements = Array.from(document.querySelectorAll<HTMLElement>(".reveal"));
+    revealElements.forEach((element) => element.classList.add("reveal-pending"));
+
     const revObs = new IntersectionObserver(
       (es) =>
         es.forEach((e) => {
           if (e.isIntersecting) {
             e.target.classList.add("in");
+            e.target.classList.remove("reveal-pending");
             revObs.unobserve(e.target);
           }
         }),
       { threshold: 0.14 }
     );
 
-    const revealElements = document.querySelectorAll(".reveal");
     revealElements.forEach((el) => revObs.observe(el));
+    const revealFailsafe = window.setTimeout(() => {
+      revealElements.forEach((element) => {
+        element.classList.add("in");
+        element.classList.remove("reveal-pending");
+      });
+    }, 1800);
 
-    // Failsafe
-    const checkFailsafe = () => {
-      setTimeout(() => {
-        document.querySelectorAll(".reveal:not(.in)").forEach((el) => {
-          const r = el.getBoundingClientRect();
-          if (r.top < window.innerHeight) el.classList.add("in");
-        });
-      }, 400);
-    };
-    
-    // In Next.js, window load has often already fired. 
-    // Wait a bit, or check if document readyState is complete.
-    if (document.readyState === "complete") {
-      checkFailsafe();
-    } else {
-      window.addEventListener("load", checkFailsafe);
-    }
-
-    // 2. Count-up
     const counted = new WeakSet();
     const countObs = new IntersectionObserver(
       (es) =>
@@ -48,8 +39,9 @@ export function ScrollReveal() {
           if (!e.isIntersecting || counted.has(e.target)) return;
           counted.add(e.target);
           const el = e.target as HTMLElement;
-          const target = +(el.dataset.count || 0);
+          const target = Number(el.dataset.count);
           const suf = el.dataset.suffix || "";
+          if (!Number.isInteger(target) || target < 0) return;
           const dur = 1500;
           const t0 = performance.now();
 
@@ -64,10 +56,9 @@ export function ScrollReveal() {
       { threshold: 0.5 }
     );
 
-    const countElements = document.querySelectorAll("[data-count]");
+    const countElements = Array.from(document.querySelectorAll<HTMLElement>("[data-count]"));
     countElements.forEach((el) => countObs.observe(el));
 
-    // 3. Process line fill
     const proc = document.querySelector(".proc");
     let procObs: IntersectionObserver | null = null;
     if (proc) {
@@ -82,10 +73,11 @@ export function ScrollReveal() {
     }
 
     return () => {
-      revealElements.forEach((el) => revObs.unobserve(el));
-      countElements.forEach((el) => countObs.unobserve(el));
-      if (procObs && proc) procObs.unobserve(proc);
-      window.removeEventListener("load", checkFailsafe);
+      window.clearTimeout(revealFailsafe);
+      revealElements.forEach((element) => element.classList.remove("reveal-pending"));
+      revObs.disconnect();
+      countObs.disconnect();
+      procObs?.disconnect();
     };
   }, [pathname]);
 

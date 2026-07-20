@@ -31,6 +31,23 @@ export function defaultContentValues(entity: ContentEntity): ContentFormValues {
     };
   }
 
+  if (entity === "collections") {
+    return {
+      ...shared,
+      featured: false,
+    };
+  }
+
+  if (entity === "packages") {
+    return {
+      ...shared,
+      cta_url: "/contact",
+      featured: false,
+      features_en: [],
+      features_ar: [],
+    };
+  }
+
   if (entity === "blog") {
     return {
       state: "draft",

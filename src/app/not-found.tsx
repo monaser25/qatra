@@ -8,7 +8,7 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "404 — Page Not Found | Sanad Production",
+  title: "404 — Page Not Found | Qatra",
   robots: {
     index: false,
   },

@@ -16,7 +16,7 @@ export type RoleCapabilities = Readonly<{
 export function capabilitiesFor(role: UserRole): RoleCapabilities {
   return {
     isAdmin: role === "admin",
-    canManageContent: role === "admin" || role === "editor",
+    canManageContent: role === "admin",
     canManageInquiries: role === "admin" || role === "sales",
     canManageUsers: role === "admin",
   };

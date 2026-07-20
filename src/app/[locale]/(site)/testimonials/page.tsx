@@ -1,11 +1,16 @@
+import type { Metadata } from "next";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+
+import { Editable } from "@/components/admin-edit/Editable";
+import { InlineContentTools } from "@/components/admin-edit/InlineContentTools";
 import { buildAlternates } from "@/i18n/metadata";
 import { Link } from "@/i18n/navigation";
-import { getTranslations, setRequestLocale } from "next-intl/server";
-import { Metadata } from "next";
-import type { ReactNode } from "react";
-import { CountUp } from "@/components/CountUp";
+import { updateTestimonialInline } from "@/lib/content/actions";
 import { pickLocalized } from "@/lib/public/i18n-content";
-import { getPublishedTestimonials, type PublishedTestimonial } from "@/lib/public/queries";
+import {
+  getPublishedTestimonials,
+  type PublishedTestimonial,
+} from "@/lib/public/queries";
 
 export const revalidate = 600;
 
@@ -28,8 +33,35 @@ export default async function TestimonialsPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const t = await getTranslations("Testimonials");
-  const publishedTestimonials = await getPublishedTestimonials();
+  const [t, tFields, tInline, publishedTestimonials] = await Promise.all([
+    getTranslations("Testimonials"),
+    getTranslations("Admin.content.fields"),
+    getTranslations("Admin.inlineEdit.content"),
+    getPublishedTestimonials(),
+  ]);
+  const companies = Array.from(new Set(
+    publishedTestimonials.map((testimonial) => testimonial.company_name?.trim()).filter(Boolean),
+  )) as string[];
+  const ratings = publishedTestimonials
+    .map((testimonial) => testimonial.rating)
+    .filter((rating): rating is number => rating !== null);
+  const averageRating = ratings.length
+    ? ratings.reduce((total, rating) => total + rating, 0) / ratings.length
+    : 0;
+  const metrics = [
+    { value: publishedTestimonials.length.toString(), suffix: "", label: t("stats.dynamic.reviews") },
+    { value: companies.length.toString(), suffix: "", label: t("stats.dynamic.companies") },
+    { value: averageRating.toFixed(1), suffix: "/5", label: t("stats.dynamic.rating") },
+    { value: publishedTestimonials.filter((testimonial) => testimonial.featured).length.toString(), suffix: "", label: t("stats.dynamic.featured") },
+  ];
+
+  async function saveTestimonialDetails(
+    testimonialId: string,
+    values: Record<string, string>,
+  ) {
+    "use server";
+    return updateTestimonialInline(testimonialId, values);
+  }
 
   return (
     <>
@@ -37,105 +69,78 @@ export default async function TestimonialsPage({
         <div className="wrap">
           <div className="crumbs">
             <Link href="/">{t("crumbs.home")}</Link>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M9 6l6 6-6 6" />
-            </svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M9 6l6 6-6 6" /></svg>
             <span>{t("crumbs.current")}</span>
           </div>
           <span className="eyebrow">{t("hero.eyebrow")}</span>
-          <h1>
-            {t.rich("hero.title", { accent: (chunks) => <span className="it or">{chunks}</span> })}
-          </h1>
+          <h1>{t.rich("hero.title", { accent: (chunks) => <span className="it or">{chunks}</span> })}</h1>
           <p>{t("hero.description")}</p>
         </div>
       </header>
 
-      <section className="pad-sm bg-white">
-        <div className="wrap">
-          <p
-            style={{
-              textAlign: "center",
-              fontSize: ".82rem",
-              letterSpacing: ".12em",
-              textTransform: "uppercase",
-              color: "var(--slate-2)",
-              marginBottom: "22px",
-            }}
-            className="reveal"
-          >
-            {t("brands")}
-          </p>
-          <div className="logo-strip reveal">
-            <div className="logo-chip">MISO &amp; MORNING</div>
-            <div className="logo-chip">HAVEN &amp; HILL</div>
-            <div className="logo-chip">SIGNAL VAULT</div>
-            <div className="logo-chip">NORTHBEAM</div>
-            <div className="logo-chip">ATLAS &amp; CO</div>
-            <div className="logo-chip">VERANO</div>
+      {companies.length ? (
+        <section className="pad-sm bg-white">
+          <div className="wrap">
+            <p className="testimonial-brand-label reveal">{t("brands")}</p>
+            <div className="logo-strip reveal">
+              {companies.map((company) => <div className="logo-chip" key={company}>{company}</div>)}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      ) : null}
 
-      <section className="stats pad-sm">
-        <div className="wrap">
-          <div className="stats-grid">
-            <div className="stat reveal d1">
-              <div className="num">
-                <span className="or">2×</span>
+      {publishedTestimonials.length ? (
+        <section className="stats pad-sm">
+          <div className="wrap"><div className="stats-grid">
+            {metrics.map((metric, index) => (
+              <div className={`stat reveal d${index + 1}`} key={metric.label}>
+                <div className="num">{metric.value}<span className="or">{metric.suffix}</span></div>
+                <div className="lbl">{metric.label}</div>
               </div>
-              <div className="lbl">{t("stats.s1")}</div>
-            </div>
-            <div className="stat reveal d2">
-              <div className="num">
-                <span className="or">3×</span>
-              </div>
-              <div className="lbl">{t("stats.s2")}</div>
-            </div>
-            <div className="stat reveal d3">
-              <CountUp target={41} suffix="%" />
-              <div className="lbl">{t("stats.s3")}</div>
-            </div>
-            <div className="stat reveal d4">
-              <CountUp target={98} suffix="%" />
-              <div className="lbl">{t("stats.s4")}</div>
-            </div>
-          </div>
-        </div>
-      </section>
+            ))}
+          </div></div>
+        </section>
+      ) : null}
 
       <section className="pad bg-off">
         <div className="wrap">
           <div className="sec-head center reveal">
             <span className="eyebrow">{t("quotes.eyebrow")}</span>
-            <h2>
-              {t.rich("quotes.title", { accent: (chunks) => <span className="it or">{chunks}</span> })}
-            </h2>
+            <h2>{t.rich("quotes.title", { accent: (chunks) => <span className="it or">{chunks}</span> })}</h2>
           </div>
-          <div className="tst-mason reveal">
-            {publishedTestimonials.length > 0 ? (
-              publishedTestimonials.map((item) => (
-                <MasonryTestimonial item={item} locale={locale} avatarLabel={t("quotes.items.maya.avatar")} key={item.id} />
-              ))
-            ) : (
-              <StaticMasonryTestimonials t={t} />
-            )}
-          </div>
+          <InlineContentTools entity="testimonials" />
+          {publishedTestimonials.length ? (
+            <div className="tst-mason reveal">
+              {publishedTestimonials.map((testimonial) => (
+                <Editable
+                  capability="content"
+                  fields={[
+                    { name: "quote_en", label: tFields("quote_en"), value: testimonial.quote_en, dir: "ltr", multiline: true },
+                    { name: "quote_ar", label: tFields("quote_ar"), value: testimonial.quote_ar || "", dir: "rtl", multiline: true },
+                    { name: "client_name", label: tFields("client_name"), value: testimonial.client_name },
+                    { name: "client_title_en", label: tFields("client_title_en"), value: testimonial.client_title_en || "", dir: "ltr" },
+                    { name: "client_title_ar", label: tFields("client_title_ar"), value: testimonial.client_title_ar || "", dir: "rtl" },
+                    { name: "company_name", label: tFields("company_name"), value: testimonial.company_name || "" },
+                    { name: "rating", label: tFields("rating"), value: testimonial.rating?.toString() || "", dir: "ltr" },
+                    { name: "avatar_url", label: tFields("avatar_url"), value: testimonial.avatar_url || "", dir: "ltr" },
+                  ]}
+                  key={testimonial.id}
+                  label={`${tInline("edit")} ${testimonial.client_name}`}
+                  onSave={saveTestimonialDetails.bind(null, testimonial.id)}
+                  render={<MasonryTestimonial testimonial={testimonial} locale={locale} avatarLabel={t("quotes.avatar")} />}
+                />
+              ))}
+            </div>
+          ) : <div className="content-empty"><p>{t("quotes.empty")}</p></div>}
         </div>
       </section>
 
       <section className="contact pad">
-        <div className="wrap" style={{ textAlign: "center", position: "relative", zIndex: 2 }}>
+        <div className="wrap testimonial-cta">
           <div className="reveal">
-            <h2 style={{ color: "#fff", fontSize: "clamp(2rem,4vw,3rem)", maxWidth: "22ch", margin: "0 auto 18px" }}>
-              {t("cta.title")}
-            </h2>
-            <Link href="/contact" className="btn btn-primary btn-arrow" style={{ margin: "18px auto 0" }}>
-              {t("cta.button")}{" "}
-              <span className="circ">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
-                  <path d="M7 17L17 7M17 7H8M17 7v9" />
-                </svg>
-              </span>
+            <h2>{t("cta.title")}</h2>
+            <Link href="/contact" className="btn btn-primary btn-arrow">
+              {t("cta.button")} <span className="circ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M7 17L17 7M17 7H8M17 7v9" /></svg></span>
             </Link>
           </div>
         </div>
@@ -145,158 +150,26 @@ export default async function TestimonialsPage({
 }
 
 function MasonryTestimonial({
-  item,
+  testimonial,
   locale,
   avatarLabel,
 }: {
-  item: PublishedTestimonial;
+  testimonial: PublishedTestimonial;
   locale: string;
   avatarLabel: string;
 }) {
   return (
     <div className="tst-card">
-      <div className="tst-stars">{ratingStars(item.rating)}</div>
-      <p className="tst-quote">{pickLocalized(locale, item.quote_en, item.quote_ar)}</p>
+      <div className="tst-stars">{"★".repeat(Math.max(1, Math.min(5, testimonial.rating ?? 5)))}</div>
+      <p className="tst-quote">{pickLocalized(locale, testimonial.quote_en, testimonial.quote_ar)}</p>
       <div className="tst-by">
-        <div className="tst-av ph">
-          <div className="ph-label" style={{ fontSize: ".55rem" }}>
-            {avatarLabel}
-          </div>
-        </div>
-        <div>
-          <b>{item.client_name}</b>
-          <span>{pickLocalized(locale, item.client_title_en, item.client_title_ar)}</span>
-        </div>
-        <span className="brand">{item.company_name}</span>
+        {testimonial.avatar_url ? (
+          // eslint-disable-next-line @next/next/no-img-element -- Testimonial avatars are CMS-managed media.
+          <img alt={testimonial.client_name} className="tst-av" src={testimonial.avatar_url} />
+        ) : <div className="tst-av ph"><div className="ph-label">{avatarLabel}</div></div>}
+        <div><b>{testimonial.client_name}</b><span>{pickLocalized(locale, testimonial.client_title_en, testimonial.client_title_ar)}</span></div>
+        <span className="brand">{testimonial.company_name}</span>
       </div>
     </div>
   );
-}
-
-function StaticMasonryTestimonials({
-  t,
-}: {
-  t: ((key: string) => string) & {
-    rich: (
-      key: string,
-      values: Record<string, (chunks: ReactNode) => ReactNode>,
-    ) => ReactNode;
-  };
-}) {
-  return (
-    <>
-      <div className="tst-card">
-        <div className="tst-stars">★★★★★</div>
-        <p className="tst-quote">
-          {t.rich("quotes.items.maya.quote", { mark: (chunks) => <span className="mark">{chunks}</span> })}
-        </p>
-        <div className="tst-by">
-          <div className="tst-av ph">
-            <div className="ph-label" style={{ fontSize: ".55rem" }}>
-              {t("quotes.items.maya.avatar")}
-            </div>
-          </div>
-          <div>
-            <b>{t("quotes.items.maya.name")}</b>
-            <span>{t("quotes.items.maya.role")}</span>
-          </div>
-          <span className="brand">{t("quotes.items.maya.brand")}</span>
-        </div>
-      </div>
-      <div className="tst-card">
-        <div className="tst-stars">★★★★★</div>
-        <p className="tst-quote">
-          {t.rich("quotes.items.daniel.quote", { mark: (chunks) => <span className="mark">{chunks}</span> })}
-        </p>
-        <div className="tst-by">
-          <div className="tst-av ph">
-            <div className="ph-label" style={{ fontSize: ".55rem" }}>
-              {t("quotes.items.daniel.avatar")}
-            </div>
-          </div>
-          <div>
-            <b>{t("quotes.items.daniel.name")}</b>
-            <span>{t("quotes.items.daniel.role")}</span>
-          </div>
-          <span className="brand">{t("quotes.items.daniel.brand")}</span>
-        </div>
-      </div>
-      <div className="tst-card">
-        <div className="tst-stars">★★★★★</div>
-        <p className="tst-quote">
-          {t.rich("quotes.items.priya.quote", { mark: (chunks) => <span className="mark">{chunks}</span> })}
-        </p>
-        <div className="tst-by">
-          <div className="tst-av ph">
-            <div className="ph-label" style={{ fontSize: ".55rem" }}>
-              {t("quotes.items.priya.avatar")}
-            </div>
-          </div>
-          <div>
-            <b>{t("quotes.items.priya.name")}</b>
-            <span>{t("quotes.items.priya.role")}</span>
-          </div>
-          <span className="brand">{t("quotes.items.priya.brand")}</span>
-        </div>
-      </div>
-      <div className="tst-card">
-        <div className="tst-stars">★★★★★</div>
-        <p className="tst-quote">
-          {t.rich("quotes.items.omar.quote", { mark: (chunks) => <span className="mark">{chunks}</span> })}
-        </p>
-        <div className="tst-by">
-          <div className="tst-av ph">
-            <div className="ph-label" style={{ fontSize: ".55rem" }}>
-              {t("quotes.items.omar.avatar")}
-            </div>
-          </div>
-          <div>
-            <b>{t("quotes.items.omar.name")}</b>
-            <span>{t("quotes.items.omar.role")}</span>
-          </div>
-          <span className="brand">{t("quotes.items.omar.brand")}</span>
-        </div>
-      </div>
-      <div className="tst-card">
-        <div className="tst-stars">★★★★★</div>
-        <p className="tst-quote">
-          {t.rich("quotes.items.lena.quote", { mark: (chunks) => <span className="mark">{chunks}</span> })}
-        </p>
-        <div className="tst-by">
-          <div className="tst-av ph">
-            <div className="ph-label" style={{ fontSize: ".55rem" }}>
-              {t("quotes.items.lena.avatar")}
-            </div>
-          </div>
-          <div>
-            <b>{t("quotes.items.lena.name")}</b>
-            <span>{t("quotes.items.lena.role")}</span>
-          </div>
-          <span className="brand">{t("quotes.items.lena.brand")}</span>
-        </div>
-      </div>
-      <div className="tst-card">
-        <div className="tst-stars">★★★★★</div>
-        <p className="tst-quote">
-          {t.rich("quotes.items.marcus.quote", { mark: (chunks) => <span className="mark">{chunks}</span> })}
-        </p>
-        <div className="tst-by">
-          <div className="tst-av ph">
-            <div className="ph-label" style={{ fontSize: ".55rem" }}>
-              {t("quotes.items.marcus.avatar")}
-            </div>
-          </div>
-          <div>
-            <b>{t("quotes.items.marcus.name")}</b>
-            <span>{t("quotes.items.marcus.role")}</span>
-          </div>
-          <span className="brand">{t("quotes.items.marcus.brand")}</span>
-        </div>
-      </div>
-    </>
-  );
-}
-
-function ratingStars(rating: number | null) {
-  return "★".repeat(Math.max(1, Math.min(5, rating ?? 5)));
 }

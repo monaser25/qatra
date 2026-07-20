@@ -1,5 +1,7 @@
 # Reconciled PRD
 
+> Historical requirements reconciliation captured before implementation. Status labels below describe that baseline and are not current. See [`../PROJECT_STATE.md`](../PROJECT_STATE.md) for verified current status.
+
 Source: `C:\Users\MoNaser\Desktop\_Projects\sanadproduction__old\PRD.md`
 
 This document preserves the original PRD scope and annotates it against the current codebase. Requirements are not deleted. Status labels:
@@ -16,7 +18,7 @@ Original product: a professional, interactive digital platform for an agency spe
 
 Reconciled state:
 
-- **Built static**: The current app is a polished English visitor UI for Sanad Production.
+- **Built static**: The baseline app was a polished English visitor UI for the agency now branded Qatra.
 - **Not built**: Production backend, CMS/admin, data persistence, auth, i18n, integrations, and reporting.
 - **Decision locked**: Continue from the static UI shell instead of restarting. Backfill i18n, Supabase foundation, data wiring, admin, integrations, QA, and deployment.
 

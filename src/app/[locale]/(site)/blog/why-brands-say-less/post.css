@@ -1,5 +1,6 @@
 .post-hero{padding:150px 0 0}
 .post-cover .ph{aspect-ratio:21/9;border-radius:var(--r-lg)}
+.post-cover img{display:block;width:100%;aspect-ratio:21/9;object-fit:cover;border-radius:var(--r-lg)}
 .post-head{max-width:720px;margin:0 auto;text-align:center}
 .post-head h1{font-size:clamp(2rem,4.4vw,3.2rem);margin:18px 0 20px;text-wrap:balance}
 .post-author{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:30px}

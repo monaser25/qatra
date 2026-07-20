@@ -1,6 +1,12 @@
 import type { Database } from "@/lib/supabase/database.types";
 
-export type ContentEntity = "projects" | "services" | "blog" | "testimonials";
+export type ContentEntity =
+  | "projects"
+  | "collections"
+  | "services"
+  | "packages"
+  | "blog"
+  | "testimonials";
 export type PublishState = Database["public"]["Enums"]["publish_state"];
 export type ServiceCategory = Database["public"]["Enums"]["service_category"];
 
@@ -95,6 +101,35 @@ const projectFields = [
   field("theme_nav_mode", "theme", "text"),
 ] satisfies readonly ContentField[];
 
+const collectionFields = [
+  field("title_en", "english", "text", true),
+  field("eyebrow_en", "english", "text"),
+  field("summary_en", "english", "textarea", true, 4),
+  field("challenge_en", "english", "textarea", false, 5),
+  field("approach_en", "english", "textarea", false, 5),
+  field("outcome_en", "english", "textarea", false, 5),
+  field("cover_alt_en", "english", "text"),
+  field("title_ar", "arabic", "text"),
+  field("eyebrow_ar", "arabic", "text"),
+  field("summary_ar", "arabic", "textarea", false, 4),
+  field("challenge_ar", "arabic", "textarea", false, 5),
+  field("approach_ar", "arabic", "textarea", false, 5),
+  field("outcome_ar", "arabic", "textarea", false, 5),
+  field("cover_alt_ar", "arabic", "text"),
+  field("slug", "details", "text", true),
+  selectField("state", "details", "states", true),
+  field("sort_order", "details", "number"),
+  field("published_at", "details", "datetime"),
+  field("client_name", "details", "text"),
+  field("year", "details", "number"),
+  field("featured", "details", "checkbox"),
+  field("cover_url", "details", "url"),
+  field("seo_title_en", "seo", "text"),
+  field("seo_description_en", "seo", "textarea", false, 3),
+  field("seo_title_ar", "seo", "text"),
+  field("seo_description_ar", "seo", "textarea", false, 3),
+] satisfies readonly ContentField[];
+
 const serviceFields = [
   field("title_en", "english", "text", true),
   field("summary_en", "english", "textarea", true, 3),
@@ -115,6 +150,25 @@ const serviceFields = [
   field("seo_description_en", "seo", "textarea", false, 3),
   field("seo_title_ar", "seo", "text"),
   field("seo_description_ar", "seo", "textarea", false, 3),
+] satisfies readonly ContentField[];
+
+const packageFields = [
+  field("name_en", "english", "text", true),
+  field("description_en", "english", "textarea", true, 3),
+  field("price_label_en", "english", "text", true),
+  field("period_en", "english", "text"),
+  field("features_en", "english", "tags", true),
+  field("badge_en", "english", "text"),
+  field("name_ar", "arabic", "text"),
+  field("description_ar", "arabic", "textarea", false, 3),
+  field("price_label_ar", "arabic", "text"),
+  field("period_ar", "arabic", "text"),
+  field("features_ar", "arabic", "tags"),
+  field("badge_ar", "arabic", "text"),
+  selectField("state", "details", "states", true),
+  field("sort_order", "details", "number"),
+  field("featured", "details", "checkbox"),
+  field("cta_url", "details", "text", true),
 ] satisfies readonly ContentField[];
 
 const blogFields = [
@@ -156,7 +210,14 @@ const testimonialFields = [
   selectField("project_id", "details", "projects"),
 ] satisfies readonly ContentField[];
 
-export const CONTENT_ENTITIES = ["projects", "services", "blog", "testimonials"] as const;
+export const CONTENT_ENTITIES = [
+  "projects",
+  "collections",
+  "services",
+  "packages",
+  "blog",
+  "testimonials",
+] as const;
 
 export const contentConfigs = {
   projects: {
@@ -169,6 +230,16 @@ export const contentConfigs = {
     hasSortOrder: true,
     fields: projectFields,
   },
+  collections: {
+    labelKey: "content.entities.collections",
+    hubDescriptionKey: "content.hub.collections.description",
+    href: "/admin/content/collections",
+    table: "project_collections",
+    titleColumn: "title_en",
+    hasSlug: true,
+    hasSortOrder: true,
+    fields: collectionFields,
+  },
   services: {
     labelKey: "content.entities.services",
     hubDescriptionKey: "content.hub.services.description",
@@ -178,6 +249,16 @@ export const contentConfigs = {
     hasSlug: true,
     hasSortOrder: true,
     fields: serviceFields,
+  },
+  packages: {
+    labelKey: "content.entities.packages",
+    hubDescriptionKey: "content.hub.packages.description",
+    href: "/admin/content/packages",
+    table: "service_packages",
+    titleColumn: "name_en",
+    hasSlug: false,
+    hasSortOrder: true,
+    fields: packageFields,
   },
   blog: {
     labelKey: "content.entities.blog",

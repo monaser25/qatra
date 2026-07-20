@@ -17,6 +17,7 @@ const initialState: SettingsActionState = {
 
 export function ContactSettingsForm({ initialValues, locale }: ContactSettingsFormProps) {
   const t = useTranslations("Admin");
+  const tRoot = useTranslations();
   const [state, formAction, pending] = useActionState(updateContactSettings, initialState);
 
   return (
@@ -34,7 +35,7 @@ export function ContactSettingsForm({ initialValues, locale }: ContactSettingsFo
       <form action={formAction} className="admin-form content-form" dir={locale === "ar" ? "rtl" : "ltr"}>
         {state.messageKey && state.status === "error" && (
           <p className="admin-alert" role="alert" aria-live="polite">
-            {t(state.messageKey)}
+            {tRoot(state.messageKey)}
           </p>
         )}
 
@@ -49,7 +50,7 @@ export function ContactSettingsForm({ initialValues, locale }: ContactSettingsFo
             role="alert"
             aria-live="polite"
           >
-            {t(state.messageKey)}
+            {tRoot(state.messageKey)}
           </p>
         )}
 
@@ -65,7 +66,7 @@ export function ContactSettingsForm({ initialValues, locale }: ContactSettingsFo
                 type="email"
                 defaultValue={initialValues.email || ""}
                 dir="ltr"
-                placeholder="hello@sanadproduction.com"
+                placeholder="hello@qatra.agency"
               />
             </div>
             <div className="admin-field">

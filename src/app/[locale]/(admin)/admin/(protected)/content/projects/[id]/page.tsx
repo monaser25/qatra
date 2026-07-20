@@ -1,4 +1,4 @@
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { redirect } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
@@ -24,6 +24,10 @@ export default async function EditProjectPage({ params }: Props) {
   const locale = rawLocale as Locale;
 
   setRequestLocale(locale);
+  const t = await getTranslations({
+    locale,
+    namespace: "Admin.content.media",
+  });
 
   const { capabilities } = await getCurrentProfileWithCapabilities();
   if (!capabilities.canManageContent) {
@@ -34,14 +38,16 @@ export default async function EditProjectPage({ params }: Props) {
   // Fetch existing media using the staff-scoped server client (RLS lets staff
   // read all project_media regardless of publish state).
   const supabase = await createClient();
-  const { data: mediaRows } = await supabase
+  const { data: mediaRows, error: mediaError } = await supabase
     .from("project_media")
     .select(
-      "id,type,storage_path,alt_en,alt_ar,caption_en,caption_ar,is_cover,sort_order,mime_type,size_bytes",
+      "id,type,storage_path,alt_en,alt_ar,caption_en,caption_ar,is_cover,sort_order,mime_type,size_bytes,width,height",
     )
     .eq("project_id", id)
     .order("sort_order", { ascending: true })
     .order("created_at", { ascending: true });
+
+  if (mediaError) throw mediaError;
 
   // Build public URLs (synchronous — no network, SSG-safe).
   const mediaItems: MediaItem[] = (mediaRows ?? []).map((row) => {
@@ -59,16 +65,16 @@ export default async function EditProjectPage({ params }: Props) {
       {/* Media manager — below the project form */}
       <section style={{ display: "grid", gap: "10px" }}>
         <div>
-          <span className="admin-badge">Media</span>
+          <span className="admin-badge">{t("header.badge")}</span>
           <h2 style={{ fontSize: "1.5rem", margin: "6px 0 4px" }}>
-            Project Media
+            {t("header.title")}
           </h2>
           <p className="admin-muted" style={{ margin: 0 }}>
-            Upload images and videos for this project. Set a cover image to
-            display on the portfolio card and case study hero.
+            {t("header.description")}
           </p>
         </div>
         <ProjectMediaManager
+          key={mediaManagerKey(mediaItems)}
           projectId={id}
           initialMedia={mediaItems}
           locale={locale}
@@ -76,4 +82,10 @@ export default async function EditProjectPage({ params }: Props) {
       </section>
     </div>
   );
+}
+
+function mediaManagerKey(mediaItems: MediaItem[]) {
+  return mediaItems
+    .map((mediaItem) => `${mediaItem.id}:${mediaItem.sort_order}:${mediaItem.is_cover}`)
+    .join("|");
 }

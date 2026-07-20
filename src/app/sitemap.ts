@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/i18n/metadata";
 import {
+  getPublishedCollectionSlugs,
   getPublishedProjectSlugs,
   getPublishedPostSlugs,
 } from "@/lib/public/queries";
@@ -61,6 +62,25 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         lastModified: project.lastModified ? new Date(project.lastModified) : now,
         changeFrequency: "weekly",
         priority: 0.7,
+        alternates: {
+          languages: {
+            en: `${SITE_URL}/en${path}`,
+            ar: `${SITE_URL}/ar${path}`,
+          },
+        },
+      });
+    }
+  }
+
+  const collections = await getPublishedCollectionSlugs();
+  for (const collection of collections) {
+    const path = `/stories/${collection.slug}`;
+    for (const locale of locales) {
+      entries.push({
+        url: `${SITE_URL}/${locale}${path}`,
+        lastModified: new Date(collection.lastModified),
+        changeFrequency: "weekly",
+        priority: 0.8,
         alternates: {
           languages: {
             en: `${SITE_URL}/en${path}`,

@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
+import { BrandLogo } from "./BrandLogo";
 import DashboardNavLink from "./DashboardNavLink";
 
 export function SiteNav() {
@@ -44,11 +45,7 @@ export function SiteNav() {
       <header className={`nav ${scrolled ? "scrolled" : ""}`} id="nav">
         <div className="wrap nav-inner">
           <Link href="/" className="logo">
-            <span className="mark">S</span>
-            <span>
-              {t("brandName")}
-              <small>{t("brandTagline")}</small>
-            </span>
+            <BrandLogo />
           </Link>
           <nav>
             <ul className="nav-links">

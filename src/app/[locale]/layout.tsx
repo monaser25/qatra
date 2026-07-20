@@ -21,7 +21,7 @@ export async function generateMetadata({
   const t = await getTranslations({ locale, namespace: "Meta.site" });
   const title = t("title");
   const description = t("description");
-  const brand = locale === "ar" ? "سند للإنتاج" : "Sanad Production";
+  const brand = locale === "ar" ? "Qatra" : "Qatra";
 
   return {
     title,

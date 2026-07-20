@@ -23,7 +23,7 @@ export default function DashboardNavLink() {
   if (!hasSession) return null;
 
   return (
-    <Link href="/admin" className="btn btn-ghost btn-sm" style={{ padding: '6px 14px', fontSize: '0.85rem' }}>
+    <Link href="/admin" className="btn btn-ghost btn-sm dashboard-link" style={{ padding: '6px 14px', fontSize: '0.85rem' }}>
       {t("Nav.dashboard")}
     </Link>
   );

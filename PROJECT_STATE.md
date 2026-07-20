@@ -1,13 +1,13 @@
-# PROJECT_STATE — Sanad Production (shared handoff doc)
+# PROJECT_STATE — Qatra (shared handoff doc)
 
 > **This file is the shared source of truth between the two orchestrators working this repo: Claude Code and OpenCode.**
 > Whoever is driving MUST keep this file current (state, PRs, migrations, next steps) so the other can resume cold.
-> Last updated: **2026-07-01** · main = **`d7736a4`** · hosted Supabase migrations = **20**.
+> Last updated: **2026-07-17** · main = **`06fe56e`** · hosted Supabase migrations last verified = **21**.
 
 ---
 
 ## 1. What this project is
-**Sanad Production** — a bilingual (EN / AR, RTL) creative-agency **marketing site + admin dashboard**.
+**Qatra** — a bilingual (EN / AR, RTL) creative-agency **portfolio site + admin dashboard**.
 - **Stack:** Next.js **16** (App Router, Turbopack) · hosted **Supabase** (Postgres + Auth + Storage + RLS) · **next-intl** · target deploy **Vercel** (not set up yet).
 - **Git root = `web/`** (the parent folder is NOT a git repo). All commands/paths below are relative to `web/`.
 - **GitHub:** `monaser25/sanadproduction` (private), authed via `gh` (account `monaser25`).
@@ -27,13 +27,13 @@
 5. **Orchestrator ↔ worker model (see global `~/.config/opencode/AGENTS.md`):** for a substantial bounded slice, delegate implementation to **agy** or **codex**; pick the model knob by difficulty; **re-run the gates yourself on the host**; review the diff vs the brief; **you commit (the worker never commits)**.
 6. **Worker quota caveat:** agy `--task security/critical` (Claude) can hit quota and silently fall back to Gemini Flash → review EXTRA strictly (build-invisible bugs like i18n keys / runtime-only paths slip through).
 
-## 4. Where we are NOW (2026-07-01)
-- **`main` = `d7736a4`** · **12 PRs merged** (#1–#12). Build line green at the time of PR #12 merge.
-- **Current active branch:** `fix/phase-6-launch-blockers` for Phase 6 QA launch-blocker fixes / PR #13. `npm run lint` and `npm run build` pass.
-- **Hosted Supabase** (`rxdfrzzebbetsnzbdsvi`): **20 migrations** applied and now represented in `main` (`20260628120001`–`20260628120020`).
+## 4. Where we are NOW (2026-07-17)
+- **`main` = `06fe56e`** (PR #15 merge).
+- **Current active branch:** `feat/home-featured-projects` at `0c1a566`, with two branch commits already on origin plus the uncommitted packages/media-management slice described below.
+- **Hosted Supabase** (`rxdfrzzebbetsnzbdsvi`): **21 migrations** applied (`20260628120001`–`20260705120000`). MCP access and the hosted ledger were verified on 2026-07-17.
 - **Buckets:** `project-media` (PUBLIC), `inquiry-files` (PRIVATE).
-- **Public-read allowlist functions:** `get_public_site_settings()` → only `public_contact`; `get_public_marketing_settings()` → only `public_hero` + `public_marquee`.
-- **Content:** 6 published **services** seeded; **1** project (`test-project`, a QA row); **blog_posts / testimonials = empty** → those public pages render the static fallback design.
+- **Public-read allowlist functions:** `get_public_site_settings()` → only `public_contact`; `get_public_marketing_settings()` → `public_hero`, `public_marquee`, `public_stats`, plus `public_about` after the pending Qatra migration.
+- **Content:** 6 published **services** seeded; **1** project (`test-project`, a QA row); **blog_posts / testimonials = empty**. Public portfolio, pricing and blog pages now show honest empty states instead of mock projects, plans or articles.
 
 ### Shipped so far (by PR)
 | PR | Slice |
@@ -50,15 +50,29 @@
 | #10 | Editable home hero + services marquee (`get_public_marketing_settings` allowlist, admin form, SSG fallback) |
 | #11 | Project content model links and tech stack (`projects` links/app URLs/tech stack/kind, admin/public wiring, migration `20260628120020`) |
 | #12 | Contact pipeline hardening (Turnstile, Upstash rate limiting, Resend notifications, salted `ip_hash`, AV/retention/privacy docs) |
+| #13 | Phase 6 launch blockers: real home CTA inquiry form and sitemap cleanup |
+| #15 | In-context project editing on `/work/[slug]` plus an admin “View site” exit |
 
-### Open PRs
-| PR | Branch | Slice | Status |
-|----|--------|-------|--------|
-| #13 | `fix/phase-6-launch-blockers` | Phase 6 launch blockers: real home CTA inquiry form + remove nonexistent `/work` sitemap entries | Open; `npm run lint` + `npm run build` pass |
+### Current unmerged work
+
+- `feat/home-featured-projects` makes the featured-work grid, marquee and home statistics data-backed/inline-editable.
+- The current working tree adds service-package CRUD, published package rendering on `/[locale]` and `/[locale]/pricing`, exact project-media dimension presets, publish-time cover validation, and project storage cleanup on deletion.
+- `supabase/migrations/20260716120000_service_packages.sql` creates `service_packages` with RLS. It has **not** been applied by this session; migration application still requires explicit user approval.
+- `supabase/migrations/20260717120000_qatra_dynamic_content.sql` makes content writes admin-only, exposes only `public_about` through the existing allowlist RPC, and creates bundle-to-project/service relations with RLS. It has **not** been applied.
+- `supabase/migrations/20260717130000_project_collections.sql` creates editorial client stories and ordered project links with public-published/admin-write RLS. It has **not** been applied.
+- Current working tree rebrands the site to Qatra, uses a code-native Q/drop logo, makes services/blog/pricing database-driven, adds editable About content/team data, bundle relations, support for hosted Stripe/PayPal HTTPS checkout links, functional blog filters, and removes public mock case-study routes.
+- Public content is visible by default even when reveal JavaScript is delayed; count-up values are rendered server-side and inline counter writes now reject malformed numbers/suffixes.
+- Admin-only in-context tools now cover contact details, service copy/JSON steps, testimonials, blog creation/management and pricing-package management. The team section is hidden by default and can be shown from About edit mode.
+- Home service cards and service-page related-work links open the portfolio with a validated category filter (for example `?service=mobile`). Testimonials logos and summary metrics now come from published testimonial rows rather than fixtures.
+- The admin shell is now a sidebar-oriented daily workspace with create shortcuts, inquiry KPIs and published/draft content counts. A missing `service_packages` relation is reported as a pending migration instead of crashing the content overview.
+- New-project forms include a copyable AI interview prompt and a validated JSON importer that fills supported fields while keeping publishing manual. Client stories are managed separately from commercial pricing packages and appear as integrated, multi-project case studies on the home page and `/[locale]/stories/[slug]`.
+- The legacy Vercel favicon is replaced with the Qatra Q/drop mark, and error-page secondary actions have explicit dark-background contrast.
+- Verification on 2026-07-17: both `npm run lint` and `npm run build` pass; the final production build prerenders 75 pages.
 
 ## 5. What's next (roadmap)
 **Immediate open work:**
-- **PR #13 — Phase 6 launch-blocker fixes:** review and merge when approved. No deploy has been run.
+- Review the current working-tree diff, approve/apply all three pending migrations in filename order, then rerun the full build against hosted Supabase.
+- Populate real projects, client stories, blog posts, testimonials and pricing-package rows through the admin after the pending migrations are applied.
 
 **Then Phase 5B integrations (key-gated — need creds in `web/.env.local` / Vercel env):**
 - **Analytics + cookie consent** (GA4 + MS Clarity + Vercel Analytics behind the existing cookie banner) — needs GA4/Clarity IDs.
@@ -70,9 +84,9 @@
 
 ## 6. Key conventions / architecture (so you don't re-derive)
 - **Supabase clients:** `@/lib/supabase/server` = cookie RLS user-session (server) · `@/lib/supabase/public` = cookie-free anon (SSG-safe reads) · `@/lib/supabase/admin` `createAdminClient()` = service-role, **server-only, never imported into a client component** · `@/lib/supabase/client` = browser anon (client components).
-- **Capabilities** (`@/lib/auth/capabilities`): `isAdmin` (admin) · `canManageContent` (admin|editor) · `canManageInquiries` (admin|sales) · `canManageUsers` (admin). Gate admin pages + re-check inside server actions (defense-in-depth).
+- **Capabilities** (`@/lib/auth/capabilities`): `isAdmin` and `canManageContent` (admin only) · `canManageInquiries` (admin|sales) · `canManageUsers` (admin). Gate admin pages + re-check inside server actions (defense-in-depth).
 - **SSG/ISR:** public reads use `unstable_cache(fn, [key], { revalidate: 600 })` + anon client; dynamic routes use `generateStaticParams` + `dynamicParams = true`. Verify SSG via the build route table (● = SSG, ƒ = dynamic) or `.next/prerender-manifest.json`.
-- **SEO:** `SITE_URL` = `process.env.NEXT_PUBLIC_SITE_URL ?? "https://sanadproduction.com"` in `src/i18n/metadata.ts`; `buildAlternates(locale, path)` gives canonical + hreflang. Sitemap/robots are `app/sitemap.ts` / `app/robots.ts` (the proxy matcher excludes dotted paths so they serve correctly).
+- **SEO:** `SITE_URL` = `process.env.NEXT_PUBLIC_SITE_URL ?? "https://qatra.agency"` in `src/i18n/metadata.ts`; `buildAlternates(locale, path)` gives canonical + hreflang. Sitemap/robots are `app/sitemap.ts` / `app/robots.ts` (the proxy matcher excludes dotted paths so they serve correctly).
 - **Settings pattern:** public read = cached anon RPC to an allowlist SECURITY DEFINER fn (fallback to defaults); admin write = `updateXSettings` server action, **admin-gated**, RLS user-session upsert into `site_settings` (key/value jsonb), `revalidatePath` per locale. No service-role for settings.
 
 ## 7. Hosted Supabase specifics
@@ -83,12 +97,12 @@
 - **Admin profile exists:** `noorsanadahmed@gmail.com` (role admin, active). Don't re-provision; reset password via the auth admin API if needed. Test password lives ONLY in git-ignored `web/.env.admin-test.local`.
 
 ## 8. Known follow-ups / tech debt
-- **`ContactSettingsForm` `t(state.messageKey)` double-prefix bug** (same class fixed in `MarketingSettingsForm`) — render via a root translator. Small, do as its own fix.
+- Payments currently accept admin-configured HTTPS Stripe/PayPal hosted-checkout links. Direct PaymentIntent/order creation, secret-key handling and webhook fulfillment are not implemented and still require provider credentials plus an explicit integration decision.
 - `test-project` is a leftover QA row — decide keep/remove before launch.
 - Inquiry attachment AV scan: `scan_status` stays `pending` (not wired); Phase 5A documents the approved interim posture and follow-up workflow, but no scanner exists yet.
 - Phase 5A follow-ups after merge: client autoresponder (optional), retention enforcement job/UI, and production secret setup in Vercel/Supabase environment.
 - Inquiries read not widened to editor/viewer.
-- SEO: no branded `/public/og-default.png` yet; blog has no cover-image URL in the published query (so blog OG/JSON-LD carries no image).
+- SEO: no branded `/public/og-default.png` yet.
 - 9 orphaned objects (2026-06-18) in the `project-media` bucket.
 
 ## 9. The round-trip protocol (KEEP THIS WORKING)

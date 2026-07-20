@@ -1,17 +1,25 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { Link } from "@/i18n/navigation";
-import { createClient } from "@/lib/supabase/server";
 
+import { Link } from "@/i18n/navigation";
 import {
   getCurrentProfileWithCapabilities,
   type RoleCapabilities,
 } from "@/lib/auth/capabilities";
+import { createClient } from "@/lib/supabase/server";
 
 type RoleSummaryKey = "admin" | "editor" | "sales" | "viewer";
+type ContentOverviewKey = "projects" | "collections" | "services" | "packages" | "blogPosts" | "testimonials";
 
-type Props = Readonly<{
-  params: Promise<{ locale: string }>;
-}>;
+type Props = Readonly<{ params: Promise<{ locale: string }> }>;
+
+const contentDefinitions = [
+  { key: "projects", table: "projects", href: "/admin/content/projects", newHref: "/admin/content/projects/new" },
+  { key: "collections", table: "project_collections", href: "/admin/content/collections", newHref: "/admin/content/collections/new" },
+  { key: "services", table: "services", href: "/admin/content/services", newHref: "/admin/content/services/new" },
+  { key: "packages", table: "service_packages", href: "/admin/content/packages", newHref: "/admin/content/packages/new" },
+  { key: "blogPosts", table: "blog_posts", href: "/admin/content/blog", newHref: "/admin/content/blog/new" },
+  { key: "testimonials", table: "testimonials", href: "/admin/content/testimonials", newHref: "/admin/content/testimonials/new" },
+] as const;
 
 function roleSummaryKey(capabilities: RoleCapabilities): RoleSummaryKey {
   if (capabilities.isAdmin) return "admin";
@@ -28,176 +36,158 @@ export default async function AdminHomePage({ params }: Props) {
   const name = profile?.full_name || profile?.email || "";
   const supabase = await createClient();
 
-  // Inquiry Stats
   let totalInquiries = 0;
   let newInquiries = 0;
-  let latestInquiries: { id: string, name: string, service_label: string | null, status: string, created_at: string }[] = [];
+  let latestInquiries: {
+    id: string;
+    name: string;
+    service_label: string | null;
+    status: string;
+    created_at: string;
+  }[] = [];
 
   if (capabilities.canManageInquiries) {
-    const [{ count: total }, { count: newCount }, { data: latest }] = await Promise.all([
-      supabase.from("inquiries").select("*", { count: "exact", head: true }),
-      supabase.from("inquiries").select("*", { count: "exact", head: true }).eq("status", "new"),
-      supabase.from("inquiries").select("id,name,service_label,status,created_at").order("created_at", { ascending: false }).limit(5)
+    const [totalResult, newResult, latestResult] = await Promise.all([
+      supabase.from("inquiries").select("id", { count: "exact", head: true }),
+      supabase.from("inquiries").select("id", { count: "exact", head: true }).eq("status", "new"),
+      supabase.from("inquiries").select("id,name,service_label,status,created_at").order("created_at", { ascending: false }).limit(5),
     ]);
-    totalInquiries = total || 0;
-    newInquiries = newCount || 0;
-    latestInquiries = latest || [];
+    totalInquiries = totalResult.count ?? 0;
+    newInquiries = newResult.count ?? 0;
+    latestInquiries = latestResult.data ?? [];
   }
 
-  // Content Counts
-  const contentStats = {
-    projects: { total: 0, published: 0 },
-    services: { total: 0, published: 0 },
-    blogPosts: { total: 0, published: 0 },
-    testimonials: { total: 0, published: 0 }
-  };
+  const contentStats = Object.fromEntries(
+    contentDefinitions.map(({ key }) => [key, { total: 0, published: 0 }]),
+  ) as Record<ContentOverviewKey, { total: number; published: number }>;
+  let packagesAvailable = true;
+  let collectionsAvailable = true;
 
   if (capabilities.canManageContent) {
-    const tables = [
-      { key: "projects", table: "projects" },
-      { key: "services", table: "services" },
-      { key: "blogPosts", table: "blog_posts" },
-      { key: "testimonials", table: "testimonials" }
-    ] as const;
-
-    await Promise.all(
-      tables.map(async ({ key, table }) => {
-        const [{ count: total }, { count: published }] = await Promise.all([
-          supabase.from(table).select("*", { count: "exact", head: true }),
-          supabase.from(table).select("*", { count: "exact", head: true }).eq("state", "published")
-        ]);
-        contentStats[key].total = total || 0;
-        contentStats[key].published = published || 0;
-      })
-    );
+    const overviewResults = await Promise.all(contentDefinitions.map(async ({ key, table }) => {
+      const [totalResult, publishedResult] = await Promise.all([
+        supabase.from(table).select("id", { count: "exact", head: true }),
+        supabase.from(table).select("id", { count: "exact", head: true }).eq("state", "published"),
+      ]);
+      return {
+        key,
+        total: totalResult.count ?? 0,
+        published: publishedResult.count ?? 0,
+        error: totalResult.error ?? publishedResult.error,
+      };
+    }));
+    for (const overview of overviewResults) {
+      if (overview.key === "packages" && isMissingContentTable(overview.error?.code)) {
+        packagesAvailable = false;
+      } else if (overview.key === "collections" && isMissingContentTable(overview.error?.code)) {
+        collectionsAvailable = false;
+      } else if (overview.error) {
+        throw overview.error;
+      } else {
+        contentStats[overview.key] = {
+          total: overview.total,
+          published: overview.published,
+        };
+      }
+    }
   }
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "2rem" }}>
-      <section className="admin-card" aria-labelledby="admin-home-title">
-        <span className="admin-badge">
-          {profile ? t(`roles.${profile.role}`) : t("home.placeholder")}
-        </span>
-        <h1 id="admin-home-title">{t("home.title")}</h1>
-        <p>{t("home.welcome", { name })}</p>
-        {profile && (
-          <p className="admin-muted" style={{ marginBottom: "1.5rem" }}>
-            {t(`home.roleSummary.${roleSummaryKey(capabilities)}`)}
-          </p>
-        )}
-        
-        {/* Quick Actions */}
-        <div style={{ display: "flex", gap: "10px", flexWrap: "wrap", marginTop: "1rem" }}>
-          {capabilities.canManageContent && (
-            <>
-              <Link href="/admin/content/projects/new" className="btn btn-primary btn-sm">
-                {t("overview.actions.newProject")}
-              </Link>
-              <Link href="/admin/content/blog/new" className="btn btn-ghost btn-sm">
-                {t("overview.actions.newPost")}
-              </Link>
-            </>
-          )}
-          {capabilities.canManageInquiries && (
-            <Link href="/admin/inquiries" className="btn btn-ghost btn-sm">
-              {t("overview.actions.viewInquiries")}
-            </Link>
-          )}
-          {capabilities.isAdmin && (
-            <Link href="/admin/settings" className="btn btn-ghost btn-sm">
-              {t("overview.actions.editSettings")}
-            </Link>
-          )}
+    <div className="admin-dashboard">
+      <section className="admin-dashboard-hero" aria-labelledby="admin-home-title">
+        <div>
+          <span className="admin-badge">{profile ? t(`roles.${profile.role}`) : t("home.placeholder")}</span>
+          <h1 id="admin-home-title">{t("home.title")}</h1>
+          <p>{t("home.welcome", { name })}</p>
+          {profile ? <p className="admin-muted">{t(`home.roleSummary.${roleSummaryKey(capabilities)}`)}</p> : null}
+        </div>
+        <div className="admin-hero-actions">
+          <Link className="btn btn-primary btn-sm" href="/">{t("nav.viewSite")}</Link>
+          {capabilities.canManageContent ? <Link className="btn btn-ghost btn-sm" href="/admin/content">{t("overview.actions.manageContent")}</Link> : null}
         </div>
       </section>
 
-      {capabilities.canManageInquiries && (
-        <section className="admin-card">
-          <h2>{t("overview.inquiriesTitle")}</h2>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "1rem", margin: "1.5rem 0" }}>
-            <div style={{ padding: "1.5rem", background: "var(--off)", borderRadius: "var(--r)", border: "1px solid var(--line)" }}>
-              <div style={{ fontSize: "2.5rem", fontWeight: 800, color: "var(--ink)", lineHeight: 1 }}>{totalInquiries}</div>
-              <div style={{ fontSize: "0.9rem", color: "var(--slate)", marginTop: "0.5rem" }}>{t("overview.stats.totalInquiries")}</div>
-            </div>
-            <div style={{ padding: "1.5rem", background: "var(--orange-soft)", borderRadius: "var(--r)", border: "1px solid var(--orange)" }}>
-              <div style={{ fontSize: "2.5rem", fontWeight: 800, color: "var(--orange-d)", lineHeight: 1 }}>{newInquiries}</div>
-              <div style={{ fontSize: "0.9rem", color: "var(--orange-d)", marginTop: "0.5rem", fontWeight: 600 }}>{t("overview.stats.newInquiries")}</div>
-            </div>
+      {capabilities.canManageContent ? (
+        <section className="admin-dashboard-section" aria-labelledby="quick-actions-title">
+          <div className="admin-section-heading">
+            <div><span className="admin-kicker">{t("overview.stats.quickActions")}</span><h2 id="quick-actions-title">{t("overview.actions.createTitle")}</h2></div>
           </div>
-
-          <h3 style={{ marginTop: "2rem", marginBottom: "1rem" }}>{t("overview.stats.latestInquiries")}</h3>
-          {latestInquiries.length > 0 ? (
-            <div className="content-table" style={{ overflowX: "auto" }}>
-              <table style={{ width: "100%", textAlign: "start", borderCollapse: "collapse" }}>
-                <thead>
-                  <tr style={{ borderBottom: "1px solid var(--line-2)", color: "var(--slate-2)", fontSize: "0.85rem" }}>
-                    <th style={{ padding: "12px 16px", fontWeight: 600 }}>{t("overview.table.name")}</th>
-                    <th style={{ padding: "12px 16px", fontWeight: 600 }}>{t("overview.table.service")}</th>
-                    <th style={{ padding: "12px 16px", fontWeight: 600 }}>{t("overview.table.status")}</th>
-                    <th style={{ padding: "12px 16px", fontWeight: 600 }}>{t("overview.table.date")}</th>
-                    <th style={{ padding: "12px 16px" }}></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {latestInquiries.map(inq => (
-                    <tr key={inq.id} style={{ borderBottom: "1px solid var(--line)", transition: "background 0.2s" }}>
-                      <td style={{ padding: "16px", fontWeight: 600, color: "var(--ink)" }}>{inq.name}</td>
-                      <td style={{ padding: "16px", color: "var(--slate)" }}>{inq.service_label}</td>
-                      <td style={{ padding: "16px" }}>
-                        <span className="admin-badge" style={{ background: inq.status === 'new' ? 'var(--orange-soft)' : 'var(--off)', color: inq.status === 'new' ? 'var(--orange-d)' : 'var(--slate)' }}>
-                          {inq.status}
-                        </span>
-                      </td>
-                      <td style={{ padding: "16px", color: "var(--slate)", fontSize: "0.9rem" }}>
-                        {new Date(inq.created_at).toLocaleDateString(locale)}
-                      </td>
-                      <td style={{ padding: "16px", textAlign: "end" }}>
-                        <Link href="/admin/inquiries" className="btn btn-ghost btn-sm" style={{ padding: "6px 12px", fontSize: "0.8rem" }}>
-                          {t("overview.table.view")}
-                        </Link>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          ) : (
-            <p className="admin-muted">{t("overview.stats.empty")}</p>
-          )}
-        </section>
-      )}
-
-      {capabilities.canManageContent && (
-        <section className="admin-card">
-          <h2>{t("overview.contentTitle")}</h2>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: "1rem", marginTop: "1.5rem" }}>
-            {[
-              { key: "projects", label: t("overview.stats.projects"), stats: contentStats.projects },
-              { key: "services", label: t("overview.stats.services"), stats: contentStats.services },
-              { key: "blogPosts", label: t("overview.stats.blogPosts"), stats: contentStats.blogPosts },
-              { key: "testimonials", label: t("overview.stats.testimonials"), stats: contentStats.testimonials },
-            ].map(item => (
-              <div key={item.key} style={{ padding: "1.5rem", background: "var(--white)", borderRadius: "var(--r)", border: "1px solid var(--line)" }}>
-                <div style={{ fontSize: "1.1rem", fontWeight: 700, color: "var(--ink)", marginBottom: "1rem" }}>{item.label}</div>
-                <div style={{ display: "flex", gap: "1.5rem" }}>
-                  <div>
-                    <div style={{ fontSize: "1.8rem", fontWeight: 800, color: "var(--navy)", lineHeight: 1 }}>{item.stats.total}</div>
-                    <div style={{ fontSize: "0.8rem", color: "var(--slate)", marginTop: "0.3rem" }}>{t("overview.stats.total")}</div>
-                  </div>
-                  <div>
-                    <div style={{ fontSize: "1.8rem", fontWeight: 800, color: "var(--orange-d)", lineHeight: 1 }}>{item.stats.published}</div>
-                    <div style={{ fontSize: "0.8rem", color: "var(--slate)", marginTop: "0.3rem" }}>{t("overview.stats.published")}</div>
-                  </div>
-                  <div>
-                    <div style={{ fontSize: "1.8rem", fontWeight: 800, color: "var(--slate-2)", lineHeight: 1 }}>{item.stats.total - item.stats.published}</div>
-                    <div style={{ fontSize: "0.8rem", color: "var(--slate)", marginTop: "0.3rem" }}>{t("overview.stats.draft")}</div>
-                  </div>
-                </div>
-              </div>
+          <div className="admin-quick-grid">
+            {contentDefinitions.map((definition) => (
+              <Link className="admin-quick-action" href={definition.newHref} key={definition.key}>
+                <span aria-hidden="true">＋</span>
+                <strong>{t(`overview.actions.${definition.key}`)}</strong>
+              </Link>
             ))}
           </div>
         </section>
-      )}
+      ) : null}
+
+      {capabilities.canManageInquiries ? (
+        <div className="admin-kpi-grid">
+          <Link className="admin-kpi-card" href="/admin/inquiries">
+            <span>{t("overview.stats.totalInquiries")}</span><strong>{totalInquiries}</strong>
+          </Link>
+          <Link className="admin-kpi-card is-accent" href="/admin/inquiries">
+            <span>{t("overview.stats.newInquiries")}</span><strong>{newInquiries}</strong>
+          </Link>
+        </div>
+      ) : null}
+
+      {capabilities.canManageContent ? (
+        <section className="admin-dashboard-section" aria-labelledby="content-overview-title">
+          <div className="admin-section-heading">
+            <div><span className="admin-kicker">{t("nav.content")}</span><h2 id="content-overview-title">{t("overview.contentTitle")}</h2></div>
+            <Link className="admin-link" href="/admin/content">{t("overview.actions.manageContent")} →</Link>
+          </div>
+          <div className="admin-content-overview-grid">
+            {contentDefinitions.map((definition) => {
+              const stats = contentStats[definition.key];
+              const isPending =
+                (definition.key === "packages" && !packagesAvailable) ||
+                (definition.key === "collections" && !collectionsAvailable);
+              return (
+                <Link className="admin-content-overview-card" href={definition.href} key={definition.key}>
+                  <div className="admin-content-card-head"><h3>{t(`overview.stats.${definition.key}`)}</h3><span>→</span></div>
+                  {isPending ? <p className="admin-migration-note">{t(definition.key === "collections" ? "overview.collectionsPending" : "overview.packagesPending")}</p> : (
+                    <div className="admin-content-numbers">
+                      <span><strong>{stats.total}</strong><small>{t("overview.stats.total")}</small></span>
+                      <span><strong>{stats.published}</strong><small>{t("overview.stats.published")}</small></span>
+                      <span><strong>{stats.total - stats.published}</strong><small>{t("overview.stats.draft")}</small></span>
+                    </div>
+                  )}
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      ) : null}
+
+      {capabilities.canManageInquiries ? (
+        <section className="admin-dashboard-section" aria-labelledby="latest-inquiries-title">
+          <div className="admin-section-heading">
+            <div><span className="admin-kicker">{t("overview.inquiriesTitle")}</span><h2 id="latest-inquiries-title">{t("overview.stats.latestInquiries")}</h2></div>
+            <Link className="admin-link" href="/admin/inquiries">{t("overview.actions.viewInquiries")} →</Link>
+          </div>
+          {latestInquiries.length ? (
+            <div className="content-table-wrap"><table className="content-table admin-inquiry-table">
+              <thead><tr><th>{t("overview.table.name")}</th><th>{t("overview.table.service")}</th><th>{t("overview.table.status")}</th><th>{t("overview.table.date")}</th><th>{t("overview.table.view")}</th></tr></thead>
+              <tbody>{latestInquiries.map((inquiry) => (
+                <tr key={inquiry.id}>
+                  <td><strong>{inquiry.name}</strong></td><td>{inquiry.service_label || "—"}</td>
+                  <td><span className={`admin-badge${inquiry.status === "new" ? " is-new" : ""}`}>{inquiry.status}</span></td>
+                  <td>{new Date(inquiry.created_at).toLocaleDateString(locale)}</td>
+                  <td><Link className="admin-link" href="/admin/inquiries">{t("overview.table.view")}</Link></td>
+                </tr>
+              ))}</tbody>
+            </table></div>
+          ) : <p className="admin-muted">{t("overview.stats.empty")}</p>}
+        </section>
+      ) : null}
     </div>
   );
+}
+
+function isMissingContentTable(errorCode: string | undefined) {
+  return errorCode === "42P01" || errorCode === "PGRST205";
 }

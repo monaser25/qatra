@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { Link } from "@/i18n/navigation";
 
 export const metadata: Metadata = {
-  title: "404 — Page Not Found | Sanad Production",
+  title: "404 — Page Not Found | Qatra",
   robots: {
     index: false,
   },

@@ -1,5 +1,7 @@
 # Architecture
 
+> Historical architecture baseline retained for context. It predates the Supabase, i18n and admin implementation; see [`../PROJECT_STATE.md`](../PROJECT_STATE.md) for current architecture and status.
+
 ## Current Baseline
 
 The app is a Next.js App Router project under `src/app`. It currently renders a static English visitor site with hardcoded page content and client-side UI enhancements. There is no backend, database, auth, storage, or i18n layer yet.

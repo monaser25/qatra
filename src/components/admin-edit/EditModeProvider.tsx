@@ -21,7 +21,7 @@ type EditModeContextValue = {
   setEditMode: (value: boolean) => void;
 };
 
-const STORAGE_KEY = "sanad:inline-edit-mode";
+const STORAGE_KEY = "qatra:inline-edit-mode";
 
 const fallbackContext: EditModeContextValue = {
   ready: false,
@@ -81,8 +81,7 @@ export function EditModeProvider({ children }: EditModeProviderProps) {
         const isActive = profile?.is_active === true;
         const role = profile?.role;
         const nextCanEditSettings = isActive && role === "admin";
-        const nextCanEditContent =
-          isActive && (role === "admin" || role === "editor");
+        const nextCanEditContent = isActive && role === "admin";
 
         if (mounted) {
           setCanEditSettings(nextCanEditSettings);

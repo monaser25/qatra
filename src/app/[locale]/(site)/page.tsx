@@ -8,13 +8,23 @@ import { Testimonials, type TestimonialCarouselItem } from "@/components/Testimo
 import { FullContactForm } from "@/components/FullContactForm";
 import AddProjectSlot from "@/components/admin-edit/AddProjectSlot";
 import { Editable } from "@/components/admin-edit/Editable";
+import { InlineContentTools } from "@/components/admin-edit/InlineContentTools";
+import { PricingCards } from "@/components/PricingCards";
 import { pickLocalized } from "@/lib/public/i18n-content";
+import { safeCounter } from "@/lib/public/counters";
+import { localizedPricingPackages } from "@/lib/public/pricing";
+import { serviceCategoryToPortfolioFilter } from "@/lib/public/service-filter";
 import {
+  getPublishedCollections,
+  getPublishedPackages,
   getPublishedProjects,
+  getPublishedServices,
   getPublishedTestimonials,
+  type PublishedCollection,
   type PublishedProject,
+  type PublishedService,
 } from "@/lib/public/queries";
-import { getPublicMarketing } from "@/lib/public/settings";
+import { getPublicContact, getPublicMarketing } from "@/lib/public/settings";
 import {
   updateMarqueeInline,
   updateHomeStatInline,
@@ -60,16 +70,27 @@ export default async function Home({
   const t = await getTranslations("Home");
   const tAdmin = await getTranslations("Admin.inlineEdit");
   const featuredProjects = (await getPublishedProjects()).slice(0, 3);
+  const clientStories = await getPublishedCollections();
+  const featuredServices = (await getPublishedServices()).slice(0, 4);
+  const pricingPackages = localizedPricingPackages(
+    locale,
+    await getPublishedPackages(),
+  );
   const testimonials = (await getPublishedTestimonials()).map((item): TestimonialCarouselItem => ({
+    id: item.id,
     quote: pickLocalized(locale, item.quote_en, item.quote_ar),
     clientName: item.client_name,
     clientTitle: pickLocalized(locale, item.client_title_en, item.client_title_ar),
     companyName: item.company_name ?? "",
     rating: item.rating,
+    avatarUrl: item.avatar_url,
   }));
-  const marketing = await getPublicMarketing();
+  const [marketing, contact] = await Promise.all([
+    getPublicMarketing(),
+    getPublicContact(),
+  ]);
 
-  async function handleMarqueeSave(v: Record<string, string>) {
+  async function saveMarquee(v: Record<string, string>) {
     "use server";
     return updateMarqueeInline({
       marquee_en: v.marquee_en,
@@ -77,7 +98,7 @@ export default async function Home({
     });
   }
 
-  async function handleHomeStatSave(
+  async function saveHomeStat(
     group: "stats" | "heroMeta",
     index: number,
     v: Record<string, string>,
@@ -164,8 +185,9 @@ export default async function Home({
             <div className="hero-meta reveal d4">
               {heroMetaDefaults.map((def, i) => {
                 const s = marketing.stats.heroMeta[i];
-                const val  = s?.value  || def.value;
-                const suf  = s?.suffix ?? def.suffix;
+                const counter = safeCounter(s?.value, s?.suffix, def.value, def.suffix);
+                const val = counter.value;
+                const suf = counter.suffix;
                 const lbl  = (locale === "ar" ? s?.label_ar : s?.label_en) || t(def.labelKey);
                 return (
                   <Editable
@@ -178,7 +200,7 @@ export default async function Home({
                       { name: "label_en", label: tAdmin("stat.labelEn"), value: s?.label_en ?? "", dir: "ltr" },
                       { name: "label_ar", label: tAdmin("stat.labelAr"), value: s?.label_ar ?? "", dir: "rtl" },
                     ]}
-                    onSave={handleHomeStatSave.bind(null, "heroMeta", i)}
+                    onSave={saveHomeStat.bind(null, "heroMeta", i)}
                     render={
                       <div className="m">
                         <b>{val}{suf}</b>
@@ -264,7 +286,7 @@ export default async function Home({
             multiline: true,
           },
         ]}
-        onSave={handleMarqueeSave}
+        onSave={saveMarquee}
         render={
           <div className="marquee" aria-hidden="true">
             <div className="marquee-track" id="marquee">
@@ -308,86 +330,19 @@ export default async function Home({
               </span>
             </Link>
           </div>
-          <div className="svc-grid">
-            <Link href="/services" className="svc-card reveal d1">
-              <span className="svc-num">01</span>
-              <div className="svc-ico">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-                  <rect x="6" y="2" width="12" height="20" rx="3" />
-                  <path d="M10 18h4" />
-                </svg>
-              </div>
-              <h3>{t("services.items.appDesign.title")}</h3>
-              <p>
-                {t("services.items.appDesign.description")}
-              </p>
-              <span className="svc-more">
-                {t("common.learnMore")}{" "}
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
-                  <path d="M5 12h14M13 6l6 6-6 6" />
-                </svg>
-              </span>
-            </Link>
-            <Link href="/services" className="svc-card reveal d2">
-              <span className="svc-num">02</span>
-              <div className="svc-ico">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-                  <rect x="2" y="4" width="20" height="16" rx="2" />
-                  <path d="M2 9h20M6 6.5h.01M9 6.5h.01" />
-                </svg>
-              </div>
-              <h3>{t("services.items.webDesign.title")}</h3>
-              <p>
-                {t("services.items.webDesign.description")}
-              </p>
-              <span className="svc-more">
-                {t("common.learnMore")}{" "}
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
-                  <path d="M5 12h14M13 6l6 6-6 6" />
-                </svg>
-              </span>
-            </Link>
-            <Link href="/services" className="svc-card reveal d3">
-              <span className="svc-num">03</span>
-              <div className="svc-ico">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-                  <circle cx="18" cy="5" r="3" />
-                  <circle cx="6" cy="12" r="3" />
-                  <circle cx="18" cy="19" r="3" />
-                  <path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4" />
-                </svg>
-              </div>
-              <h3>{t("services.items.socialMedia.title")}</h3>
-              <p>
-                {t("services.items.socialMedia.description")}
-              </p>
-              <span className="svc-more">
-                {t("common.learnMore")}{" "}
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
-                  <path d="M5 12h14M13 6l6 6-6 6" />
-                </svg>
-              </span>
-            </Link>
-            <Link href="/services" className="svc-card reveal d4">
-              <span className="svc-num">04</span>
-              <div className="svc-ico">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-                  <path d="M3 12l4-4 4 4 4-6 6 8" />
-                  <path d="M3 20h18" />
-                </svg>
-              </div>
-              <h3>{t("services.items.marketingStrategy.title")}</h3>
-              <p>
-                {t("services.items.marketingStrategy.description")}
-              </p>
-              <span className="svc-more">
-                {t("common.learnMore")}{" "}
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
-                  <path d="M5 12h14M13 6l6 6-6 6" />
-                </svg>
-              </span>
-            </Link>
-          </div>
+          {featuredServices.length ? (
+            <div className="svc-grid">
+              {featuredServices.map((service, index) => (
+                <HomeServiceCard
+                  delay={index + 1}
+                  key={service.id}
+                  viewProjects={t("common.viewProjects")}
+                  locale={locale}
+                  service={service}
+                />
+              ))}
+            </div>
+          ) : null}
         </div>
       </section>
 
@@ -397,8 +352,9 @@ export default async function Home({
           <div className="stats-grid">
             {statDefaults.map((def, i) => {
               const s   = marketing.stats.stats[i];
-              const val = s?.value  || def.value;
-              const suf = s?.suffix ?? def.suffix;
+              const counter = safeCounter(s?.value, s?.suffix, def.value, def.suffix);
+              const val = counter.value;
+              const suf = counter.suffix;
               const lbl = (locale === "ar" ? s?.label_ar : s?.label_en) || t(def.labelKey);
               return (
                 <Editable
@@ -411,10 +367,10 @@ export default async function Home({
                     { name: "label_en", label: tAdmin("stat.labelEn"), value: s?.label_en ?? "", dir: "ltr" },
                     { name: "label_ar", label: tAdmin("stat.labelAr"), value: s?.label_ar ?? "", dir: "rtl" },
                   ]}
-                  onSave={handleHomeStatSave.bind(null, "stats", i)}
+                  onSave={saveHomeStat.bind(null, "stats", i)}
                   render={
                     <div className={`stat reveal d${i + 1}`}>
-                      <div className="num" data-count={val} data-suffix={suf}>0</div>
+                      <div className="num" data-count={val} data-suffix={suf}>{val}{suf}</div>
                       <div className="lbl">{lbl}</div>
                     </div>
                   }
@@ -470,6 +426,38 @@ export default async function Home({
           </div>
         </div>
       </section>
+
+      {clientStories.length > 0 && (
+        <section className="pad client-stories bg-off" data-screen-label="Client Stories">
+          <div className="wrap">
+            <div className="sec-head reveal">
+              <div>
+                <span className="eyebrow">{t("stories.eyebrow")}</span>
+                <h2>
+                  {t.rich("stories.title", {
+                    accent: orangeItalic,
+                  })}
+                </h2>
+              </div>
+              <p style={{ maxWidth: "38ch" }}>{t("stories.description")}</p>
+            </div>
+            <div className="client-story-grid">
+              {clientStories.map((story, index) => (
+                <ClientStoryCard
+                  key={story.id}
+                  locale={locale}
+                  story={story}
+                  index={index}
+                  projectLabel={t("stories.projectCount", {
+                    count: story.linkedProjects.length,
+                  })}
+                  viewLabel={t("stories.view")}
+                />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* ===== PROCESS ===== */}
       <section className="pad proc bg-off" data-screen-label="Process">
@@ -546,6 +534,7 @@ export default async function Home({
       {/* ===== PRICING PREVIEW ===== */}
       <section className="pad bg-off" data-screen-label="Pricing">
         <div className="wrap">
+          <InlineContentTools entity="packages" />
           <div className="sec-head center reveal">
             <span className="eyebrow">{t("pricing.eyebrow")}</span>
             <h2>
@@ -554,126 +543,21 @@ export default async function Home({
               })}
             </h2>
           </div>
-          <div className="price-grid">
-            <div className="price-card reveal d1">
-              <h3>{t("pricing.cards.starter.name")}</h3>
-              <p className="desc">
-                {t("pricing.cards.starter.description")}
-              </p>
-              <div className="price-amt">
-                <span className="v">$2.4k</span>
-                <span className="per">{t("pricing.periods.project")}</span>
-              </div>
-              <ul className="price-feats">
-                <li>
-                  <span className="ck">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
-                      <path d="M5 12l5 5L20 7" />
-                    </svg>
-                  </span>
-                  {t("pricing.cards.starter.features.logo")}
-                </li>
-                <li>
-                  <span className="ck">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
-                      <path d="M5 12l5 5L20 7" />
-                    </svg>
-                  </span>
-                  {t("pricing.cards.starter.features.system")}
-                </li>
-                <li>
-                  <span className="ck">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
-                      <path d="M5 12l5 5L20 7" />
-                    </svg>
-                  </span>
-                  {t("pricing.cards.starter.features.website")}
-                </li>
-              </ul>
-              <Link href="/pricing" className="btn btn-ghost">
-                {t("pricing.viewPlan")}
+          {pricingPackages.length > 0 ? (
+            <PricingCards
+              ctaLabel={t("pricing.viewPlan")}
+              featureLimit={3}
+              packages={pricingPackages}
+              scopeLabel={t("pricing.scopeLabel")}
+            />
+          ) : (
+            <div className="content-empty reveal">
+              <p>{t("pricing.empty")}</p>
+              <Link className="btn btn-ghost btn-sm" href="/contact">
+                {t("pricing.custom.link")}
               </Link>
             </div>
-            <div className="price-card pop reveal d2">
-              <span className="price-badge">{t("pricing.cards.growth.badge")}</span>
-              <h3>{t("pricing.cards.growth.name")}</h3>
-              <p className="desc">
-                {t("pricing.cards.growth.description")}
-              </p>
-              <div className="price-amt">
-                <span className="v">$6.8k</span>
-                <span className="per">{t("pricing.periods.project")}</span>
-              </div>
-              <ul className="price-feats">
-                <li>
-                  <span className="ck">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
-                      <path d="M5 12l5 5L20 7" />
-                    </svg>
-                  </span>
-                  {t("pricing.cards.growth.features.starter")}
-                </li>
-                <li>
-                  <span className="ck">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
-                      <path d="M5 12l5 5L20 7" />
-                    </svg>
-                  </span>
-                  {t("pricing.cards.growth.features.siteOrApp")}
-                </li>
-                <li>
-                  <span className="ck">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
-                      <path d="M5 12l5 5L20 7" />
-                    </svg>
-                  </span>
-                  {t("pricing.cards.growth.features.social")}
-                </li>
-              </ul>
-              <Link href="/pricing" className="btn btn-primary">
-                {t("pricing.viewPlan")}
-              </Link>
-            </div>
-            <div className="price-card reveal d3">
-              <h3>{t("pricing.cards.scale.name")}</h3>
-              <p className="desc">
-                {t("pricing.cards.scale.description")}
-              </p>
-              <div className="price-amt">
-                <span className="v">$12k</span>
-                <span className="per">{t("pricing.periods.month")}</span>
-              </div>
-              <ul className="price-feats">
-                <li>
-                  <span className="ck">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
-                      <path d="M5 12l5 5L20 7" />
-                    </svg>
-                  </span>
-                  {t("pricing.cards.scale.features.growth")}
-                </li>
-                <li>
-                  <span className="ck">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
-                      <path d="M5 12l5 5L20 7" />
-                    </svg>
-                  </span>
-                  {t("pricing.cards.scale.features.team")}
-                </li>
-                <li>
-                  <span className="ck">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
-                      <path d="M5 12l5 5L20 7" />
-                    </svg>
-                  </span>
-                  {t("pricing.cards.scale.features.content")}
-                </li>
-              </ul>
-              <Link href="/pricing" className="btn btn-ghost">
-                {t("pricing.viewPlan")}
-              </Link>
-            </div>
-          </div>
+          )}
           <p className="price-note reveal">
             {t("pricing.custom.prefix")}{" "}
             <Link href="/contact">{t("pricing.custom.link")}</Link>
@@ -695,19 +579,19 @@ export default async function Home({
               {t("cta.description")}
             </p>
             <div className="contact-chips">
-              <Link href="/contact" className="cc-chip">
+              {contact.phone ? <a href={`tel:${contact.phone}`} className="cc-chip">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
                   <path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3 19.5 19.5 0 01-6-6 19.8 19.8 0 01-3.1-8.7A2 2 0 014.1 2h3a2 2 0 012 1.7c.1 1 .4 1.9.7 2.8a2 2 0 01-.5 2.1L8.1 9.9a16 16 0 006 6l1.3-1.2a2 2 0 012.1-.5c.9.3 1.8.6 2.8.7a2 2 0 011.7 2z" />
                 </svg>{" "}
                 {t("cta.channels.call")}
-              </Link>
-              <a href="https://wa.me/14155550148" className="cc-chip wa">
+              </a> : null}
+              {contact.whatsapp ? <a href={whatsAppHref(contact.whatsapp)} className="cc-chip wa" rel="noreferrer noopener" target="_blank">
                 <svg viewBox="0 0 24 24" fill="currentColor">
                   <path d="M.1 24l1.7-6.2A11.9 11.9 0 1112 24a11.8 11.8 0 01-5.7-1.5L.1 24zM6.6 20l.4.2a9.9 9.9 0 005 1.4 9.9 9.9 0 10-9.9-9.9 9.9 9.9 0 001.5 5.2l.3.4-1 3.6 3.6-.9zm11.4-5.5c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.5.2-.6.8-.8 1-.3.2-.5 0a8 8 0 01-2.4-1.5 9 9 0 01-1.6-2c-.2-.3 0-.4.1-.6l.4-.4.3-.5a.5.5 0 000-.5l-.8-1.9c-.2-.5-.4-.4-.5-.4h-.5a.9.9 0 00-.7.3 2.8 2.8 0 00-.9 2.1A4.9 4.9 0 009 12.3a11 11 0 004.2 3.7c2 .9 2 .6 2.4.5a2.5 2.5 0 001.6-1.1 2 2 0 00.2-1.1c-.1-.2-.3-.2-.5-.3z" />
                 </svg>{" "}
                 {t("cta.channels.whatsapp")}
-              </a>
-              <a href="mailto:hello@sanadproduction.com" className="cc-chip">
+              </a> : null}
+              <a href={`mailto:${contact.email || "hello@qatra.agency"}`} className="cc-chip">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
                   <rect x="2" y="4" width="20" height="16" rx="2" />
                   <path d="M22 6l-10 7L2 6" />
@@ -720,6 +604,79 @@ export default async function Home({
         </div>
       </section>
     </main>
+  );
+}
+
+function HomeServiceCard({
+  delay,
+  viewProjects,
+  locale,
+  service,
+}: Readonly<{
+  delay: number;
+  viewProjects: string;
+  locale: string;
+  service: PublishedService;
+}>) {
+  const title = pickLocalized(locale, service.title_en, service.title_ar);
+  const summary = pickLocalized(locale, service.summary_en, service.summary_ar);
+
+  return (
+    <Link
+      className={`svc-card reveal d${Math.min(delay, 4)}`}
+      href={`/portfolio?service=${serviceCategoryToPortfolioFilter(service.category) ?? "all"}`}
+    >
+      <span className="svc-num">{String(delay).padStart(2, "0")}</span>
+      <div className="svc-ico">
+        <ServiceGlyph category={service.category} />
+      </div>
+      <h3>{title}</h3>
+      <p>{summary}</p>
+      <span className="svc-more">
+        {viewProjects}{" "}
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
+          <path d="M5 12h14M13 6l6 6-6 6" />
+        </svg>
+      </span>
+    </Link>
+  );
+}
+
+function ServiceGlyph({ category }: Readonly<{ category: PublishedService["category"] }>) {
+  if (category === "mobile") {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+        <rect x="6" y="2" width="12" height="20" rx="3" />
+        <path d="M10 18h4" />
+      </svg>
+    );
+  }
+
+  if (["web", "ecommerce", "landing_page", "redesign"].includes(category)) {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+        <rect x="2" y="4" width="20" height="16" rx="2" />
+        <path d="M2 9h20M6 6.5h.01M9 6.5h.01" />
+      </svg>
+    );
+  }
+
+  if (category === "social") {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+        <circle cx="18" cy="5" r="3" />
+        <circle cx="6" cy="12" r="3" />
+        <circle cx="18" cy="19" r="3" />
+        <path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4" />
+      </svg>
+    );
+  }
+
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+      <path d="M12 2c-3.8 5.2-6.8 9-6.8 13.1A6.8 6.8 0 0 0 12 22a6.8 6.8 0 0 0 6.8-6.9C18.8 11 15.8 7.2 12 2Z" />
+      <path d="M8.5 17c1.2 1.1 2.4 1.6 3.8 1.6" />
+    </svg>
   );
 }
 
@@ -797,6 +754,71 @@ function FeaturedProjectCard({
   );
 }
 
+function ClientStoryCard({
+  index,
+  locale,
+  projectLabel,
+  story,
+  viewLabel,
+}: Readonly<{
+  index: number;
+  locale: string;
+  projectLabel: string;
+  story: PublishedCollection;
+  viewLabel: string;
+}>) {
+  const title = pickLocalized(locale, story.title_en, story.title_ar);
+  const summary = pickLocalized(locale, story.summary_en, story.summary_ar);
+  const eyebrow = pickLocalized(locale, story.eyebrow_en, story.eyebrow_ar) || story.client_name || "Qatra";
+  const firstProjectCover = story.linkedProjects.find((project) => project.cover)?.cover;
+  const coverUrl = story.cover_url || firstProjectCover?.url;
+  const coverAlt =
+    pickLocalized(locale, story.cover_alt_en, story.cover_alt_ar) ||
+    (firstProjectCover
+      ? pickLocalized(locale, firstProjectCover.alt_en, firstProjectCover.alt_ar)
+      : "") ||
+    title;
+  const disciplines = [
+    ...new Set(
+      story.linkedProjects.flatMap((project) =>
+        project.serviceTitles.map((service) =>
+          pickLocalized(locale, service.title_en, service.title_ar),
+        ),
+      ),
+    ),
+  ].filter(Boolean).slice(0, 5);
+
+  return (
+    <Link className={`client-story-card reveal d${Math.min(index + 1, 4)}`} href={`/stories/${story.slug}`}>
+      <div className="client-story-media">
+        {coverUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img alt={coverAlt} loading="lazy" src={coverUrl} />
+        ) : (
+          <div className="client-story-placeholder" aria-hidden="true">
+            <span>Q</span>
+          </div>
+        )}
+      </div>
+      <div className="client-story-copy">
+        <div className="client-story-meta">
+          <span>{eyebrow}</span>
+          <span>{story.year || projectLabel}</span>
+        </div>
+        <h3>{title}</h3>
+        <p>{summary}</p>
+        <div className="client-story-disciplines">
+          {disciplines.map((discipline) => <span key={discipline}>{discipline}</span>)}
+        </div>
+        <div className="client-story-action">
+          <span>{projectLabel}</span>
+          <strong>{viewLabel} ↗</strong>
+        </div>
+      </div>
+    </Link>
+  );
+}
+
 const portfolioCategories = new Set([
   "branding",
   "web",
@@ -809,4 +831,9 @@ const portfolioCategories = new Set([
 
 function isPortfolioCategory(category: string) {
   return portfolioCategories.has(category);
+}
+
+function whatsAppHref(value: string) {
+  if (value.startsWith("https://")) return value;
+  return `https://wa.me/${value.replace(/[^\d]/g, "")}`;
 }

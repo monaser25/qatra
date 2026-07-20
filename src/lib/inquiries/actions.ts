@@ -582,7 +582,7 @@ export async function exportInquiriesCsv(): Promise<ExportInquiriesResult> {
       csvContent += line + "\r\n";
     }
 
-    const filename = `sanad-inquiries-${new Date().toISOString().slice(0, 10)}.csv`;
+    const filename = `qatra-inquiries-${new Date().toISOString().slice(0, 10)}.csv`;
     return { ok: true, filename, csv: csvContent };
   } catch (err) {
     console.error("[exportInquiriesCsv] Unexpected error:", err);
