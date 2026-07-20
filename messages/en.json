@@ -140,6 +140,8 @@
       "title": "Brands we've <accent>shaped</accent>",
       "description": "A look at recent identity, product and growth work. Hover to preview — click to open the full case study.",
       "cta": "View All Projects",
+      "addProject": "Add project",
+      "addProjectHint": "Create a case study",
       "tags": {
         "appDesign": "App Design",
         "webDesign": "Web Design",
@@ -1614,6 +1616,16 @@
       "cancel": "Cancel",
       "saved": "Saved",
       "error": "Couldn't save. Try again.",
+      "editMarquee": "Edit marquee",
+      "editNumber": "Edit number",
+      "stat": {
+        "value": "Number",
+        "suffix": "Suffix",
+        "labelEn": "Label (EN)",
+        "labelAr": "Label (AR)",
+        "marqueeEn": "Marquee items (EN, one per line)",
+        "marqueeAr": "Marquee items (AR, one per line)"
+      },
       "add": {
         "title": "Add title",
         "subtitle": "Add subtitle",

@@ -165,3 +165,155 @@ export async function updateMarketingSettings(
 
   return { status: "success", messageKey: "Admin.settings.success" };
 }
+
+// ─── Inline edit helpers (return Editable-compatible shape) ──────────────────
+
+type InlineResult = { ok: true } | { ok: false; error: string };
+
+export async function updateMarqueeInline(values: {
+  marquee_en: string;
+  marquee_ar: string;
+}): Promise<InlineResult> {
+  const { profile, capabilities } = await getCurrentProfileWithCapabilities();
+  if (!profile || !capabilities.isAdmin) {
+    return { ok: false, error: "Admin.settings.errors.notAuthorized" };
+  }
+
+  const enLines = values.marquee_en.split("\n").map((l) => l.trim());
+  const arLines = values.marquee_ar.split("\n").map((l) => l.trim());
+  const maxLen = Math.max(enLines.length, arLines.length);
+
+  const marqueeArr: { en: string; ar: string }[] = [];
+  for (let i = 0; i < maxLen; i++) {
+    const en = enLines[i] || "";
+    const ar = arLines[i] || "";
+    if (!en && !ar) continue;
+    marqueeArr.push({ en: en || ar, ar: ar || en });
+  }
+
+  try {
+    const supabase = await createClient();
+    const { error } = await supabase
+      .from("site_settings")
+      .upsert(
+        {
+          key: "public_marquee",
+          value: marqueeArr as unknown as Json,
+          updated_by: profile.id,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: "key" },
+      );
+
+    if (error) {
+      console.error("[updateMarqueeInline] DB error:", error.code, error.message);
+      return { ok: false, error: "Admin.settings.errors.database" };
+    }
+  } catch (err) {
+    console.error("[updateMarqueeInline] Unexpected error:", err);
+    return { ok: false, error: "Admin.settings.errors.database" };
+  }
+
+  for (const locale of routing.locales) {
+    revalidatePath(`/${locale}`);
+  }
+
+  return { ok: true };
+}
+
+type StatItemRaw = {
+  value: string;
+  suffix: string;
+  label_en: string | null;
+  label_ar: string | null;
+};
+
+type PublicStatsRaw = {
+  stats: StatItemRaw[];
+  heroMeta: StatItemRaw[];
+};
+
+export async function updateHomeStatInline(
+  group: "stats" | "heroMeta",
+  index: number,
+  values: { value: string; suffix: string; label_en: string; label_ar: string },
+): Promise<InlineResult> {
+  const { profile, capabilities } = await getCurrentProfileWithCapabilities();
+  if (!profile || !capabilities.isAdmin) {
+    return { ok: false, error: "Admin.settings.errors.notAuthorized" };
+  }
+
+  // Validate group and index
+  if (group !== "stats" && group !== "heroMeta") {
+    return { ok: false, error: "Admin.inlineEdit.error" };
+  }
+  if (!Number.isInteger(index) || index < 0 || index >= 12) {
+    return { ok: false, error: "Admin.inlineEdit.error" };
+  }
+
+  const emptyItem: StatItemRaw = { value: "", suffix: "", label_en: null, label_ar: null };
+
+  try {
+    const supabase = await createClient();
+
+    // Read current value
+    const { data: existing, error: readError } = await supabase
+      .from("site_settings")
+      .select("value")
+      .eq("key", "public_stats")
+      .maybeSingle();
+
+    if (readError) {
+      console.error("[updateHomeStatInline] Read error:", readError.code, readError.message);
+      return { ok: false, error: "Admin.settings.errors.database" };
+    }
+
+    const currentRaw = (existing?.value as PublicStatsRaw | null) ?? { stats: [], heroMeta: [] };
+    const currentStats: StatItemRaw[] = Array.isArray(currentRaw.stats) ? currentRaw.stats : [];
+    const currentHeroMeta: StatItemRaw[] = Array.isArray(currentRaw.heroMeta) ? currentRaw.heroMeta : [];
+
+    // Pad the target group up to index
+    const targetArr = group === "stats" ? [...currentStats] : [...currentHeroMeta];
+    while (targetArr.length <= index) {
+      targetArr.push({ ...emptyItem });
+    }
+
+    targetArr[index] = {
+      value: values.value.trim(),
+      suffix: values.suffix.trim(),
+      label_en: values.label_en.trim() || null,
+      label_ar: values.label_ar.trim() || null,
+    };
+
+    const newValue: PublicStatsRaw = {
+      stats: group === "stats" ? targetArr : currentStats,
+      heroMeta: group === "heroMeta" ? targetArr : currentHeroMeta,
+    };
+
+    const { error: writeError } = await supabase
+      .from("site_settings")
+      .upsert(
+        {
+          key: "public_stats",
+          value: newValue as unknown as Json,
+          updated_by: profile.id,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: "key" },
+      );
+
+    if (writeError) {
+      console.error("[updateHomeStatInline] Write error:", writeError.code, writeError.message);
+      return { ok: false, error: "Admin.settings.errors.database" };
+    }
+  } catch (err) {
+    console.error("[updateHomeStatInline] Unexpected error:", err);
+    return { ok: false, error: "Admin.settings.errors.database" };
+  }
+
+  for (const locale of routing.locales) {
+    revalidatePath(`/${locale}`);
+  }
+
+  return { ok: true };
+}

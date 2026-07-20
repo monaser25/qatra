@@ -88,7 +88,14 @@ export type PublicHero = {
   cta_label_en: string | null; cta_label_ar: string | null;
 };
 export type MarqueeItem = { en: string; ar: string };
-export type PublicMarketing = { hero: PublicHero; marquee: MarqueeItem[] };
+export type StatItem = {
+  value: string;
+  suffix: string;
+  label_en: string | null;
+  label_ar: string | null;
+};
+export type PublicStats = { stats: StatItem[]; heroMeta: StatItem[] };
+export type PublicMarketing = { hero: PublicHero; marquee: MarqueeItem[]; stats: PublicStats };
 
 const DEFAULT_MARKETING: PublicMarketing = {
   hero: {
@@ -98,6 +105,7 @@ const DEFAULT_MARKETING: PublicMarketing = {
     cta_label_en: null, cta_label_ar: null,
   },
   marquee: [],
+  stats: { stats: [], heroMeta: [] },
 };
 
 export const getPublicMarketing = unstable_cache(
@@ -119,6 +127,7 @@ export const getPublicMarketing = unstable_cache(
       const raw = data as {
         hero?: Record<string, unknown>;
         marquee?: unknown[];
+        stats?: Record<string, unknown>;
       };
       
       const rawHero = raw.hero || {};
@@ -141,7 +150,25 @@ export const getPublicMarketing = unstable_cache(
           .map((item) => ({ en: item.en as string, ar: item.ar as string }));
       }
 
-      return { hero, marquee };
+      const parseStatArray = (arr: unknown): StatItem[] => {
+        if (!Array.isArray(arr)) return [];
+        return arr
+          .filter((item): item is Record<string, unknown> => typeof item === "object" && item !== null)
+          .map((item) => ({
+            value: typeof item.value === "string" ? item.value : "",
+            suffix: typeof item.suffix === "string" ? item.suffix : "",
+            label_en: typeof item.label_en === "string" ? item.label_en : null,
+            label_ar: typeof item.label_ar === "string" ? item.label_ar : null,
+          }));
+      };
+
+      const rawStats = raw.stats || {};
+      const stats: PublicStats = {
+        stats: parseStatArray(rawStats.stats),
+        heroMeta: parseStatArray(rawStats.heroMeta),
+      };
+
+      return { hero, marquee, stats };
     } catch {
       return DEFAULT_MARKETING;
     }
