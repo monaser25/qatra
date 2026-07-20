@@ -1633,6 +1633,23 @@
         "githubLink": "Add GitHub link",
         "appStoreLink": "Add App Store link",
         "playStoreLink": "Add Google Play link"
+      },
+      "media": {
+        "addCover": "Add cover",
+        "changeCover": "Change cover",
+        "removeCover": "Remove",
+        "addImage": "Add image",
+        "setCover": "Set as cover",
+        "deleteImage": "Delete image",
+        "coverHint": "Recommended 1600×1000 - cropped to fit",
+        "galleryHint": "Squares 1080×1080, wide slots 1600×700 - cropped to fit",
+        "uploading": "Uploading…",
+        "removing": "Removing…",
+        "updating": "Updating…",
+        "confirmDelete": "Delete this media item?",
+        "error": "Couldn't update media. Try again.",
+        "cancel": "Cancel",
+        "confirm": "Confirm"
       }
     },
     "settings": {

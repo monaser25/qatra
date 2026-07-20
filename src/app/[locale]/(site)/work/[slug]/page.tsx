@@ -6,6 +6,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { buildAlternates } from "@/i18n/metadata";
 import { Link } from "@/i18n/navigation";
 import { Editable, EditableGroup, type EditableField } from "@/components/admin-edit/Editable";
+import { InlineCover, InlineGallery } from "@/components/admin-edit/InlineMedia";
 import { JsonLd } from "@/components/JsonLd";
 import { updateProjectInline } from "@/lib/content/actions";
 import { pickLocalized, pickLocalizedList } from "@/lib/public/i18n-content";
@@ -273,20 +274,12 @@ export default async function WorkDetailPage({ params }: Props) {
             }
           />
           <div className="cs-cover">
-            {cover ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={cover.url}
-                alt={pickLocalized(locale, cover.alt_en, cover.alt_ar) || title}
-                style={{ width: "100%", borderRadius: "var(--r-lg) var(--r-lg) 0 0", display: "block", objectFit: "cover" }}
-              />
-            ) : (
-              <div className="ph" style={{ borderRadius: "var(--r-lg) var(--r-lg) 0 0" }}>
-                <div className="ph-label">
-                  <b>{title}</b>
-                </div>
-              </div>
-            )}
+            <InlineCover
+              projectId={projectId}
+              slug={projectSlug}
+              cover={cover}
+              title={title}
+            />
           </div>
         </div>
       </header>
@@ -512,52 +505,12 @@ export default async function WorkDetailPage({ params }: Props) {
               }
             />
             {solution ? (
-              <div className="cs-gallery reveal">
-                {gallery.length > 0 ? (
-                  gallery.map((item, i) => {
-                    const alt = pickLocalized(locale, item.alt_en, item.alt_ar) || title;
-                    const isFullWidth = i % 3 === 2;
-                    const aspectRatio = isFullWidth ? "16/7" : "1/1";
-                    const extraClass = isFullWidth ? "full" : undefined;
-                    if (item.type === "video") {
-                      return (
-                        <video
-                          key={i}
-                          src={item.url}
-                          style={{ width: "100%", aspectRatio, objectFit: "cover" }}
-                          controls
-                          preload="metadata"
-                          className={extraClass}
-                          aria-label={alt}
-                        />
-                      );
-                    }
-                    return (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        key={i}
-                        src={item.url}
-                        alt={alt}
-                        style={{ width: "100%", aspectRatio, objectFit: "cover" }}
-                        loading="lazy"
-                        className={extraClass}
-                      />
-                    );
-                  })
-                ) : (
-                  <>
-                    <div className="ph" style={{ aspectRatio: "1/1" }}>
-                      <div className="ph-label"><b>{title}</b></div>
-                    </div>
-                    <div className="ph" style={{ aspectRatio: "1/1" }}>
-                      <div className="ph-label"><b>{title}</b></div>
-                    </div>
-                    <div className="ph full" style={{ aspectRatio: "16/7" }}>
-                      <div className="ph-label"><b>{title}</b></div>
-                    </div>
-                  </>
-                )}
-              </div>
+              <InlineGallery
+                projectId={projectId}
+                slug={projectSlug}
+                title={title}
+                items={gallery}
+              />
             ) : null}
           </div>
         </section>
