@@ -1742,6 +1742,23 @@
         "githubLink": "إضافة رابط GitHub",
         "appStoreLink": "إضافة رابط App Store",
         "playStoreLink": "إضافة رابط Google Play"
+      },
+      "media": {
+        "addCover": "إضافة غلاف",
+        "changeCover": "تغيير الغلاف",
+        "removeCover": "إزالة",
+        "addImage": "إضافة صورة",
+        "setCover": "تعيينه كغلاف",
+        "deleteImage": "حذف الصورة",
+        "coverHint": "المقاس المقترح 1600×1200 — سيتم القص لملاءمة المساحة",
+        "galleryHint": "المربع 1200×1200 والعريض 1600×700 والفيديو 1920×1080 — سيتم القص لملاءمة المساحة",
+        "uploading": "جارٍ الرفع…",
+        "removing": "جارٍ الحذف…",
+        "updating": "جارٍ التحديث…",
+        "confirmDelete": "هل تريد حذف هذا الملف؟",
+        "error": "تعذّر تحديث الوسائط. حاول مرة أخرى.",
+        "cancel": "إلغاء",
+        "confirm": "تأكيد"
       }
     },
     "settings": {

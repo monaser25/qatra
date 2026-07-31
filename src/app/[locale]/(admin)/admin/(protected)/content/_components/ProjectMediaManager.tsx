@@ -4,6 +4,7 @@ import { useActionState, startTransition, useEffect, useRef, useState } from "re
 import { useTranslations } from "next-intl";
 
 import { useRouter } from "@/i18n/navigation";
+import { browserMediaDimensions } from "@/lib/content/media-browser";
 import {
   PROJECT_MEDIA_PRESETS,
   dimensionsMatchPreset,
@@ -670,45 +671,4 @@ function mediaDimensionLabel(mediaItem: MediaItem, legacyLabel: string) {
   return mediaItem.width && mediaItem.height
     ? `${mediaItem.width} × ${mediaItem.height}px`
     : legacyLabel;
-}
-
-function browserMediaDimensions(
-  file: File,
-  mediaKind: "image" | "video",
-): Promise<MediaDimensions | null> {
-  const objectUrl = URL.createObjectURL(file);
-  return mediaKind === "image"
-    ? imageDimensions(objectUrl)
-    : videoDimensions(objectUrl);
-}
-
-function imageDimensions(objectUrl: string): Promise<MediaDimensions | null> {
-  return new Promise((resolve) => {
-    const image = new Image();
-    image.onload = () => {
-      URL.revokeObjectURL(objectUrl);
-      resolve({ width: image.naturalWidth, height: image.naturalHeight });
-    };
-    image.onerror = () => {
-      URL.revokeObjectURL(objectUrl);
-      resolve(null);
-    };
-    image.src = objectUrl;
-  });
-}
-
-function videoDimensions(objectUrl: string): Promise<MediaDimensions | null> {
-  return new Promise((resolve) => {
-    const video = document.createElement("video");
-    video.onloadedmetadata = () => {
-      URL.revokeObjectURL(objectUrl);
-      resolve({ width: video.videoWidth, height: video.videoHeight });
-    };
-    video.onerror = () => {
-      URL.revokeObjectURL(objectUrl);
-      resolve(null);
-    };
-    video.preload = "metadata";
-    video.src = objectUrl;
-  });
 }

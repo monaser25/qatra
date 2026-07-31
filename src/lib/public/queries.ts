@@ -20,6 +20,7 @@ type ServiceCategory = Enums<"service_category">;
 // ---------------------------------------------------------------------------
 
 export type PublishedMediaItem = {
+  id: string;
   url: string;
   alt_en: string | null;
   alt_ar: string | null;
@@ -29,9 +30,11 @@ export type PublishedMediaItem = {
   mime_type: string;
   width: number | null;
   height: number | null;
+  is_cover: boolean;
 };
 
 export type PublishedCover = {
+  id: string;
   url: string;
   alt_en: string | null;
   alt_ar: string | null;
@@ -561,13 +564,14 @@ async function withPublishedServiceLinks(
 // ---------------------------------------------------------------------------
 
 function buildCover(
-  row: Pick<MediaRow, "storage_path" | "alt_en" | "alt_ar">,
+  row: Pick<MediaRow, "id" | "storage_path" | "alt_en" | "alt_ar">,
   supabase: ReturnType<typeof createClient>,
 ): PublishedCover {
   const { data } = supabase.storage
     .from("project-media")
     .getPublicUrl(row.storage_path);
   return {
+    id: row.id,
     url: data.publicUrl,
     alt_en: row.alt_en,
     alt_ar: row.alt_ar,
@@ -577,6 +581,7 @@ function buildCover(
 function buildGalleryItem(
   row: Pick<
     MediaRow,
+    | "id"
     | "storage_path"
     | "alt_en"
     | "alt_ar"
@@ -586,6 +591,7 @@ function buildGalleryItem(
     | "mime_type"
     | "width"
     | "height"
+    | "is_cover"
   >,
   supabase: ReturnType<typeof createClient>,
 ): PublishedMediaItem {
@@ -593,6 +599,7 @@ function buildGalleryItem(
     .from("project-media")
     .getPublicUrl(row.storage_path);
   return {
+    id: row.id,
     url: data.publicUrl,
     alt_en: row.alt_en,
     alt_ar: row.alt_ar,
@@ -602,6 +609,7 @@ function buildGalleryItem(
     mime_type: row.mime_type,
     width: row.width,
     height: row.height,
+    is_cover: row.is_cover,
   };
 }
 
