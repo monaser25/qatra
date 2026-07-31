@@ -2,15 +2,19 @@
 
 > **This file is the shared source of truth between the two orchestrators working this repo: Claude Code and OpenCode.**
 > Whoever is driving MUST keep this file current (state, PRs, migrations, next steps) so the other can resume cold.
-> Last updated: **2026-07-17** · main = **`06fe56e`** · hosted Supabase migrations last verified = **21**.
+> Last updated: **2026-07-31** · main = **`078c419`** · deploy branch = **`opencode/qatra-rebrand-wip`** · hosted Supabase migrations last verified = **21**.
 
 ---
 
 ## 1. What this project is
 **Qatra** — a bilingual (EN / AR, RTL) creative-agency **portfolio site + admin dashboard**.
-- **Stack:** Next.js **16** (App Router, Turbopack) · hosted **Supabase** (Postgres + Auth + Storage + RLS) · **next-intl** · target deploy **Vercel** (not set up yet).
+- **Stack:** Next.js **16** (App Router, Turbopack) · hosted **Supabase** (Postgres + Auth + Storage + RLS) · **next-intl** · deployed on **Vercel**.
 - **Git root = `web/`** (the parent folder is NOT a git repo). All commands/paths below are relative to `web/`.
-- **GitHub:** `monaser25/sanadproduction` (private), authed via `gh` (account `monaser25`).
+- **GitHub:** `monaser25/qatra` (private, renamed from `sanadproduction` 2026-07-31 — old URLs redirect), authed via `gh` (account `monaser25`).
+- **LIVE:** <https://qatra-ten.vercel.app> — Vercel project `qatra` (team `mohamed-nasers-projects`, id `prj_RNhfdtPU3IWtDiRr1goJTpm7kLvg`). Root dir = repo root; 4 env vars set (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `NEXT_PUBLIC_SITE_URL`).
+  - ⚠️ **Production currently deploys from `opencode/qatra-rebrand-wip`, NOT `main`** — that branch carries the Qatra rebrand + packages/collections/stories/AI-intake work that never went through a PR. `main` has the inline-editing PRs (#15/#16/#17). **These two lines still need reconciling into one branch.**
+  - ⚠️ **Free-tier Supabase auto-pauses after ~7 days idle** → the Vercel build then fails with `getaddrinfo ENOTFOUND …supabase.co` (SSG can't reach the DB). Fix = restore the project in the Supabase dashboard, then redeploy. Upgrading to Pro removes this.
+  - **TODO (human, dashboard-only):** Supabase → Authentication → URL Configuration → set Site URL + Redirect URLs to `https://qatra-ten.vercel.app/**`, otherwise password-reset/email links point at `localhost`.
 
 ## 2. ⚠️ Hard rules (read before touching code)
 - **This is NOT the Next.js you know** (`web/AGENTS.md`). Read `node_modules/next/dist/docs/` before any routing/metadata/cache code. Middleware is **`src/proxy.ts`**, NOT `middleware.ts`.
@@ -27,9 +31,10 @@
 5. **Orchestrator ↔ worker model (see global `~/.config/opencode/AGENTS.md`):** for a substantial bounded slice, delegate implementation to **agy** or **codex**; pick the model knob by difficulty; **re-run the gates yourself on the host**; review the diff vs the brief; **you commit (the worker never commits)**.
 6. **Worker quota caveat:** agy `--task security/critical` (Claude) can hit quota and silently fall back to Gemini Flash → review EXTRA strictly (build-invisible bugs like i18n keys / runtime-only paths slip through).
 
-## 4. Where we are NOW (2026-07-17)
-- **`main` = `06fe56e`** (PR #15 merge).
-- **Current active branch:** `feat/home-featured-projects` at `0c1a566`, with two branch commits already on origin plus the uncommitted packages/media-management slice described below.
+## 4. Where we are NOW (2026-07-31)
+- **`main` = `078c419`** (PR #17 merge). PRs #16 + #17 were merged 2026-07-31.
+- **Deploy branch = `opencode/qatra-rebrand-wip`** — the former uncommitted Qatra working tree, snapshotted to a branch and pushed. **This is what production serves**, and it has diverged from `main` (see §1). Reconciling the two is the top open task.
+- ✅ **Correction (verified 2026-07-31):** the three migrations below (`service_packages`, `qatra_dynamic_content`, `project_collections`) **ARE applied** to the hosted DB — `service_packages` and `project_collections` both exist and respond over REST. Earlier notes in this file said "not applied"; that is outdated. Do **not** re-apply them.
 - **Hosted Supabase** (`rxdfrzzebbetsnzbdsvi`): **21 migrations** applied (`20260628120001`–`20260705120000`). MCP access and the hosted ledger were verified on 2026-07-17.
 - **Buckets:** `project-media` (PUBLIC), `inquiry-files` (PRIVATE).
 - **Public-read allowlist functions:** `get_public_site_settings()` → only `public_contact`; `get_public_marketing_settings()` → `public_hero`, `public_marquee`, `public_stats`, plus `public_about` after the pending Qatra migration.
@@ -52,14 +57,20 @@
 | #12 | Contact pipeline hardening (Turnstile, Upstash rate limiting, Resend notifications, salted `ip_hash`, AV/retention/privacy docs) |
 | #13 | Phase 6 launch blockers: real home CTA inquiry form and sitemap cleanup |
 | #15 | In-context project editing on `/work/[slug]` plus an admin “View site” exit |
+| #16 | Inline **media** editing on `/work/[slug]`: cover change/remove/add + gallery delete/set-cover/add, cropped to design aspect ratios; `uploadProjectCover` (atomic cover swap + rollback) |
+| #17 | Home page: featured grid → real DB projects (mockups removed) + admin “＋ Add project” slot; marquee and all stats numbers backend-driven and inline-editable (migration `20260705120000` → `public_stats`) |
+
+### Landed directly on the deploy branch (no PR — deploy-branch work)
+- **Media port (`6dc81f7`):** PR #16's inline media editing re-applied onto the Qatra branch, adapted to Qatra conventions — uses this branch's `isWideMedia()` (not the old `i % 3 === 2`) and the `4/3` + `1600×1200` cover preset from `media-rules.ts`. Also extracted `browserMediaDimensions` out of `ProjectMediaManager` into shared `src/lib/content/media-browser.ts` (no behaviour change).
+- **Admin row actions (`e0c40ae`):** archiving was a one-way door — there was no restore action anywhere, and deleting required Edit → type `DELETE`. Added `restoreContentEntity` (returns an archived record to **draft**, never straight to published) and rebuilt `ContentRowActions` as a client component: Edit · Archive/Restore (swaps on row state) · Delete (admin-only, two-step inline confirm). Pending states, ≥44px touch targets on coarse pointers, visible focus rings, danger styling, de-emphasised (not hidden) archived rows, empty state with a New CTA. Applies to **all six** content types via `ContentTable`.
 
 ### Current unmerged work
 
 - `feat/home-featured-projects` makes the featured-work grid, marquee and home statistics data-backed/inline-editable.
 - The current working tree adds service-package CRUD, published package rendering on `/[locale]` and `/[locale]/pricing`, exact project-media dimension presets, publish-time cover validation, and project storage cleanup on deletion.
-- `supabase/migrations/20260716120000_service_packages.sql` creates `service_packages` with RLS. It has **not** been applied by this session; migration application still requires explicit user approval.
-- `supabase/migrations/20260717120000_qatra_dynamic_content.sql` makes content writes admin-only, exposes only `public_about` through the existing allowlist RPC, and creates bundle-to-project/service relations with RLS. It has **not** been applied.
-- `supabase/migrations/20260717130000_project_collections.sql` creates editorial client stories and ordered project links with public-published/admin-write RLS. It has **not** been applied.
+- `supabase/migrations/20260716120000_service_packages.sql` creates `service_packages` with RLS. ✅ **Applied** (verified 2026-07-31).
+- `supabase/migrations/20260717120000_qatra_dynamic_content.sql` makes content writes admin-only, exposes only `public_about` through the existing allowlist RPC, and creates bundle-to-project/service relations with RLS. ✅ **Applied**.
+- `supabase/migrations/20260717130000_project_collections.sql` creates editorial client stories and ordered project links with public-published/admin-write RLS. ✅ **Applied**.
 - Current working tree rebrands the site to Qatra, uses a code-native Q/drop logo, makes services/blog/pricing database-driven, adds editable About content/team data, bundle relations, support for hosted Stripe/PayPal HTTPS checkout links, functional blog filters, and removes public mock case-study routes.
 - Public content is visible by default even when reveal JavaScript is delayed; count-up values are rendered server-side and inline counter writes now reject malformed numbers/suffixes.
 - Admin-only in-context tools now cover contact details, service copy/JSON steps, testimonials, blog creation/management and pricing-package management. The team section is hidden by default and can be shown from About edit mode.
