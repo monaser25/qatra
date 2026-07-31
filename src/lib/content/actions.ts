@@ -377,6 +377,29 @@ export async function archiveContentEntity(
   return initialContentActionState;
 }
 
+/**
+ * Bring an archived record back into the editable pool as a draft.
+ *
+ * Restoring to `draft` (never straight to `published`) keeps re-publishing an
+ * explicit, reviewed decision instead of silently putting old content live.
+ */
+export async function restoreContentEntity(
+  entity: ContentEntity,
+  id: string,
+  locale: Locale,
+): Promise<ContentActionState> {
+  const authorization = await contentAuthorization();
+  if (!authorization.canManageContent) {
+    return actionError("content.errors.notAuthorized");
+  }
+
+  const error = await setEntityState(entity, id, "draft");
+  if (error) return databaseError(error);
+  revalidateContentEntityPaths(entity);
+  redirect({ href: listHref(entity), locale });
+  return initialContentActionState;
+}
+
 export async function deleteContentEntity(
   entity: ContentEntity,
   id: string,

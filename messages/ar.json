@@ -259,7 +259,10 @@
   },
   "Stories": {
     "eyebrow": "قصة عميل متكاملة",
-    "crumbs": { "home": "الرئيسية", "work": "الأعمال" },
+    "crumbs": {
+      "home": "الرئيسية",
+      "work": "الأعمال"
+    },
     "client": "العميل",
     "year": "السنة",
     "scope": "النطاق",
@@ -1859,7 +1862,12 @@
         "newTitle": "إنشاء {entity}",
         "editTitle": "تعديل {entity}",
         "none": "بدون",
-        "sortOrder": "ترتيب العرض"
+        "sortOrder": "ترتيب العرض",
+        "restore": "استرجاع",
+        "deleteRow": "حذف",
+        "confirmDeleteRow": "حذف نهائي؟ لا يمكن التراجع.",
+        "confirmDeleteYes": "نعم، احذف",
+        "working": "جارٍ التنفيذ…"
       },
       "table": {
         "title": "العنوان",

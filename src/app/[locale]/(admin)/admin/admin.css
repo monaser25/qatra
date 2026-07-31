@@ -334,7 +334,90 @@
 .content-row-actions {
   align-items: center;
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
+}
+
+/* Touch targets: keep every row control tappable (>=44px) on coarse pointers. */
+.content-row-actions .btn {
+  min-height: 36px;
+}
+
+@media (pointer: coarse) {
+  .content-row-actions .btn {
+    min-height: 44px;
+  }
+}
+
+/* Keyboard users must always see where they are. */
+.content-row-actions .btn:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
+}
+
+.content-row-actions.is-confirming {
+  background: rgba(163, 52, 36, .07);
+  border: 1px solid rgba(163, 52, 36, .28);
+  border-radius: var(--r-sm);
+  padding: 8px 10px;
+}
+
+.content-row-confirm-text {
+  color: #8d241c;
+  font-size: .82rem;
+  font-weight: 700;
+  margin-inline-end: 4px;
+}
+
+.content-row-danger {
+  background: #a33424;
+  border-color: #a33424;
+  color: #fff;
+}
+
+.content-row-danger:hover {
+  background: #8d241c;
+  border-color: #8d241c;
+}
+
+.content-row-danger-ghost {
+  color: #a33424;
+}
+
+.content-row-danger-ghost:hover {
+  background: rgba(163, 52, 36, .1);
+  border-color: rgba(163, 52, 36, .4);
+  color: #8d241c;
+}
+
+.content-row-error {
+  color: #8d241c;
+  font-size: .8rem;
+  font-weight: 700;
+}
+
+/* Archived rows read as inactive without hiding them. */
+.content-table tr.is-archived td strong {
+  color: var(--slate-2);
+}
+
+.content-table tr.is-archived {
+  background: rgba(80, 92, 111, .04);
+}
+
+.content-table-empty {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  justify-content: center;
+  padding: 26px 8px;
+  text-align: center;
+}
+
+.content-table-empty p {
+  color: var(--slate-2);
+  margin: 0;
 }
 
 .content-form {

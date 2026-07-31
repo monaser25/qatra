@@ -259,7 +259,10 @@
   },
   "Stories": {
     "eyebrow": "Integrated client story",
-    "crumbs": { "home": "Home", "work": "Work" },
+    "crumbs": {
+      "home": "Home",
+      "work": "Work"
+    },
     "client": "Client",
     "year": "Year",
     "scope": "Scope",
@@ -1859,7 +1862,12 @@
         "newTitle": "New {entity}",
         "editTitle": "Edit {entity}",
         "none": "None",
-        "sortOrder": "Sort order"
+        "sortOrder": "Sort order",
+        "restore": "Restore",
+        "deleteRow": "Delete",
+        "confirmDeleteRow": "Delete permanently? This cannot be undone.",
+        "confirmDeleteYes": "Yes, delete",
+        "working": "Working…"
       },
       "table": {
         "title": "Title",
