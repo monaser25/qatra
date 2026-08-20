@@ -2,7 +2,7 @@
 
 > **This file is the shared source of truth between the two orchestrators working this repo: Claude Code and OpenCode.**
 > Whoever is driving MUST keep this file current (state, PRs, migrations, next steps) so the other can resume cold.
-> Last updated: **2026-07-31** · main = **`078c419`** · deploy branch = **`opencode/qatra-rebrand-wip`** · hosted Supabase migrations last verified = **21**.
+> Last updated: **2026-08-21** · main = **`078c419`** · deploy branch = **`opencode/qatra-rebrand-wip`** · hosted Supabase migrations last verified = **21**.
 
 ---
 
@@ -66,6 +66,10 @@
 
 ### Current unmerged work
 
+- **`fix/mobile-uiux` (branched off `opencode/qatra-rebrand-wip`, committed, NOT pushed).** Mobile UI/UX defect pass, audited live at 375×812 and 360×640 (codex `feature` lane; both gates re-run on host and pass). Touches only `src/app/sanad.css` + `src/components/SiteNav.tsx`. Two critical fixes: **language switching was impossible on any phone or tablet** (`.lang` was `display:none` below 1024px with no drawer fallback — on a bilingual site), and **an open drawer became an inescapable trap** (`.drawer` is `fixed;inset:0` and was never hidden above the mobile breakpoint, so rotating past 1024px hid the burger while the drawer still covered a scroll-locked page). Also: iOS zoom on contact fields (controls were 15.36px, under Safari's 16px threshold), drawer content clipped by `justify-content:center`, 44px footer touch targets, hover-guards for 61 `:hover` rules, safe-area insets, cookie-banner stacking, and mobile-menu ARIA.
+  - Root cause worth knowing: **all responsive CSS lives in ~49 lines** at the bottom of `sanad.css` — desktop-first `max-width` overrides inherited from the ported static site, fighting Tailwind's mobile-first breakpoints. Anything mobile likely belongs there.
+  - Verified clean and **must stay that way**: `sanad.css` uses **logical properties throughout** (zero physical-direction properties), which is why RTL works. Never introduce `margin-left`/`padding-right`/`left`/`right`/`text-align:left|right`.
+  - When guarding `:hover` behind `@media (hover:hover)`, `.active` and the admin `:focus-within`/`.is-open` fallbacks must stay **outside** the guard — otherwise the current-page indicator and the inline-edit pencil break on touch.
 - `feat/home-featured-projects` makes the featured-work grid, marquee and home statistics data-backed/inline-editable.
 - The current working tree adds service-package CRUD, published package rendering on `/[locale]` and `/[locale]/pricing`, exact project-media dimension presets, publish-time cover validation, and project storage cleanup on deletion.
 - `supabase/migrations/20260716120000_service_packages.sql` creates `service_packages` with RLS. ✅ **Applied** (verified 2026-07-31).
