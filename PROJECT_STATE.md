@@ -38,7 +38,12 @@
 - **Hosted Supabase** (`rxdfrzzebbetsnzbdsvi`): **21 migrations** applied (`20260628120001`–`20260705120000`). MCP access and the hosted ledger were verified on 2026-07-17.
 - **Buckets:** `project-media` (PUBLIC), `inquiry-files` (PRIVATE).
 - **Public-read allowlist functions:** `get_public_site_settings()` → only `public_contact`; `get_public_marketing_settings()` → `public_hero`, `public_marquee`, `public_stats`, plus `public_about` after the pending Qatra migration.
-- **Content:** 6 published **services** seeded; **1** project (`test-project`, a QA row); **blog_posts / testimonials = empty**. Public portfolio, pricing and blog pages now show honest empty states instead of mock projects, plans or articles.
+- **Content:** 6 published **services** seeded; **8 real projects** seeded 2026-08-21, **7 published** (`test-project` is gone — the table was empty before this seed); **blog_posts / testimonials = empty**.
+  - Projects: `global-women-forum`, `gymbrain`, `abrag` (all three featured), `smart-job-portal`, `taco-box`, `flowledger`, `elktab-platform` — all published with full EN/AR copy. **`ready-rank` is still `draft`: it has no cover art**, and the publish gate rejects a project without one.
+  - Seed lives at `supabase/seed/20260821_portfolio_projects.sql` (idempotent, `on conflict (slug) do update`).
+  - **Publish gate** (`projectHasPublishableCover`, `src/lib/content/actions.ts`): needs a `project_media` row with `is_cover`, `type='image'`, **exactly 1600×1200**, and non-null `alt_en`. There is also a DB check constraint `projects_published_requires_timestamp` — setting `state='published'` **must** also set `published_at`.
+  - **Covers:** GWF and GymBrain use real screenshots composited into device frames (laptop frame = website, phone fan = mobile app, so the card itself signals the platform). The other five use generated brand key art. Source screenshots, composite HTML and rendered PNGs are in `../shots/`; generated art and the prompt sheet are in `../thumbnails-drop/`. Upload tooling: `../upload-media.mjs` + `../media-manifest.json` (idempotent; clears and re-inserts media per project).
+- ⚠️ **KNOWN BUG — case-study headings are café template copy.** `work/[slug]/page.tsx` renders `t("challenge.title")`, `t("objective.title")` and `t("solution.title")` (lines ~450/473/504) as the `<h2>` over DB-driven body text. Those keys still hold the original **Miso & Morning** demo copy — so *every* case study is headed "A beloved café that looked like everyone else". Bodies are correct and come from the DB; only the headings are static. Needs either neutral headings (the eyebrow already says "The challenge") or new per-project heading columns.
 
 ### Shipped so far (by PR)
 | PR | Slice |
