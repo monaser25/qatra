@@ -3,168 +3,84 @@
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 
+import { InlineContentTools } from "@/components/admin-edit/InlineContentTools";
+
 export type TestimonialCarouselItem = {
+  id: string;
   quote: string;
   clientName: string;
   clientTitle: string;
   companyName: string;
   rating: number | null;
+  avatarUrl: string | null;
 };
 
-export function Testimonials({ items }: { items?: TestimonialCarouselItem[] }) {
+export function Testimonials({ items = [] }: { items?: TestimonialCarouselItem[] }) {
   const t = useTranslations("TestimonialsCarousel");
   const [activeIndex, setActiveIndex] = useState(0);
-  const hasItems = Boolean(items?.length);
-  const slides = hasItems ? Math.max(1, Math.ceil((items?.length ?? 0) / 2)) : 2;
+  const slides = Math.max(1, Math.ceil(items.length / 2));
 
   useEffect(() => {
-    const timer = setInterval(() => {
-      setActiveIndex((prev) => (prev + 1) % slides);
+    if (slides <= 1) return;
+    const timer = window.setInterval(() => {
+      setActiveIndex((previousIndex) => (previousIndex + 1) % slides);
     }, 6000);
-    return () => clearInterval(timer);
-  }, [activeIndex, slides]);
+    return () => window.clearInterval(timer);
+  }, [slides]);
 
-  const go = (i: number) => {
-    setActiveIndex((i + slides) % slides);
-  };
+  if (items.length === 0) {
+    return (
+      <>
+        <InlineContentTools entity="testimonials" />
+        <div className="content-empty"><p>{t("empty")}</p></div>
+      </>
+    );
+  }
+
+  const go = (index: number) => setActiveIndex((index + slides) % slides);
 
   return (
-    <div className="tst-stage reveal">
-      <div
-        className="tst-track"
-        id="tstTrack"
-        style={{ transform: `translateX(-${activeIndex * 100}%)` }}
-      >
-        {hasItems ? (
-          chunkTestimonials(items ?? []).map((slideItems, slideIndex) => (
+    <>
+      <InlineContentTools entity="testimonials" />
+      <div className="tst-stage reveal">
+        <div
+          className="tst-track"
+          id="tstTrack"
+          style={{ transform: `translateX(-${activeIndex * 100}%)` }}
+        >
+          {chunkTestimonials(items).map((slideItems, slideIndex) => (
             <div className="tst-slide" key={slideIndex}>
               {slideItems.map((item) => (
-                <TestimonialCard item={item} avatarLabel={t("avatar")} key={`${item.clientName}-${item.companyName}`} />
+                <div className="inline-content-item" key={item.id}>
+                  <TestimonialCard item={item} avatarLabel={t("avatar")} />
+                  <InlineContentTools entity="testimonials" itemId={item.id} mode="item" />
+                </div>
               ))}
             </div>
-          ))
-        ) : (
-          <>
-            <div className="tst-slide">
-              <div className="tst-card">
-                <div className="tst-stars">★★★★★</div>
-                <p className="tst-quote">
-                  {t.rich("items.maya.quote", {
-                    mark: (chunks) => <span className="mark">{chunks}</span>,
-                    em: (chunks) => <em>{chunks}</em>
-                  })}
-                </p>
-                <div className="tst-by">
-                  <div className="tst-av ph">
-                    <div className="ph-label" style={{ fontSize: ".55rem" }}>
-                      {t("avatar")}
-                    </div>
-                  </div>
-                  <div>
-                    <b>Maya R.</b>
-                    <span>{t("items.maya.role")}</span>
-                  </div>
-                  <span className="brand">Miso & Morning</span>
-                </div>
-              </div>
-              <div className="tst-card">
-                <div className="tst-stars">★★★★★</div>
-                <p className="tst-quote">
-                  {t.rich("items.daniel.quote", {
-                    mark: (chunks) => <span className="mark">{chunks}</span>
-                  })}
-                </p>
-                <div className="tst-by">
-                  <div className="tst-av ph">
-                    <div className="ph-label" style={{ fontSize: ".55rem" }}>
-                      {t("avatar")}
-                    </div>
-                  </div>
-                  <div>
-                    <b>Daniel K.</b>
-                    <span>{t("items.daniel.role")}</span>
-                  </div>
-                  <span className="brand">Haven & Hill</span>
-                </div>
-              </div>
-            </div>
-            <div className="tst-slide">
-              <div className="tst-card">
-                <div className="tst-stars">★★★★★</div>
-                <p className="tst-quote">
-                  {t.rich("items.priya.quote", {
-                    mark: (chunks) => <span className="mark">{chunks}</span>
-                  })}
-                </p>
-                <div className="tst-by">
-                  <div className="tst-av ph">
-                    <div className="ph-label" style={{ fontSize: ".55rem" }}>
-                      {t("avatar")}
-                    </div>
-                  </div>
-                  <div>
-                    <b>Priya N.</b>
-                    <span>{t("items.priya.role")}</span>
-                  </div>
-                  <span className="brand">Signal Vault</span>
-                </div>
-              </div>
-              <div className="tst-card">
-                <div className="tst-stars">★★★★★</div>
-                <p className="tst-quote">
-                  {t.rich("items.omar.quote", {
-                    mark: (chunks) => <span className="mark">{chunks}</span>
-                  })}
-                </p>
-                <div className="tst-by">
-                  <div className="tst-av ph">
-                    <div className="ph-label" style={{ fontSize: ".55rem" }}>
-                      {t("avatar")}
-                    </div>
-                  </div>
-                  <div>
-                    <b>Omar S.</b>
-                    <span>{t("items.omar.role")}</span>
-                  </div>
-                  <span className="brand">Northbeam</span>
-                </div>
-              </div>
-            </div>
-          </>
-        )}
-      </div>
-      <div className="tst-ctrls">
-        <button
-          className="tst-arrow"
-          id="tstPrev"
-          aria-label={t("prev")}
-          onClick={() => go(activeIndex - 1)}
-        >
-          <svg viewBox="0 0 24 24" width="20" fill="none" stroke="currentColor" strokeWidth="2.2">
-            <path d="M15 18l-6-6 6-6" />
-          </svg>
-        </button>
-        <div className="tst-dots" id="tstDots">
-          {Array.from({ length: slides }).map((_, i) => (
-            <button
-              key={i}
-              className={`tst-dot ${i === activeIndex ? "active" : ""}`}
-              onClick={() => go(i)}
-            ></button>
           ))}
         </div>
-        <button
-          className="tst-arrow"
-          id="tstNext"
-          aria-label={t("next")}
-          onClick={() => go(activeIndex + 1)}
-        >
-          <svg viewBox="0 0 24 24" width="20" fill="none" stroke="currentColor" strokeWidth="2.2">
-            <path d="M9 6l6 6-6 6" />
-          </svg>
-        </button>
+        {slides > 1 ? (
+          <div className="tst-ctrls">
+            <button className="tst-arrow" aria-label={t("prev")} onClick={() => go(activeIndex - 1)}>
+              <svg viewBox="0 0 24 24" width="20" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M15 18l-6-6 6-6" /></svg>
+            </button>
+            <div className="tst-dots">
+              {Array.from({ length: slides }).map((_, index) => (
+                <button
+                  aria-label={`${index + 1}`}
+                  className={`tst-dot ${index === activeIndex ? "active" : ""}`}
+                  key={index}
+                  onClick={() => go(index)}
+                />
+              ))}
+            </div>
+            <button className="tst-arrow" aria-label={t("next")} onClick={() => go(activeIndex + 1)}>
+              <svg viewBox="0 0 24 24" width="20" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M9 6l6 6-6 6" /></svg>
+            </button>
+          </div>
+        ) : null}
       </div>
-    </div>
+    </>
   );
 }
 
@@ -180,15 +96,13 @@ function TestimonialCard({
       <div className="tst-stars">{ratingStars(item.rating)}</div>
       <p className="tst-quote">{item.quote}</p>
       <div className="tst-by">
-        <div className="tst-av ph">
-          <div className="ph-label" style={{ fontSize: ".55rem" }}>
-            {avatarLabel}
-          </div>
-        </div>
-        <div>
-          <b>{item.clientName}</b>
-          <span>{item.clientTitle}</span>
-        </div>
+        {item.avatarUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element -- Testimonial avatars are managed CMS media.
+          <img alt={item.clientName} className="tst-av" src={item.avatarUrl} />
+        ) : (
+          <div className="tst-av ph"><div className="ph-label">{avatarLabel}</div></div>
+        )}
+        <div><b>{item.clientName}</b><span>{item.clientTitle}</span></div>
         <span className="brand">{item.companyName}</span>
       </div>
     </div>

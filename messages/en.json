@@ -1,7 +1,7 @@
 {
   "Nav": {
     "dashboard": "Dashboard",
-    "brandName": "Sanad Production",
+    "brandName": "Qatra",
     "brandTagline": "Creative Agency",
     "links": {
       "services": "Services",
@@ -31,7 +31,7 @@
   },
   "Footer": {
     "staffLogin": "Staff login",
-    "brandName": "Sanad Production",
+    "brandName": "Qatra",
     "brandTagline": "Creative Agency",
     "description": "A creative studio building brands people remember — through design, story and strategy.",
     "social": {
@@ -63,7 +63,7 @@
       "terms": "Terms",
       "cookies": "Cookies"
     },
-    "copyright": "© 2026 Sanad Production. All rights reserved.",
+    "copyright": "© 2026 Qatra. All rights reserved.",
     "developedBy": "Developed by"
   },
   "Cookie": {
@@ -75,12 +75,12 @@
   },
   "Home": {
     "common": {
-      "learnMore": "Learn more"
+      "viewProjects": "View projects"
     },
     "hero": {
       "availability": "Available for new projects — 2026",
       "title": "We build brands<br></br>people <remember>remember</remember>.",
-      "subtitle": "Sanad Production is a creative studio crafting standout apps, websites, social presence and strategy for ambitious brands. Less noise, more signal.",
+      "subtitle": "Qatra is a creative studio crafting standout apps, websites, social presence and strategy for ambitious brands. Less noise, more signal.",
       "cta": {
         "primary": "Book a Call",
         "secondary": "View Our Work"
@@ -96,7 +96,7 @@
         "webDesign": "Web Design",
         "strategy": "Strategy"
       },
-      "ringText": "SANAD • CREATIVE STUDIO • "
+      "ringText": "QATRA • CREATIVE STUDIO • "
     },
     "marquee": {
       "appDesign": "App Design",
@@ -164,6 +164,13 @@
         }
       }
     },
+    "stories": {
+      "eyebrow": "Integrated engagements",
+      "title": "One client. One <accent>connected story.</accent>",
+      "description": "See how strategy, identity, product and growth work come together across a complete client partnership.",
+      "projectCount": "{count, plural, one {# project} other {# projects}}",
+      "view": "View client story"
+    },
     "process": {
       "eyebrow": "How we work",
       "title": "A clear path from <accent>idea to launch</accent>",
@@ -192,9 +199,11 @@
       "title": "What our <accent>clients</accent> say"
     },
     "pricing": {
-      "eyebrow": "Pricing",
-      "title": "Plans that scale <accent>with you</accent>",
-      "viewPlan": "View Plan",
+      "eyebrow": "Pricing packages",
+      "title": "One partner, every <accent>touchpoint</accent>",
+      "viewPlan": "View package",
+      "scopeLabel": "Pricing package scope",
+      "empty": "Our pricing packages are being curated. Start with a custom project brief.",
       "periods": {
         "project": "/ project",
         "month": "/ month"
@@ -202,6 +211,7 @@
       "cards": {
         "starter": {
           "name": "Starter",
+          "price": "Custom quote",
           "description": "For founders who need a sharp brand foundation, fast.",
           "features": {
             "logo": "Logo & brand mark",
@@ -212,6 +222,7 @@
         "growth": {
           "badge": "Most Popular",
           "name": "Growth",
+          "price": "Custom quote",
           "description": "A full brand + digital presence built to convert.",
           "features": {
             "starter": "Everything in Starter",
@@ -221,6 +232,7 @@
         },
         "scale": {
           "name": "Scale",
+          "price": "Custom quote",
           "description": "An embedded creative partner for established brands.",
           "features": {
             "growth": "Everything in Growth",
@@ -245,6 +257,29 @@
       }
     }
   },
+  "Stories": {
+    "eyebrow": "Integrated client story",
+    "crumbs": {
+      "home": "Home",
+      "work": "Work"
+    },
+    "client": "Client",
+    "year": "Year",
+    "scope": "Scope",
+    "projectCount": "{count, plural, one {# connected project} other {# connected projects}}",
+    "challenge": "The challenge",
+    "approach": "Our approach",
+    "outcome": "The outcome",
+    "projectsEyebrow": "The work inside the work",
+    "projectsTitle": "Connected projects",
+    "projectsDescription": "Each piece stands on its own. Together, they form one consistent brand experience.",
+    "viewProject": "Open case study",
+    "cta": {
+      "eyebrow": "Build the whole system",
+      "title": "Need one team across every touchpoint?",
+      "button": "Start a project"
+    }
+  },
   "About": {
     "hero": {
       "eyebrow": "Who we are",
@@ -254,7 +289,7 @@
     "story": {
       "eyebrow": "Our story",
       "title": "Built on a simple belief",
-      "p1": "Sanad Production started with one idea: great brands aren't loud, they're <accent>clear</accent>. We saw too many ambitious companies hidden behind forgettable design — and decided to do something about it.",
+      "p1": "Qatra started with one idea: great brands aren't loud, they're <accent>clear</accent>. We saw too many ambitious companies hidden behind forgettable design — and decided to do something about it.",
       "p2": "Today we partner with first-time founders and established names alike, blending strategy, design and storytelling into work that's as effective as it is beautiful.",
       "stats": {
         "team": "Specialists on the team",
@@ -345,6 +380,8 @@
     "details": {
       "whoItsFor": "Who it's for",
       "whatsIncluded": "What's included",
+      "process": "Process",
+      "empty": "No services are published yet. Add and publish services from the admin dashboard to show them here.",
       "relatedWork": "Related work:",
       "appDesign": {
         "tag": "01 · App Design",
@@ -650,7 +687,9 @@
       "description": "Clear starting points for every stage. Need something tailored? Every plan can be customized — just ask."
     },
     "cta": "Request a proposal",
+    "scopeLabel": "Pricing package scope",
     "ctaDesc": "Contact us to discuss your project requirements.",
+    "empty": "No pricing packages are published yet. Create one in the admin dashboard, choose its features and payment link, then publish it.",
     "faq": {
       "eyebrow": "Good to know",
       "title": "Pricing <accent>questions</accent>",
@@ -784,21 +823,29 @@
     "hero": {
       "eyebrow": "Kind words",
       "title": "Trusted by brands that <accent>don't settle</accent>",
-      "description": "Real results from real partners. Here's what it's like to work with Sanad Production."
+      "description": "Real results from real partners. Here's what it's like to work with Qatra."
     },
     "brands": "Brands we've partnered with",
     "stats": {
       "s1": "Weekend covers — Miso & Morning",
       "s2": "Qualified leads — Haven & Hill",
       "s3": "Conversion lift — Signal Vault",
-      "s4": "Client retention rate"
+      "s4": "Client retention rate",
+      "dynamic": {
+        "reviews": "Published reviews",
+        "companies": "Client companies",
+        "rating": "Average rating",
+        "featured": "Featured reviews"
+      }
     },
     "quotes": {
       "eyebrow": "In their words",
       "title": "What our <accent>clients</accent> say",
+      "avatar": "avatar",
+      "empty": "No client reviews are published yet.",
       "items": {
         "maya": {
-          "quote": "<mark>“</mark>Sanad rebuilt our café brand from scratch and our weekend covers doubled within two months. They just get hospitality.<mark>”</mark>",
+          "quote": "<mark>“</mark>Qatra rebuilt our café brand from scratch and our weekend covers doubled within two months. They just get hospitality.<mark>”</mark>",
           "name": "Maya R.",
           "role": "Owner",
           "brand": "Miso & Morning",
@@ -819,7 +866,7 @@
           "avatar": "avatar"
         },
         "omar": {
-          "quote": "<mark>“</mark>Responsive, sharp and genuinely creative. Working with Sanad feels like having an in-house studio without the overhead.<mark>”</mark>",
+          "quote": "<mark>“</mark>Responsive, sharp and genuinely creative. Working with Qatra feels like having an in-house studio without the overhead.<mark>”</mark>",
           "name": "Omar S.",
           "role": "Founder",
           "brand": "Northbeam",
@@ -884,7 +931,7 @@
   "TestimonialsCarousel": {
     "items": {
       "maya": {
-        "quote": "<mark>“</mark>Sanad rebuilt our café brand from scratch and our weekend covers doubled within two months. They just <em>get</em> hospitality.<mark>”</mark>",
+        "quote": "<mark>“</mark>Qatra rebuilt our café brand from scratch and our weekend covers doubled within two months. They just <em>get</em> hospitality.<mark>”</mark>",
         "role": "Owner"
       },
       "daniel": {
@@ -896,11 +943,12 @@
         "role": "VP Product"
       },
       "omar": {
-        "quote": "<mark>“</mark>Responsive, sharp and genuinely creative. Working with Sanad feels like having an in-house studio without the overhead.<mark>”</mark>",
+        "quote": "<mark>“</mark>Responsive, sharp and genuinely creative. Working with Qatra feels like having an in-house studio without the overhead.<mark>”</mark>",
         "role": "Founder"
       }
     },
     "avatar": "avatar",
+    "empty": "No client reviews are published yet.",
     "prev": "Previous",
     "next": "Next"
   },
@@ -919,6 +967,7 @@
     }
   },
   "PortfolioGrid": {
+    "empty": "No projects are published yet. Add a project with the required cover image in the admin dashboard, then publish it.",
     "filters": {
       "all": "All Work",
       "branding": "Branding",
@@ -1040,51 +1089,25 @@
       "playStore": "Play Store"
     },
     "challenge": {
-      "eyebrow": "The challenge",
-      "title": "A beloved café that <it>looked</it> like everyone else",
-      "p1": "Miso & Morning had a loyal local following and a genuinely original menu — but its brand didn't reflect any of that. A generic logo, inconsistent signage and a quiet, off-brand Instagram meant new visitors walked past and online discovery stalled.",
-      "p2": "Weekend covers had plateaued, and the team had no system to create content that felt like them."
+      "heading": "The challenge"
     },
     "objective": {
-      "eyebrow": "The objective",
-      "title": "Make the brand as memorable as the food",
-      "p1": "We set out to build a warm, distinctive identity and a repeatable social system the in-house team could run — turning walk-by curiosity and feed-scrolling into booked tables.",
-      "pills": {
-        "p1": "Stand out on the street",
-        "p2": "Grow weekend covers",
-        "p3": "Own the feed"
-      }
+      "heading": "The objective"
     },
     "solution": {
-      "eyebrow": "The solution",
-      "title": "A sunrise palette, a confident wordmark, and a feed with rhythm",
-      "p1": "We grounded the identity in a warm \"first light\" palette and a friendly geometric wordmark, then built a flexible toolkit — menu templates, signage, packaging and a 12-post content framework — so every touchpoint feels unmistakably Miso & Morning."
+      "heading": "The solution"
     },
     "role": {
       "eyebrow": "Our role",
       "title": "What we <it>delivered</it>",
-      "p1": "An end-to-end engagement, from strategy through to the assets the team uses every day.",
-      "pills": {
-        "p1": "Brand Strategy",
-        "p2": "Logo & Wordmark",
-        "p3": "Color & Type System",
-        "p4": "Menu & Signage",
-        "p5": "Packaging",
-        "p6": "Content Framework",
-        "p7": "3 Months Social Management"
-      }
+      "p1": "An end-to-end engagement, from strategy through to the assets the team uses every day."
     },
     "results": {
       "eyebrow": "The outcome",
-      "title": "Results that <it>show up</it> on the floor",
-      "items": {
-        "i1": "Weekend covers, within 2 months",
-        "i2": "Growth in Instagram reach",
-        "i3": "Average review rating post-launch"
-      }
+      "title": "What <it>changed</it>"
     },
     "testimonial": {
-      "quote": "“Sanad rebuilt our café brand from scratch and our weekend covers doubled within two months. They just get hospitality — and they made content we're actually proud to post.”",
+      "quote": "“Qatra rebuilt our café brand from scratch and our weekend covers doubled within two months. They just get hospitality — and they made content we're actually proud to post.”",
       "role": "Owner, Miso & Morning"
     },
     "related": {
@@ -1336,6 +1359,8 @@
     "eyebrow": "The journal",
     "title": "Insights on brand, <it>design & growth</it>",
     "description": "Practical thinking from the studio — on building brands people remember.",
+    "empty": "No articles are published yet. Create and publish the first article from the admin dashboard.",
+    "noResults": "No articles match this search or category.",
     "toolbar": {
       "filters": {
         "all": "All",
@@ -1446,7 +1471,7 @@
     },
     "title": "Privacy Policy",
     "updated": "Last updated: June 2026",
-    "intro": "Sanad Production (\"we\", \"us\") respects your privacy. This policy explains what data we collect, why, and your rights over it. By using our website you agree to the practices described here.",
+    "intro": "Qatra (\"we\", \"us\") respects your privacy. This policy explains what data we collect, why, and your rights over it. By using our website you agree to the practices described here.",
     "h2_1": "1. Information we collect",
     "p1": "We collect information you provide directly — such as your name, email, phone, company and project details when you submit our contact form — and technical data collected automatically, such as your IP address, browser type, and pages visited.",
     "li1_1": "<strong>Contact data:</strong> name, email, phone, company.",
@@ -1474,7 +1499,7 @@
     },
     "title": "Cookie Policy",
     "updated": "Last updated: June 2026",
-    "intro": "This Cookie Policy explains how Sanad Production uses cookies and similar technologies on our website. We only activate non-essential cookies after you accept via our cookie banner.",
+    "intro": "This Cookie Policy explains how Qatra uses cookies and similar technologies on our website. We only activate non-essential cookies after you accept via our cookie banner.",
     "h2_1": "1. What are cookies?",
     "p1": "Cookies are small text files stored on your device that help websites function and remember your preferences.",
     "h2_2": "2. Types of cookies we use",
@@ -1495,19 +1520,19 @@
     },
     "title": "Terms of Use",
     "updated": "Last updated: June 2026",
-    "intro": "These Terms of Use explain the rules for accessing the Sanad Production website and engaging with our creative services. By using this website or submitting a project inquiry, you agree to these terms.",
+    "intro": "These Terms of Use explain the rules for accessing the Qatra website and engaging with our creative services. By using this website or submitting a project inquiry, you agree to these terms.",
     "h2_1": "1. Acceptance of Terms",
     "p1": "By accessing our website, you confirm that you have read, understood and agree to these Terms of Use. If you are acting on behalf of a company or organization, you confirm that you are authorized to do so. If you do not agree with these terms, please do not use the website.",
     "h2_2": "2. Use of Our Website & Services",
-    "p2": "You may use our website to learn about Sanad Production, review our work and contact us about potential projects. You agree not to misuse the website, interfere with its operation, submit unlawful content or attempt to access systems that are not intended for public use. Any service engagement will be governed by the written proposal, scope or agreement accepted by both parties.",
+    "p2": "You may use our website to learn about Qatra, review our work and contact us about potential projects. You agree not to misuse the website, interfere with its operation, submit unlawful content or attempt to access systems that are not intended for public use. Any service engagement will be governed by the written proposal, scope or agreement accepted by both parties.",
     "h2_3": "3. Intellectual Property",
-    "p3": "The content on this website, including text, visuals, layouts, branding, case studies and interface elements, belongs to Sanad Production or its licensors unless stated otherwise. You may view and share public pages for informational purposes, but you may not copy, reproduce, modify or use our work commercially without written permission. Client project rights are handled separately in the relevant project agreement.",
+    "p3": "The content on this website, including text, visuals, layouts, branding, case studies and interface elements, belongs to Qatra or its licensors unless stated otherwise. You may view and share public pages for informational purposes, but you may not copy, reproduce, modify or use our work commercially without written permission. Client project rights are handled separately in the relevant project agreement.",
     "h2_4": "4. Project Inquiries & Communications",
     "p4": "When you submit an inquiry, you are responsible for providing accurate information and confirming that you have the right to share any materials you send us. Submitting an inquiry does not create a client relationship, guarantee availability or obligate either party to proceed. We may contact you using the details provided to discuss your project, schedule calls or send relevant follow-up information.",
     "h2_5": "5. Third-Party Links & Tools",
     "p5": "Our website may reference third-party platforms, tools, embeds or links, including analytics, scheduling, portfolio and communication services. These services are controlled by their own providers and may have separate terms and privacy practices. We are not responsible for third-party websites or tools outside our control.",
     "h2_6": "6. Limitation of Liability",
-    "p6": "We aim to keep the website accurate, secure and available, but we do not guarantee that it will be uninterrupted, error-free or suitable for every purpose. To the fullest extent permitted by law, Sanad Production will not be liable for indirect, incidental or consequential losses arising from your use of the website. Nothing in these terms limits liability that cannot legally be limited.",
+    "p6": "We aim to keep the website accurate, secure and available, but we do not guarantee that it will be uninterrupted, error-free or suitable for every purpose. To the fullest extent permitted by law, Qatra will not be liable for indirect, incidental or consequential losses arising from your use of the website. Nothing in these terms limits liability that cannot legally be limited.",
     "h2_7": "7. Changes to These Terms",
     "p7": "We may update these Terms of Use from time to time to reflect changes in our services, website or legal requirements. The updated date above will show when the latest version took effect. Continued use of the website after updates means you accept the revised terms.",
     "h2_8": "8. Contact",
@@ -1519,7 +1544,9 @@
         "totalInquiries": "Total Inquiries",
         "newInquiries": "New Inquiries",
         "projects": "Projects",
+        "collections": "Client stories",
         "services": "Services",
+        "packages": "Pricing packages",
         "blogPosts": "Blog Posts",
         "testimonials": "Testimonials",
         "published": "Published",
@@ -1533,10 +1560,20 @@
         "newProject": "New Project",
         "newPost": "New Post",
         "viewInquiries": "View Inquiries",
-        "editSettings": "Edit Settings"
+        "editSettings": "Edit Settings",
+        "manageContent": "Manage content",
+        "createTitle": "Create something new",
+        "projects": "New project",
+        "collections": "New client story",
+        "services": "New service",
+        "packages": "New pricing package",
+        "blogPosts": "New blog post",
+        "testimonials": "New testimonial"
       },
       "inquiriesTitle": "Inquiries",
       "contentTitle": "Content Overview",
+      "packagesPending": "The packages table is ready in code but its Supabase migration still needs approval.",
+      "collectionsPending": "Client stories are ready in code but their Supabase migration still needs approval.",
       "table": {
         "name": "Name",
         "service": "Service",
@@ -1545,12 +1582,12 @@
         "view": "View"
       }
     },
-    "brand": "Sanad Production",
+    "brand": "Qatra",
     "login": {
       "title": "Staff sign in",
       "email": {
         "label": "Email",
-        "placeholder": "name@sanadproduction.com"
+        "placeholder": "name@qatra.agency"
       },
       "password": {
         "label": "Password",
@@ -1573,7 +1610,7 @@
       "description": "Enter your staff email and we will send a secure reset link.",
       "email": {
         "label": "Email",
-        "placeholder": "name@sanadproduction.com"
+        "placeholder": "name@qatra.agency"
       },
       "submit": "Send reset link",
       "submitting": "Sending...",
@@ -1618,6 +1655,34 @@
       "error": "Couldn't save. Try again.",
       "editMarquee": "Edit marquee",
       "editNumber": "Edit number",
+      "about": {
+        "hero": "Edit About hero",
+        "story": "Edit About story",
+        "stats": "Edit About results",
+        "eyebrowEn": "Eyebrow (EN)",
+        "eyebrowAr": "Eyebrow (AR)",
+        "titleEn": "Title (EN)",
+        "titleAr": "Title (AR)",
+        "descriptionEn": "Description (EN)",
+        "descriptionAr": "Description (AR)",
+        "paragraphEn": "Paragraph (EN)",
+        "paragraphAr": "Paragraph (AR)",
+        "teamSize": "Team size",
+        "countries": "Countries",
+        "rating": "Rating",
+        "projects": "Projects",
+        "brands": "Brands",
+        "years": "Years",
+        "retention": "Retention percent",
+        "team": "Edit team",
+        "teamVisible": "Show team section",
+        "studioImage": "Studio image HTTPS URL",
+        "memberName": "Member {number} name",
+        "memberRoleEn": "Member {number} role (EN)",
+        "memberRoleAr": "Member {number} role (AR)",
+        "memberAvatar": "Member {number} avatar HTTPS URL",
+        "memberLinkedIn": "Member {number} LinkedIn HTTPS URL"
+      },
       "stat": {
         "value": "Number",
         "suffix": "Suffix",
@@ -1625,6 +1690,12 @@
         "labelAr": "Label (AR)",
         "marqueeEn": "Marquee items (EN, one per line)",
         "marqueeAr": "Marquee items (AR, one per line)"
+      },
+      "content": {
+        "tools": "Content tools",
+        "add": "Add new",
+        "manage": "Manage all",
+        "edit": "Edit"
       },
       "add": {
         "title": "Add title",
@@ -1653,8 +1724,8 @@
         "addImage": "Add image",
         "setCover": "Set as cover",
         "deleteImage": "Delete image",
-        "coverHint": "Recommended 1600×1000 - cropped to fit",
-        "galleryHint": "Squares 1080×1080, wide slots 1600×700 - cropped to fit",
+        "coverHint": "Recommended 1600×1200 — cropped to fit",
+        "galleryHint": "Square 1200×1200, wide 1600×700, video 1920×1080 — cropped to fit",
         "uploading": "Uploading…",
         "removing": "Removing…",
         "updating": "Updating…",
@@ -1739,7 +1810,9 @@
     "content": {
       "entities": {
         "projects": "Projects",
+        "collections": "Client stories",
         "services": "Services",
+        "packages": "Pricing packages",
         "blog": "Blog posts",
         "testimonials": "Testimonials"
       },
@@ -1750,8 +1823,14 @@
         "projects": {
           "description": "Case studies and portfolio entries with service links."
         },
+        "collections": {
+          "description": "Integrated client engagements that group several standalone projects into one editorial story."
+        },
         "services": {
           "description": "Service pages, categories, process steps and SEO copy."
+        },
+        "packages": {
+          "description": "Pricing packages, included features, display order and highlighted plan."
         },
         "blog": {
           "description": "Articles, excerpts, cover details and publication state."
@@ -1774,7 +1853,12 @@
         "newTitle": "New {entity}",
         "editTitle": "Edit {entity}",
         "none": "None",
-        "sortOrder": "Sort order"
+        "sortOrder": "Sort order",
+        "restore": "Restore",
+        "deleteRow": "Delete",
+        "confirmDeleteRow": "Delete permanently? This cannot be undone.",
+        "confirmDeleteYes": "Yes, delete",
+        "working": "Working…"
       },
       "table": {
         "title": "Title",
@@ -1795,6 +1879,8 @@
       "fields": {
         "title_en": "Title (English)",
         "title_ar": "Title (Arabic)",
+        "eyebrow_en": "Story label (English)",
+        "eyebrow_ar": "Story label (Arabic)",
         "subtitle_en": "Subtitle (English)",
         "subtitle_ar": "Subtitle (Arabic)",
         "type_en": "Type (English)",
@@ -1813,6 +1899,12 @@
         "solution_ar": "Solution (Arabic)",
         "result_summary_en": "Result summary (English)",
         "result_summary_ar": "Result summary (Arabic)",
+        "challenge_en": "Client challenge (English)",
+        "challenge_ar": "Client challenge (Arabic)",
+        "approach_en": "Integrated approach (English)",
+        "approach_ar": "Integrated approach (Arabic)",
+        "outcome_en": "Combined outcome (English)",
+        "outcome_ar": "Combined outcome (Arabic)",
         "tags_en": "Tags (English, comma-separated)",
         "tags_ar": "Tags (Arabic, comma-separated)",
         "slug": "Slug",
@@ -1867,7 +1959,20 @@
         "rating": "Rating",
         "avatar_url": "Avatar URL",
         "logo_url": "Logo URL",
-        "project_id": "Related project"
+        "project_id": "Related project",
+        "name_en": "Package name (English)",
+        "name_ar": "Package name (Arabic)",
+        "description_en": "Package description (English)",
+        "description_ar": "Package description (Arabic)",
+        "price_label_en": "Price label (English)",
+        "price_label_ar": "Price label (Arabic)",
+        "period_en": "Billing period (English)",
+        "period_ar": "Billing period (Arabic)",
+        "features_en": "Included features (English, comma-separated)",
+        "features_ar": "Included features (Arabic, comma-separated)",
+        "badge_en": "Badge (English)",
+        "badge_ar": "Badge (Arabic)",
+        "cta_url": "Checkout URL (/contact, Stripe or PayPal HTTPS link)"
       },
       "state": {
         "draft": "Draft",
@@ -1901,13 +2006,127 @@
         "database": "The content could not be saved. Please try again.",
         "notAuthorized": "You do not have permission to manage content.",
         "confirmDelete": "Type DELETE exactly before deleting permanently.",
-        "ratingRange": "Rating must be between 1 and 5."
+        "ratingRange": "Rating must be between 1 and 5.",
+        "ctaUrl": "Use a site path beginning with / or a secure HTTPS checkout URL.",
+        "projectCoverRequired": "Save this project as a draft, then upload a 1600 × 1200px cover and add English alt text before publishing.",
+        "collectionProjectsRequired": "Choose at least one published project before publishing this client story."
+      },
+      "media": {
+        "header": {
+          "badge": "Media",
+          "title": "Project media",
+          "description": "Upload images and videos for this project. The verified cover appears on portfolio cards and the case-study hero."
+        },
+        "upload": {
+          "title": "Upload project media",
+          "help": "Choose the intended slot first. Exact dimensions protect the portfolio cards and project gallery from accidental cropping.",
+          "slotLabel": "Media slot and required size",
+          "fileLabel": "File",
+          "formats": "PNG, JPEG, WebP or MP4 · Maximum 50 MB",
+          "verified": "Dimensions verified: {width} × {height}px.",
+          "uploading": "Uploading…",
+          "button": "Upload"
+        },
+        "slots": {
+          "cover": "Project cover — 1600 × 1200px",
+          "square": "Square gallery — 1200 × 1200px",
+          "wide": "Wide gallery — 1600 × 700px",
+          "video": "Project video — 1920 × 1080px"
+        },
+        "types": {
+          "image": "image",
+          "video": "video",
+          "document": "document"
+        },
+        "empty": "No media yet. Upload a file above.",
+        "listTitle": "Media ({count})",
+        "orderHelp": "Use the arrow buttons to reorder media. Only a verified 1600 × 1200px image can be the project cover.",
+        "coverBadge": "Cover",
+        "legacySize": "legacy size",
+        "noAlt": "No alt text",
+        "moveUp": "Move up",
+        "moveDown": "Move down",
+        "editMeta": "Edit alt text and caption",
+        "setCover": "Set as cover",
+        "cancel": "Cancel",
+        "saving": "Saving…",
+        "save": "Save",
+        "meta": {
+          "altEn": "Alt text (English)",
+          "altAr": "Alt text (Arabic)",
+          "altEnPlaceholder": "Describe the image in English",
+          "altArPlaceholder": "Describe the image in Arabic",
+          "captionEn": "Caption (English)",
+          "captionAr": "Caption (Arabic)"
+        },
+        "delete": {
+          "button": "Delete",
+          "confirm": "Delete this {type}? This cannot be undone.",
+          "deleting": "Deleting…",
+          "confirmButton": "Yes, delete"
+        },
+        "errors": {
+          "notAuthorized": "You do not have permission to manage project media.",
+          "noFile": "Choose a file to upload.",
+          "unsupportedType": "Use PNG, JPEG, WebP or MP4.",
+          "fileTooLarge": "The file exceeds the 50 MB limit.",
+          "presetRequired": "Choose where this media will be used.",
+          "typeMismatch": "The selected file type does not match this media slot.",
+          "dimensionsUnreadable": "The file dimensions could not be read.",
+          "wrongDimensions": "Required: {requiredWidth} × {requiredHeight}px. Selected: {actualWidth} × {actualHeight}px.",
+          "upload": "The file could not be uploaded. Try again.",
+          "database": "The media change could not be saved. Try again.",
+          "coverUpdate": "The cover could not be updated. Try again.",
+          "notFound": "This media item no longer exists.",
+          "coverImageOnly": "Only an image can be used as the project cover.",
+          "coverDimensions": "Cover images must be {width} × {height}px.",
+          "noMediaIds": "There is no media to reorder.",
+          "foreignMedia": "One or more media items do not belong to this project.",
+          "reorder": "The media order could not be saved.",
+          "delete": "The media item could not be deleted.",
+          "publishedCoverDelete": "Replace the cover or move the project back to draft before deleting its current cover."
+        },
+        "success": {
+          "uploaded": "Media uploaded successfully.",
+          "updated": "Media details updated.",
+          "coverUpdated": "Project cover updated.",
+          "orderSaved": "Media order saved.",
+          "deleted": "Media deleted.",
+          "deletedWithWarning": "Media deleted, but storage cleanup needs administrator attention."
+        }
       },
       "projectServices": {
         "title": "Services included in this project",
         "helper": "You can select more than one service for this project. The display order controls the order they appear on the public project page.",
         "displayOrder": "Display order",
         "empty": "Create services before linking them to this project."
+      },
+      "aiIntake": {
+        "title": "AI project handoff",
+        "description": "Copy the interview prompt into any AI assistant, answer its questions, then paste the final JSON here to fill the project form.",
+        "promptLabel": "1. Copy the interview prompt",
+        "responseLabel": "2. Paste the AI response",
+        "copy": "Copy prompt",
+        "copied": "Copied",
+        "import": "Fill project form",
+        "responsePlaceholder": "Paste the final JSON response here…",
+        "imported": "Project fields filled. Review every claim and metric before saving.",
+        "invalid": "The response is not valid Qatra project JSON. Ask the AI to return only the requested JSON and try again.",
+        "safety": "The importer never publishes automatically. Unknown facts and unverified metrics should stay empty."
+      },
+      "packageRelations": {
+        "title": "Pricing package scope",
+        "helper": "Choose the services included in this pricing package and the published projects that demonstrate them.",
+        "services": "Included services",
+        "projects": "Related projects",
+        "noServices": "Create services before linking them to this pricing package.",
+        "noProjects": "Create projects before linking them to this pricing package."
+      },
+      "collectionRelations": {
+        "title": "Projects inside this client story",
+        "helper": "Each selected item remains a standalone portfolio project in its service category, while this page presents the full multi-discipline engagement.",
+        "projects": "Included projects",
+        "noProjects": "Create the standalone projects first, then group them here."
       }
     },
     "inquiries": {
@@ -1967,84 +2186,84 @@
   },
   "Meta": {
     "site": {
-      "title": "Sanad Production — Creative Agency for Brands People Remember",
-      "description": "Sanad Production is a premium creative studio crafting apps, websites, social media and brand strategy. Book a call to start your project.",
-      "ogTitle": "Sanad Production — Creative Agency",
+      "title": "Qatra — Creative Agency for Brands People Remember",
+      "description": "Qatra is a premium creative studio crafting apps, websites, social media and brand strategy. Book a call to start your project.",
+      "ogTitle": "Qatra — Creative Agency",
       "ogDescription": "We build brands people remember."
     },
     "home": {
-      "title": "Sanad Production — Creative Agency for Brands People Remember",
-      "description": "Sanad Production is a premium creative studio crafting apps, websites, social media and brand strategy. Book a call to start your project."
+      "title": "Qatra — Creative Agency for Brands People Remember",
+      "description": "Qatra is a premium creative studio crafting apps, websites, social media and brand strategy. Book a call to start your project."
     },
     "about": {
-      "title": "About — Our Story | Sanad Production",
-      "description": "Sanad Production is a small studio with an outsized obsession for craft. Meet the team and the philosophy behind the work."
+      "title": "About — Our Story | Qatra",
+      "description": "Qatra is a small studio with an outsized obsession for craft. Meet the team and the philosophy behind the work."
     },
     "services": {
-      "title": "Services — App, Web, Social & Strategy | Sanad Production",
+      "title": "Services — App, Web, Social & Strategy | Qatra",
       "description": "App design, web design, social media management, marketing strategy, branding, UI/UX and more — delivered with a premium, end-to-end approach."
     },
     "process": {
-      "title": "Our Process — How We Work | Sanad Production",
-      "description": "From consultation to launch and support — the full Sanad Production client journey, step by step."
+      "title": "Our Process — How We Work | Qatra",
+      "description": "From consultation to launch and support — the full Qatra client journey, step by step."
     },
     "faq": {
-      "title": "FAQ — Frequently Asked Questions | Sanad Production",
-      "description": "Answers about timelines, pricing, revisions, deliverables, hosting and support at Sanad Production."
+      "title": "FAQ — Frequently Asked Questions | Qatra",
+      "description": "Answers about timelines, pricing, revisions, deliverables, hosting and support at Qatra."
     },
     "pricing": {
-      "title": "Pricing — Plans & Packages | Sanad Production",
+      "title": "Pricing — Plans & Packages | Qatra",
       "description": "Starter, Growth and Scale plans — plus custom quotes. Transparent pricing for premium creative work."
     },
     "contact": {
-      "title": "Start Your Project — Contact | Sanad Production",
+      "title": "Start Your Project — Contact | Qatra",
       "description": "Tell us about your project and book a call. App, web, social, branding and strategy — let's build something people remember."
     },
     "testimonials": {
-      "title": "Testimonials — Client Stories | Sanad Production",
-      "description": "What clients say about working with Sanad Production — results, ratings and real stories."
+      "title": "Testimonials — Client Stories | Qatra",
+      "description": "What clients say about working with Qatra — results, ratings and real stories."
     },
     "portfolio": {
-      "title": "Our Work — Portfolio | Sanad Production",
-      "description": "Explore Sanad Production's portfolio of branding, web, app, social and marketing projects across industries."
+      "title": "Our Work — Portfolio | Qatra",
+      "description": "Explore Qatra's portfolio of branding, web, app, social and marketing projects across industries."
     },
     "workMiso": {
-      "title": "Miso & Morning — Case Study | Sanad Production",
-      "description": "How Sanad Production rebranded Miso & Morning, an all-day brunch café, and doubled weekend covers through identity and social.",
+      "title": "Miso & Morning — Case Study | Qatra",
+      "description": "How Qatra rebranded Miso & Morning, an all-day brunch café, and doubled weekend covers through identity and social.",
       "ogTitle": "Miso & Morning — Case Study",
-      "ogDescription": "How Sanad Production rebranded Miso & Morning, an all-day brunch café, and doubled weekend covers through identity and social."
+      "ogDescription": "How Qatra rebranded Miso & Morning, an all-day brunch café, and doubled weekend covers through identity and social."
     },
     "workHaven": {
-      "title": "Haven & Hill — Case Study | Sanad Production",
-      "description": "How Sanad Production rebranded Haven & Hill, a boutique real-estate advisory, into a brand that feels like luxury — not a listings flyer.",
+      "title": "Haven & Hill — Case Study | Qatra",
+      "description": "How Qatra rebranded Haven & Hill, a boutique real-estate advisory, into a brand that feels like luxury — not a listings flyer.",
       "ogTitle": "Haven & Hill — Case Study",
-      "ogDescription": "How Sanad Production rebranded Haven & Hill, a boutique real-estate advisory, into a brand that feels like luxury — not a listings flyer."
+      "ogDescription": "How Qatra rebranded Haven & Hill, a boutique real-estate advisory, into a brand that feels like luxury — not a listings flyer."
     },
     "workSignal": {
-      "title": "Signal Vault — Case Study | Sanad Production",
-      "description": "How Sanad Production rebranded Signal Vault, a cybersecurity SaaS, with a clear product UI, marketing site and brand — lifting conversions 41%.",
+      "title": "Signal Vault — Case Study | Qatra",
+      "description": "How Qatra rebranded Signal Vault, a cybersecurity SaaS, with a clear product UI, marketing site and brand — lifting conversions 41%.",
       "ogTitle": "Signal Vault — Case Study",
-      "ogDescription": "How Sanad Production rebranded Signal Vault, a cybersecurity SaaS, with a clear product UI, marketing site and brand — lifting conversions 41%."
+      "ogDescription": "How Qatra rebranded Signal Vault, a cybersecurity SaaS, with a clear product UI, marketing site and brand — lifting conversions 41%."
     },
     "blog": {
-      "title": "Blog — Insights on Brand, Design & Growth | Sanad Production",
-      "description": "Articles on web design, app design, branding, social media, marketing and business growth from the Sanad Production studio."
+      "title": "Blog — Insights on Brand, Design & Growth | Qatra",
+      "description": "Articles on web design, app design, branding, social media, marketing and business growth from the Qatra studio."
     },
     "blogPost": {
-      "title": "Why the best brands say less — and how to find your one clear idea | Sanad Production",
+      "title": "Why the best brands say less — and how to find your one clear idea | Qatra",
       "description": "Most brands try to say everything and end up saying nothing. The editing process we use to find the single idea a brand should own."
     },
     "privacy": {
-      "title": "Privacy Policy | Sanad Production",
-      "description": "How Sanad Production collects, uses and protects your personal data."
+      "title": "Privacy Policy | Qatra",
+      "description": "How Qatra collects, uses and protects your personal data."
     },
     "cookies": {
-      "title": "Cookie Policy | Sanad Production",
-      "description": "Cookie Policy for Sanad Production."
+      "title": "Cookie Policy | Qatra",
+      "description": "Cookie Policy for Qatra."
     },
     "terms": {
-      "title": "Terms of Use | Sanad Production",
-      "description": "Terms for using the Sanad Production website and engaging with our creative agency services."
+      "title": "Terms of Use | Qatra",
+      "description": "Terms for using the Qatra website and engaging with our creative agency services."
     }
   }
 }

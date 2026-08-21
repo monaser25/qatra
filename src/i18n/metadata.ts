@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 /** Production origin used for absolute canonical / Open Graph / hreflang URLs. */
 export const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://sanadproduction.com";
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://qatra.agency";
 
 /**
  * Self-referencing canonical + reciprocal hreflang alternates.
@@ -11,7 +11,7 @@ export const SITE_URL =
  * itself, and emits hreflang for `en` + `ar`, with English as `x-default`.
  *
  * `path` is the locale-agnostic route: "" (or "/") for home, "/about",
- * "/work/miso", etc. URLs are returned relative and resolved against the
+ * "/work/project-slug", etc. URLs are returned relative and resolved against the
  * `metadataBase` set in the root layout.
  */
 export function buildAlternates(

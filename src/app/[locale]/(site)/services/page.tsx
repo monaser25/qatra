@@ -1,15 +1,30 @@
 import { buildAlternates } from "@/i18n/metadata";
-import type { Metadata } from "next";
 import { Link } from "@/i18n/navigation";
-import { getTranslations, setRequestLocale } from "next-intl/server";
 import { pickLocalized } from "@/lib/public/i18n-content";
-import { getPublishedServices } from "@/lib/public/queries";
+import {
+  getPublishedProjects,
+  getPublishedServices,
+  type PublishedProject,
+  type PublishedService,
+} from "@/lib/public/queries";
 import { getPublicMarketing } from "@/lib/public/settings";
-import type { Enums } from "@/lib/supabase/database.types";
+import { serviceCategoryToPortfolioFilter } from "@/lib/public/service-filter";
+import { Editable } from "@/components/admin-edit/Editable";
+import { InlineContentTools } from "@/components/admin-edit/InlineContentTools";
+import { updateServiceInline } from "@/lib/content/actions";
+import type { Json } from "@/lib/supabase/database.types";
+import type { Metadata } from "next";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+
 import "./services.css";
 
 export const revalidate = 600;
 
+type ServiceDetails = Readonly<{
+  audience: string[];
+  included: string[];
+  steps: string[];
+}>;
 
 export async function generateMetadata(
   { params }: { params: Promise<{ locale: string }> },
@@ -30,11 +45,34 @@ export default async function ServicesPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const t = await getTranslations("Services");
-  const publishedServices = await getPublishedServices();
-  const marketing = await getPublicMarketing();
 
-  const starSep = <span className="sep"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z" /></svg></span>;
+  const [t, tFields, tInline, publishedServices, publishedProjects, marketing] = await Promise.all([
+    getTranslations("Services"),
+    getTranslations("Admin.content.fields"),
+    getTranslations("Admin.inlineEdit.content"),
+    getPublishedServices(),
+    getPublishedProjects(),
+    getPublicMarketing(),
+  ]);
+
+  async function saveServiceDetails(
+    serviceId: string,
+    values: Record<string, string>,
+  ) {
+    "use server";
+    return updateServiceInline(serviceId, values);
+  }
+
+  const marqueeItems = marketing.marquee.length
+    ? marketing.marquee.map((item) => item[locale === "ar" ? "ar" : "en"])
+    : [
+        t("marquee.appDesign"),
+        t("marquee.webDesign"),
+        t("marquee.socialMedia"),
+        t("marquee.marketingStrategy"),
+        t("marquee.branding"),
+        t("marquee.uiUx"),
+      ];
 
   return (
     <main>
@@ -48,226 +86,228 @@ export default async function ServicesPage({
             <span>{t("crumbs.current")}</span>
           </div>
           <span className="eyebrow">{t("hero.eyebrow")}</span>
-          <h1>{t.rich("hero.title", { accent: (chunks) => <span className="it or">{chunks}</span> })}</h1>
+          <h1>
+            {t.rich("hero.title", {
+              accent: (chunks) => <span className="it or">{chunks}</span>,
+            })}
+          </h1>
           <p>{t("hero.description")}</p>
         </div>
       </header>
 
-      {/* marquee */}
       <div className="marquee" aria-hidden="true">
-        <div className="marquee-track" id="marquee">
-          {marketing.marquee.length > 0 ? (
-            marketing.marquee.map((item, i) => (
-              <span key={i}>{item[locale as "en" | "ar"]} {starSep}</span>
-            ))
-          ) : (
-            <>
-              <span>{t("marquee.appDesign")} {starSep}</span>
-              <span>{t("marquee.webDesign")} {starSep}</span>
-              <span>{t("marquee.socialMedia")} {starSep}</span>
-              <span>{t("marquee.marketingStrategy")} {starSep}</span>
-              <span>{t("marquee.branding")} {starSep}</span>
-              <span>{t("marquee.uiUx")} {starSep}</span>
-            </>
+        <div className="marquee-track">
+          {Array.from({ length: 2 }, (_, repeat) =>
+            marqueeItems.map((item, index) => (
+              <span key={`${repeat}:${index}:${item}`}>
+                {item} <StarSeparator />
+              </span>
+            )),
           )}
         </div>
       </div>
 
-      {/* DETAILED SERVICES */}
       <section className="pad-sm bg-white">
         <div className="wrap">
-
-          <article className="svc-detail reveal" id="app">
-            <div className="sd-body">
-              <span className="num-tag">{t("details.appDesign.tag")}</span>
-              <h2>{t("details.appDesign.title")}</h2>
-              <p>{t("details.appDesign.description")}</p>
-              <div className="sd-cols">
-                <div>
-                  <h4>{t("details.whoItsFor")}</h4>
-                  <ul>
-                    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M5 12l5 5L20 7" /></svg>{t("details.appDesign.whoList.startups")}</li>
-                    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M5 12l5 5L20 7" /></svg>{t("details.appDesign.whoList.redesign")}</li>
-                  </ul>
-                </div>
-                <div>
-                  <h4>{t("details.whatsIncluded")}</h4>
-                  <ul>
-                    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M5 12l5 5L20 7" /></svg>{t("details.appDesign.includedList.ux")}</li>
-                    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M5 12l5 5L20 7" /></svg>{t("details.appDesign.includedList.hifi")}</li>
-                    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M5 12l5 5L20 7" /></svg>{t("details.appDesign.includedList.system")}</li>
-                  </ul>
-                </div>
-              </div>
-              <div className="sd-steps"><span className="sd-step"><b>1</b> {t("details.appDesign.steps.s1")}</span><span className="sd-step"><b>2</b> {t("details.appDesign.steps.s2")}</span><span className="sd-step"><b>3</b> {t("details.appDesign.steps.s3")}</span><span className="sd-step"><b>4</b> {t("details.appDesign.steps.s4")}</span><span className="sd-step"><b>5</b> {t("details.appDesign.steps.s5")}</span></div>
-              <Link href="/contact" className="btn btn-primary btn-sm">{t("cta.button")}</Link>
-              <p className="sd-related">{t("details.relatedWork")} <Link href="/work/signal">Signal Vault →</Link></p>
+          <InlineContentTools entity="services" />
+          {publishedServices.length ? (
+            publishedServices.map((service, index) => (
+              <Editable
+                capability="content"
+                key={service.id}
+                label={`${tInline("edit")} ${service.title_en}`}
+                fields={[
+                  { name: "title_en", label: tFields("title_en"), value: service.title_en, dir: "ltr" },
+                  { name: "title_ar", label: tFields("title_ar"), value: service.title_ar || "", dir: "rtl" },
+                  { name: "summary_en", label: tFields("summary_en"), value: service.summary_en, dir: "ltr", multiline: true },
+                  { name: "summary_ar", label: tFields("summary_ar"), value: service.summary_ar || "", dir: "rtl", multiline: true },
+                  { name: "body_en", label: tFields("body_en"), value: service.body_en || "", dir: "ltr", multiline: true },
+                  { name: "body_ar", label: tFields("body_ar"), value: service.body_ar || "", dir: "rtl", multiline: true },
+                  { name: "steps_en", label: tFields("steps_en"), value: jsonForEditing(service.steps_en), dir: "ltr", multiline: true },
+                  { name: "steps_ar", label: tFields("steps_ar"), value: jsonForEditing(service.steps_ar), dir: "rtl", multiline: true },
+                ]}
+                onSave={saveServiceDetails.bind(null, service.id)}
+                render={<ServiceDetail
+                  index={index}
+                  locale={locale}
+                  project={findRelatedProject(service, publishedProjects)}
+                  service={service}
+                  labels={{
+                    audience: t("details.whoItsFor"),
+                    included: t("details.whatsIncluded"),
+                    process: t("details.process"),
+                    relatedWork: t("details.relatedWork"),
+                    startProject: t("cta.button"),
+                  }}
+                />}
+              />
+            ))
+          ) : (
+            <div className="content-empty">
+              <p>{t("details.empty")}</p>
+              <Link className="btn btn-primary btn-sm" href="/contact">
+                {t("cta.button")}
+              </Link>
             </div>
-            <div className="sd-media"><div className="ph"><div className="ph-label"><b>App Design</b>UI screens mockup<br />drop 1200 × 900px</div></div></div>
-          </article>
-
-          <article className="svc-detail reveal" id="web">
-            <div className="sd-body">
-              <span className="num-tag">{t("details.webDesign.tag")}</span>
-              <h2>{t("details.webDesign.title")}</h2>
-              <p>{t("details.webDesign.description")}</p>
-              <div className="sd-cols">
-                <div>
-                  <h4>{t("details.whoItsFor")}</h4>
-                  <ul>
-                    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M5 12l5 5L20 7" /></svg>{t("details.webDesign.whoList.flagship")}</li>
-                    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M5 12l5 5L20 7" /></svg>{t("details.webDesign.whoList.dated")}</li>
-                  </ul>
-                </div>
-                <div>
-                  <h4>{t("details.whatsIncluded")}</h4>
-                  <ul>
-                    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M5 12l5 5L20 7" /></svg>{t("details.webDesign.includedList.responsive")}</li>
-                    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M5 12l5 5L20 7" /></svg>{t("details.webDesign.includedList.copy")}</li>
-                    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M5 12l5 5L20 7" /></svg>{t("details.webDesign.includedList.build")}</li>
-                  </ul>
-                </div>
-              </div>
-              <div className="sd-steps"><span className="sd-step"><b>1</b> {t("details.webDesign.steps.s1")}</span><span className="sd-step"><b>2</b> {t("details.webDesign.steps.s2")}</span><span className="sd-step"><b>3</b> {t("details.webDesign.steps.s3")}</span><span className="sd-step"><b>4</b> {t("details.webDesign.steps.s4")}</span><span className="sd-step"><b>5</b> {t("details.webDesign.steps.s5")}</span></div>
-              <Link href="/contact" className="btn btn-primary btn-sm">{t("cta.button")}</Link>
-              <p className="sd-related">{t("details.relatedWork")} <Link href="/work/signal">Signal Vault →</Link></p>
-            </div>
-            <div className="sd-media"><div className="ph"><div className="ph-label"><b>Web Design</b>website mockup<br />drop 1200 × 900px</div></div></div>
-          </article>
-
-          <article className="svc-detail reveal" id="social">
-            <div className="sd-body">
-              <span className="num-tag">{t("details.socialMedia.tag")}</span>
-              <h2>{t("details.socialMedia.title")}</h2>
-              <p>{t("details.socialMedia.description")}</p>
-              <div className="sd-cols">
-                <div>
-                  <h4>{t("details.whoItsFor")}</h4>
-                  <ul>
-                    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M5 12l5 5L20 7" /></svg>{t("details.socialMedia.whoList.noTime")}</li>
-                    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M5 12l5 5L20 7" /></svg>{t("details.socialMedia.whoList.sharper")}</li>
-                  </ul>
-                </div>
-                <div>
-                  <h4>{t("details.whatsIncluded")}</h4>
-                  <ul>
-                    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M5 12l5 5L20 7" /></svg>{t("details.socialMedia.includedList.calendar")}</li>
-                    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M5 12l5 5L20 7" /></svg>{t("details.socialMedia.includedList.design")}</li>
-                    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M5 12l5 5L20 7" /></svg>{t("details.socialMedia.includedList.community")}</li>
-                  </ul>
-                </div>
-              </div>
-              <div className="sd-steps"><span className="sd-step"><b>1</b> {t("details.socialMedia.steps.s1")}</span><span className="sd-step"><b>2</b> {t("details.socialMedia.steps.s2")}</span><span className="sd-step"><b>3</b> {t("details.socialMedia.steps.s3")}</span><span className="sd-step"><b>4</b> {t("details.socialMedia.steps.s4")}</span><span className="sd-step"><b>5</b> {t("details.socialMedia.steps.s5")}</span></div>
-              <Link href="/contact" className="btn btn-primary btn-sm">{t("cta.button")}</Link>
-              <p className="sd-related">{t("details.relatedWork")} <Link href="/work/miso">Miso &amp; Morning →</Link></p>
-            </div>
-            <div className="sd-media"><div className="ph"><div className="ph-label"><b>Social Media</b>content grid mockup<br />drop 1200 × 900px</div></div></div>
-          </article>
-
-          <article className="svc-detail reveal" id="strategy">
-            <div className="sd-body">
-              <span className="num-tag">{t("details.strategy.tag")}</span>
-              <h2>{t("details.strategy.title")}</h2>
-              <p>{t("details.strategy.description")}</p>
-              <div className="sd-cols">
-                <div>
-                  <h4>{t("details.whoItsFor")}</h4>
-                  <ul>
-                    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M5 12l5 5L20 7" /></svg>{t("details.strategy.whoList.unsure")}</li>
-                    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M5 12l5 5L20 7" /></svg>{t("details.strategy.whoList.roadmap")}</li>
-                  </ul>
-                </div>
-                <div>
-                  <h4>{t("details.whatsIncluded")}</h4>
-                  <ul>
-                    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M5 12l5 5L20 7" /></svg>{t("details.strategy.includedList.research")}</li>
-                    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M5 12l5 5L20 7" /></svg>{t("details.strategy.includedList.messaging")}</li>
-                    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M5 12l5 5L20 7" /></svg>{t("details.strategy.includedList.plan")}</li>
-                  </ul>
-                </div>
-              </div>
-              <div className="sd-steps"><span className="sd-step"><b>1</b> {t("details.strategy.steps.s1")}</span><span className="sd-step"><b>2</b> {t("details.strategy.steps.s2")}</span><span className="sd-step"><b>3</b> {t("details.strategy.steps.s3")}</span><span className="sd-step"><b>4</b> {t("details.strategy.steps.s4")}</span><span className="sd-step"><b>5</b> {t("details.strategy.steps.s5")}</span></div>
-              <Link href="/contact" className="btn btn-primary btn-sm">{t("cta.button")}</Link>
-              <p className="sd-related">{t("details.relatedWork")} <Link href="/work/haven">Haven &amp; Hill →</Link></p>
-            </div>
-            <div className="sd-media"><div className="ph"><div className="ph-label"><b>Marketing Strategy</b>strategy board mockup<br />drop 1200 × 900px</div></div></div>
-          </article>
-
-        </div>
-      </section>
-
-      {/* SECONDARY SERVICES GRID */}
-      <section className="pad bg-off">
-        <div className="wrap">
-          <div className="sec-head center reveal">
-            <span className="eyebrow">{t("secondary.eyebrow")}</span>
-            <h2>{t.rich("secondary.title", { accent: (chunks) => <span className="it or">{chunks}</span> })}</h2>
-          </div>
-          <div className="svc-grid cols-3">
-            {publishedServices.length > 0 ? (
-              publishedServices.map((service, index) => (
-                <div className={`svc-card reveal d${(index % 3) + 1}`} key={service.id}>
-                  <div className="svc-ico">{serviceIcon(service.category)}</div>
-                  <h3>{pickLocalized(locale, service.title_en, service.title_ar)}</h3>
-                  <p>{pickLocalized(locale, service.summary_en, service.summary_ar)}</p>
-                  <Link href="/contact" className="svc-more">{t("secondary.requestService")} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M5 12h14M13 6l6 6-6 6" /></svg></Link>
-                </div>
-              ))
-            ) : (
-              <>
-                <div className="svc-card reveal d1"><div className="svc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M12 2l2.5 6.5L21 9l-5 4.5L17.5 21 12 17l-5.5 4L8 13.5 3 9l6.5-.5z" /></svg></div><h3>{t("secondary.branding.title")}</h3><p>{t("secondary.branding.description")}</p><Link href="/contact" className="svc-more">{t("secondary.requestService")} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M5 12h14M13 6l6 6-6 6" /></svg></Link></div>
-                <div className="svc-card reveal d2"><div className="svc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18M9 21V9" /></svg></div><h3>{t("secondary.uiux.title")}</h3><p>{t("secondary.uiux.description")}</p><Link href="/contact" className="svc-more">{t("secondary.requestService")} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M5 12h14M13 6l6 6-6 6" /></svg></Link></div>
-                <div className="svc-card reveal d3"><div className="svc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M4 4h16v6H4zM4 14h10v6H4z" /></svg></div><h3>{t("secondary.landing.title")}</h3><p>{t("secondary.landing.description")}</p><Link href="/contact" className="svc-more">{t("secondary.requestService")} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M5 12h14M13 6l6 6-6 6" /></svg></Link></div>
-                <div className="svc-card reveal d1"><div className="svc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="9" cy="21" r="1" /><circle cx="18" cy="21" r="1" /><path d="M3 3h2l2.5 13h11L21 7H6" /></svg></div><h3>{t("secondary.ecommerce.title")}</h3><p>{t("secondary.ecommerce.description")}</p><Link href="/contact" className="svc-more">{t("secondary.requestService")} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M5 12h14M13 6l6 6-6 6" /></svg></Link></div>
-                <div className="svc-card reveal d2"><div className="svc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M21 12a9 9 0 11-6.2-8.5" /><path d="M21 3v6h-6" /></svg></div><h3>{t("secondary.redesign.title")}</h3><p>{t("secondary.redesign.description")}</p><Link href="/contact" className="svc-more">{t("secondary.requestService")} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M5 12h14M13 6l6 6-6 6" /></svg></Link></div>
-                <div className="svc-card reveal d3"><div className="svc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M12 19l7-7 3 3-7 7-3-3zM18 13l-1.5-7.5L2 2l3.5 14.5L13 18z" /><path d="M2 2l7.6 7.6" /><circle cx="11" cy="11" r="2" /></svg></div><h3>{t("secondary.graphic.title")}</h3><p>{t("secondary.graphic.description")}</p><Link href="/contact" className="svc-more">{t("secondary.requestService")} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M5 12h14M13 6l6 6-6 6" /></svg></Link></div>
-              </>
-            )}
-          </div>
-        </div>
-      </section>
-
-      {/* CTA band */}
-      <section className="contact pad">
-        <div className="wrap" style={{ textAlign: "center", position: "relative", zIndex: 2 }}>
-          <div className="reveal">
-            <span className="eyebrow" style={{ justifyContent: "center" }}>{t("cta.eyebrow")}</span>
-            <h2 style={{ color: "#fff", fontSize: "clamp(2rem,4vw,3rem)", maxWidth: "20ch", margin: "18px auto" }}>{t("cta.title")}</h2>
-            <p style={{ color: "rgba(255,255,255,.75)", maxWidth: "46ch", margin: "0 auto 30px" }}>{t("cta.description")}</p>
-            <Link href="/contact" className="btn btn-primary btn-arrow" style={{ margin: "0 auto" }}>
-              {t("cta.button")} <span className="circ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M7 17L17 7M17 7H8M17 7v9" /></svg></span>
-            </Link>
-          </div>
+          )}
         </div>
       </section>
     </main>
   );
 }
 
-function serviceIcon(category: Enums<"service_category">) {
-  if (category === "uiux") {
-    return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18M9 21V9" /></svg>;
+function ServiceDetail({
+  index,
+  labels,
+  locale,
+  project,
+  service,
+}: Readonly<{
+  index: number;
+  labels: {
+    audience: string;
+    included: string;
+    process: string;
+    relatedWork: string;
+    startProject: string;
+  };
+  locale: string;
+  project: PublishedProject | null;
+  service: PublishedService;
+}>) {
+  const title = pickLocalized(locale, service.title_en, service.title_ar);
+  const summary = pickLocalized(locale, service.summary_en, service.summary_ar);
+  const body = pickLocalized(locale, service.body_en, service.body_ar) || summary;
+  const details = parseServiceDetails(
+    locale === "ar" && service.steps_ar ? service.steps_ar : service.steps_en,
+  );
+  const projectTitle = project
+    ? pickLocalized(locale, project.title_en, project.title_ar)
+    : "";
+
+  return (
+    <article className={`svc-detail reveal${index % 2 ? " is-reversed" : ""}`} id={service.slug}>
+      <div className="sd-body">
+        <span className="num-tag">{String(index + 1).padStart(2, "0")}</span>
+        <h2>{title}</h2>
+        <p>{body}</p>
+
+        {details.audience.length || details.included.length ? (
+          <div className="sd-cols">
+            {details.audience.length ? (
+              <ServiceList items={details.audience} title={labels.audience} />
+            ) : null}
+            {details.included.length ? (
+              <ServiceList items={details.included} title={labels.included} />
+            ) : null}
+          </div>
+        ) : null}
+
+        {details.steps.length ? (
+          <div aria-label={labels.process} className="sd-steps">
+            {details.steps.map((step, stepIndex) => (
+              <span className="sd-step" key={`${stepIndex}:${step}`}>
+                <b>{stepIndex + 1}</b> {step}
+              </span>
+            ))}
+          </div>
+        ) : null}
+
+        <Link href="/contact" className="btn btn-primary btn-sm">
+          {labels.startProject}
+        </Link>
+        <p className="sd-related">
+          <Link href={`/portfolio?service=${serviceCategoryToPortfolioFilter(service.category) ?? "all"}`}>
+            {labels.relatedWork}{projectTitle ? ` — ${projectTitle}` : ""} →
+          </Link>
+        </p>
+      </div>
+
+      <div className="sd-media">
+        {project?.cover ? (
+          // eslint-disable-next-line @next/next/no-img-element -- Project covers are served by Supabase Storage.
+          <img
+            alt={pickLocalized(
+              locale,
+              project.cover.alt_en ?? project.title_en,
+              project.cover.alt_ar ?? project.title_ar,
+            )}
+            height={900}
+            loading="lazy"
+            src={project.cover.url}
+            width={1200}
+          />
+        ) : (
+          <div className="ph">
+            <div className="ph-label">
+              <b>{title}</b>
+            </div>
+          </div>
+        )}
+      </div>
+    </article>
+  );
+}
+
+function ServiceList({ items, title }: Readonly<{ items: string[]; title: string }>) {
+  return (
+    <div>
+      <h4>{title}</h4>
+      <ul>
+        {items.map((item, index) => (
+          <li key={`${index}:${item}`}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
+              <path d="M5 12l5 5L20 7" />
+            </svg>
+            {item}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function parseServiceDetails(value: Json | null): ServiceDetails {
+  if (Array.isArray(value)) {
+    return { audience: [], included: [], steps: stringList(value) };
+  }
+  if (!value || typeof value !== "object") {
+    return { audience: [], included: [], steps: [] };
   }
 
-  if (category === "landing_page" || category === "web") {
-    return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M4 4h16v6H4zM4 14h10v6H4z" /></svg>;
-  }
+  return {
+    audience: stringList(value.audience ?? value.whoItsFor),
+    included: stringList(value.included ?? value.deliverables),
+    steps: stringList(value.steps ?? value.process),
+  };
+}
 
-  if (category === "ecommerce") {
-    return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="9" cy="21" r="1" /><circle cx="18" cy="21" r="1" /><path d="M3 3h2l2.5 13h11L21 7H6" /></svg>;
-  }
+function stringList(value: Json | undefined): string[] {
+  return Array.isArray(value)
+    ? value.filter((item): item is string => typeof item === "string" && Boolean(item.trim()))
+    : [];
+}
 
-  if (category === "redesign" || category === "strategy") {
-    return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M21 12a9 9 0 11-6.2-8.5" /><path d="M21 3v6h-6" /></svg>;
-  }
+function findRelatedProject(
+  service: PublishedService,
+  projects: PublishedProject[],
+): PublishedProject | null {
+  return (
+    projects.find((project) => project.serviceCategories.includes(service.category)) ??
+    null
+  );
+}
 
-  if (category === "graphic" || category === "social") {
-    return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M12 19l7-7 3 3-7 7-3-3zM18 13l-1.5-7.5L2 2l3.5 14.5L13 18z" /><path d="M2 2l7.6 7.6" /><circle cx="11" cy="11" r="2" /></svg>;
-  }
+function StarSeparator() {
+  return (
+    <span className="sep">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z" />
+      </svg>
+    </span>
+  );
+}
 
-  if (category === "mobile") {
-    return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="6" y="2" width="12" height="20" rx="3" /><path d="M10 18h4" /></svg>;
-  }
-
-  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M12 2l2.5 6.5L21 9l-5 4.5L17.5 21 12 17l-5.5 4L8 13.5 3 9l6.5-.5z" /></svg>;
+function jsonForEditing(value: Json | null) {
+  return value === null ? "" : JSON.stringify(value, null, 2);
 }

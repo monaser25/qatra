@@ -1,8 +1,10 @@
 # Project Context
 
+> Historical baseline captured before the Supabase/i18n/admin implementation. It is retained for planning context, not as a description of the current code. See [`../PROJECT_STATE.md`](../PROJECT_STATE.md) for verified current status.
+
 ## Product
 
-Sanad Production is a creative agency portfolio platform for web design and development, mobile app design and development, graphic design, brand identity, social media, and marketing strategy.
+Qatra is a creative agency portfolio platform for web design and development, mobile app design and development, graphic design, brand identity, social media, and marketing strategy.
 
 The product goal is to convert visitors into qualified leads while showing agency work through a distinctive case-study experience. The signature feature is **Dynamic Visual Immersion**: each case-study page can inherit a project's own color identity across backgrounds, accents, buttons, and selected navigation behavior.
 

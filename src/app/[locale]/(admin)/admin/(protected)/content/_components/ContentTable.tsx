@@ -1,9 +1,11 @@
 import { getTranslations } from "next-intl/server";
 
 import { Link } from "@/i18n/navigation";
-import { archiveContentEntity } from "@/lib/content/actions";
+import { getCurrentProfileWithCapabilities } from "@/lib/auth/capabilities";
 import { contentConfigs, type ContentEntity } from "@/lib/content/config";
 import type { ContentListRow } from "@/lib/content/queries";
+
+import { ContentRowActions } from "./ContentRowActions";
 
 type Props = Readonly<{
   entity: ContentEntity;
@@ -14,6 +16,17 @@ type Props = Readonly<{
 export async function ContentTable({ entity, locale, rows }: Props) {
   const t = await getTranslations({ locale, namespace: "Admin" });
   const config = contentConfigs[entity];
+  const { capabilities } = await getCurrentProfileWithCapabilities();
+  const rowLabels = {
+    edit: t("content.common.edit"),
+    archive: t("content.common.archive"),
+    restore: t("content.common.restore"),
+    delete: t("content.common.deleteRow"),
+    confirmDelete: t("content.common.confirmDeleteRow"),
+    confirm: t("content.common.confirmDeleteYes"),
+    cancel: t("content.common.cancel"),
+    working: t("content.common.working"),
+  };
 
   return (
     <div className="content-table-wrap">
@@ -31,11 +44,18 @@ export async function ContentTable({ entity, locale, rows }: Props) {
         <tbody>
           {rows.length === 0 ? (
             <tr>
-              <td colSpan={config.hasSlug ? 6 : 5}>{t("content.table.empty")}</td>
+              <td colSpan={config.hasSlug ? 6 : 5}>
+                <div className="content-table-empty">
+                  <p>{t("content.table.empty")}</p>
+                  <Link className="btn btn-primary btn-sm" href={`${config.href}/new`}>
+                    {t("content.common.new")}
+                  </Link>
+                </div>
+              </td>
             </tr>
           ) : (
             rows.map((row) => (
-              <tr key={row.id}>
+              <tr key={row.id} className={row.state === "archived" ? "is-archived" : undefined}>
                 <td>
                   <strong>{row.title}</strong>
                 </td>
@@ -49,12 +69,14 @@ export async function ContentTable({ entity, locale, rows }: Props) {
                 <td>{formatDate(row.updatedAt, locale)}</td>
                 <td>
                   <ContentRowActions
-                    archiveLabel={t("content.common.archive")}
+                    canDelete={capabilities.isAdmin}
                     editHref={`${config.href}/${row.id}`}
-                    editLabel={t("content.common.edit")}
                     entity={entity}
                     id={row.id}
+                    isArchived={row.state === "archived"}
+                    labels={rowLabels}
                     locale={locale}
+                    title={row.title}
                   />
                 </td>
               </tr>
@@ -62,40 +84,6 @@ export async function ContentTable({ entity, locale, rows }: Props) {
           )}
         </tbody>
       </table>
-    </div>
-  );
-}
-
-function ContentRowActions({
-  archiveLabel,
-  editHref,
-  editLabel,
-  entity,
-  id,
-  locale,
-}: Readonly<{
-  archiveLabel: string;
-  editHref: string;
-  editLabel: string;
-  entity: ContentEntity;
-  id: string;
-  locale: "en" | "ar";
-}>) {
-  async function archiveAction() {
-    "use server";
-    await archiveContentEntity(entity, id, locale);
-  }
-
-  return (
-    <div className="content-row-actions">
-      <Link className="btn btn-ghost btn-sm" href={editHref}>
-        {editLabel}
-      </Link>
-      <form action={archiveAction}>
-        <button className="btn btn-ghost btn-sm" type="submit">
-          {archiveLabel}
-        </button>
-      </form>
     </div>
   );
 }

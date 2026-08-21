@@ -95,7 +95,13 @@ export type StatItem = {
   label_ar: string | null;
 };
 export type PublicStats = { stats: StatItem[]; heroMeta: StatItem[] };
-export type PublicMarketing = { hero: PublicHero; marquee: MarqueeItem[]; stats: PublicStats };
+export type PublicAbout = Record<string, string>;
+export type PublicMarketing = {
+  hero: PublicHero;
+  marquee: MarqueeItem[];
+  stats: PublicStats;
+  about: PublicAbout;
+};
 
 const DEFAULT_MARKETING: PublicMarketing = {
   hero: {
@@ -106,6 +112,7 @@ const DEFAULT_MARKETING: PublicMarketing = {
   },
   marquee: [],
   stats: { stats: [], heroMeta: [] },
+  about: {},
 };
 
 export const getPublicMarketing = unstable_cache(
@@ -128,6 +135,7 @@ export const getPublicMarketing = unstable_cache(
         hero?: Record<string, unknown>;
         marquee?: unknown[];
         stats?: Record<string, unknown>;
+        about?: Record<string, unknown>;
       };
       
       const rawHero = raw.hero || {};
@@ -168,7 +176,13 @@ export const getPublicMarketing = unstable_cache(
         heroMeta: parseStatArray(rawStats.heroMeta),
       };
 
-      return { hero, marquee, stats };
+      const about = Object.fromEntries(
+        Object.entries(raw.about || {}).filter(
+          (entry): entry is [string, string] => typeof entry[1] === "string",
+        ),
+      );
+
+      return { hero, marquee, stats, about };
     } catch {
       return DEFAULT_MARKETING;
     }

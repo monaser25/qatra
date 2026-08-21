@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
-import { buildAlternates } from "@/i18n/metadata";
+import { buildAlternates, SITE_URL } from "@/i18n/metadata";
 import { Link } from "@/i18n/navigation";
 import { pickLocalized } from "@/lib/public/i18n-content";
 import { getPublishedPostBySlug, getPublishedPosts } from "@/lib/public/queries";
@@ -48,6 +48,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description,
       type: "article",
       ...(post.published_at ? { publishedTime: post.published_at } : {}),
+      ...(post.cover_url ? { images: [post.cover_url] } : {}),
     },
   };
 }
@@ -66,6 +67,7 @@ export default async function BlogPostDetailPage({ params }: Props) {
   const category = pickLocalized(locale, post.category_en, post.category_ar);
   const body = pickLocalized(locale, post.body_en, post.body_ar);
   const coverLabel = pickLocalized(locale, post.cover_alt_en ?? post.title_en, post.cover_alt_ar ?? post.title_ar);
+  const postUrl = `${SITE_URL}/${locale}/blog/${post.slug}`;
 
   return (
     <>
@@ -93,7 +95,7 @@ export default async function BlogPostDetailPage({ params }: Props) {
                 </div>
               </div>
               <div className="ai">
-                <b>Sanad Studio</b>
+                <b>Qatra Studio</b>
                 <span>
                   {formatPostDate(locale, post.published_at ?? post.created_at)}
                   {post.read_time_minutes ? ` · ${formatReadTime(locale, post.read_time_minutes)}` : ""}
@@ -102,11 +104,14 @@ export default async function BlogPostDetailPage({ params }: Props) {
             </div>
           </div>
           <div className="post-cover">
-            <div className="ph">
+            {post.cover_url ? (
+              // eslint-disable-next-line @next/next/no-img-element -- Blog covers may use any CMS-configured host.
+              <img alt={coverLabel} src={post.cover_url} />
+            ) : <div className="ph">
               <div className="ph-label">
                 <b>{coverLabel}</b>
               </div>
-            </div>
+            </div>}
           </div>
         </div>
       </header>
@@ -117,20 +122,14 @@ export default async function BlogPostDetailPage({ params }: Props) {
 
           <div className="post-share">
             <span>{t("content.share")}</span>
-            <a href="#" aria-label="Share on X">
+            <a href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(postUrl)}&text=${encodeURIComponent(title)}`} aria-label="Share on X" rel="noreferrer noopener" target="_blank">
               <svg viewBox="0 0 24 24" fill="currentColor">
                 <path d="M18.2 2H21l-6.5 7.4L22 22h-6.2l-4.8-6.3L5.5 22H2.7l7-8L2 2h6.3l4.4 5.8L18.2 2zm-1 18h1.5L7.5 3.6H5.9L17.2 20z" />
               </svg>
             </a>
-            <a href="#" aria-label="Share on LinkedIn">
+            <a href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(postUrl)}`} aria-label="Share on LinkedIn" rel="noreferrer noopener" target="_blank">
               <svg viewBox="0 0 24 24" fill="currentColor">
                 <path d="M19 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V5a2 2 0 00-2-2zM8.3 18.3H5.7V9.7h2.6v8.6zM7 8.5a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm11.3 9.8h-2.6v-4.2c0-1-.4-1.7-1.3-1.7-.7 0-1.1.5-1.3 1-.1.2-.1.5-.1.7v4.2H10.4V9.7H13v1.1c.3-.5 1-1.3 2.4-1.3 1.8 0 3 1.1 3 3.5v5.3z" />
-              </svg>
-            </a>
-            <a href="#" aria-label="Copy link">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-                <path d="M10 13a5 5 0 007 0l3-3a5 5 0 00-7-7l-1 1" />
-                <path d="M14 11a5 5 0 00-7 0l-3 3a5 5 0 007 7l1-1" />
               </svg>
             </a>
           </div>

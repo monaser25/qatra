@@ -10,14 +10,14 @@ export function CookieBanner() {
   const [show, setShow] = useState(false);
 
   useEffect(() => {
-    if (!localStorage.getItem("sanad_cookie")) {
+    if (!localStorage.getItem("qatra_cookie")) {
       const timer = setTimeout(() => setShow(true), 900);
       return () => clearTimeout(timer);
     }
   }, []);
 
   const close = (val: string) => {
-    localStorage.setItem("sanad_cookie", val);
+    localStorage.setItem("qatra_cookie", val);
     setShow(false);
   };
 

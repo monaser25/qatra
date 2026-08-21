@@ -1,6 +1,12 @@
 "use client";
 
-import { useRef, useState, type CSSProperties, type ChangeEvent } from "react";
+import {
+  useRef,
+  useState,
+  type CSSProperties,
+  type ChangeEvent,
+  type ReactNode,
+} from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 
@@ -11,11 +17,21 @@ import {
   uploadProjectMedia,
   type MediaActionState,
 } from "@/lib/content/media-actions";
+import { browserMediaDimensions } from "@/lib/content/media-browser";
+import {
+  isWideMedia,
+  PROJECT_MEDIA_PRESETS,
+  type ProjectMediaPreset,
+} from "@/lib/content/media-rules";
 
 import { useEditMode } from "./EditModeProvider";
 
-const idleState: MediaActionState = { status: "idle", message: null };
-const acceptedMediaTypes = "image/png,image/jpeg,image/webp,video/mp4";
+const idleState: MediaActionState = { status: "idle", messageKey: null };
+const acceptedCoverMediaTypes = "image/png,image/jpeg,image/webp";
+const acceptedGalleryMediaTypes =
+  "image/png,image/jpeg,image/webp,video/mp4";
+const coverAspectRatio = presetAspectRatio("cover");
+const squareAspectRatio = presetAspectRatio("square");
 
 type InlineCoverMedia = {
   id: string;
@@ -30,8 +46,18 @@ type InlineGalleryMedia = {
   type: "image" | "video" | "document";
   alt_en: string | null;
   alt_ar: string | null;
+  caption_en: string | null;
+  caption_ar: string | null;
+  width: number | null;
+  height: number | null;
   is_cover: boolean;
 };
+
+type InlineMediaError = Readonly<{
+  messageKey: string | null;
+  messageValues?: MediaActionState["messageValues"];
+  detail?: string | null;
+}>;
 
 type InlineCoverProps = {
   projectId: string;
@@ -45,6 +71,10 @@ type InlineGalleryProps = {
   slug: string;
   title: string;
   items: InlineGalleryMedia[];
+  publicItems: InlineGalleryMedia[];
+  storyLead: ReactNode;
+  storyMiddle: ReactNode;
+  storyTail: ReactNode;
 };
 
 function localizedAlt(
@@ -53,11 +83,29 @@ function localizedAlt(
   ar: string | null,
   fallback: string,
 ) {
-  return (locale === "ar" ? (ar ?? en ?? "") : (en ?? "")) || fallback;
+  return localizedText(locale, en, ar) || fallback;
 }
 
-function errorMessage(error: unknown) {
-  return error instanceof Error ? error.message : null;
+function localizedText(
+  locale: string,
+  en: string | null,
+  ar: string | null,
+) {
+  return locale === "ar" ? (ar ?? en ?? "") : (en ?? ar ?? "");
+}
+
+function actionError(state: MediaActionState): InlineMediaError {
+  return {
+    messageKey: state.messageKey,
+    messageValues: state.messageValues,
+  };
+}
+
+function thrownError(error: unknown): InlineMediaError {
+  return {
+    messageKey: null,
+    detail: error instanceof Error ? error.message : null,
+  };
 }
 
 export function InlineCover({
@@ -71,12 +119,15 @@ export function InlineCover({
   const router = useRouter();
   const locale = useLocale();
   const t = useTranslations("Admin.inlineEdit.media");
+  const mediaT = useTranslations("Admin.content.media");
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [pending, setPending] = useState(false);
   const [confirmRemove, setConfirmRemove] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<InlineMediaError | null>(null);
 
-  const alt = cover ? localizedAlt(locale, cover.alt_en, cover.alt_ar, title) : title;
+  const alt = cover
+    ? localizedAlt(locale, cover.alt_en, cover.alt_ar, title)
+    : title;
 
   async function uploadSelectedCover(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
@@ -84,19 +135,24 @@ export function InlineCover({
 
     const formData = new FormData();
     formData.append("file", file);
+    formData.append("preset", "cover");
     setPending(true);
     setConfirmRemove(false);
     setError(null);
 
     try {
-      const result = await uploadProjectCover(projectId, idleState, formData);
-      if (result.status === "success") {
+      const actionState = await uploadProjectCover(
+        projectId,
+        idleState,
+        formData,
+      );
+      if (actionState.status === "success") {
         router.refresh();
       } else {
-        setError(result.message ?? "");
+        setError(actionError(actionState));
       }
     } catch (uploadError) {
-      setError(errorMessage(uploadError) ?? "");
+      setError(thrownError(uploadError));
     } finally {
       setPending(false);
       event.target.value = "";
@@ -115,14 +171,14 @@ export function InlineCover({
     setError(null);
 
     try {
-      const result = await deleteProjectMedia(cover.id);
-      if (result.status === "success") {
+      const actionState = await deleteProjectMedia(cover.id);
+      if (actionState.status === "success") {
         router.refresh();
       } else {
-        setError(result.message ?? "");
+        setError(actionError(actionState));
       }
     } catch (deleteError) {
-      setError(errorMessage(deleteError) ?? "");
+      setError(thrownError(deleteError));
     } finally {
       setPending(false);
     }
@@ -142,18 +198,17 @@ export function InlineCover({
         ref={fileInputRef}
         id={inputId}
         type="file"
-        accept={acceptedMediaTypes}
+        accept={acceptedCoverMediaTypes}
         className="admin-media-input"
         onChange={uploadSelectedCover}
         disabled={pending}
       />
       {cover ? (
         <div
-          className={`admin-editable admin-media-frame admin-media-cover${
-            confirmRemove ? " is-confirming" : ""
-          }`}
+          className={`admin-editable admin-media-frame admin-media-cover${confirmRemove ? " is-confirming" : ""}`}
+          style={{ aspectRatio: coverAspectRatio }}
         >
-          <CoverImage cover={cover} alt={alt} />
+          <CoverImage cover={cover} alt={alt} fill />
           <div className="admin-media-overlay">
             {confirmRemove ? (
               <div className="admin-media-confirm" role="alert">
@@ -203,7 +258,10 @@ export function InlineCover({
         <button
           type="button"
           className="admin-media-add admin-media-add-cover"
-          style={{ aspectRatio: "16/10", borderRadius: "var(--r-lg) var(--r-lg) 0 0" }}
+          style={{
+            aspectRatio: coverAspectRatio,
+            borderRadius: "var(--r-lg) var(--r-lg) 0 0",
+          }}
           onClick={() => fileInputRef.current?.click()}
           disabled={pending}
           aria-label={t("addCover")}
@@ -214,10 +272,14 @@ export function InlineCover({
           <small>{t("coverHint")}</small>
         </button>
       )}
-      {error !== null ? (
+      {error ? (
         <p className="admin-edit-error admin-media-error" role="alert">
           <span>{t("error")}</span>
-          {error ? <small>{error}</small> : null}
+          {error.messageKey ? (
+            <small>{mediaT(error.messageKey, error.messageValues)}</small>
+          ) : error.detail ? (
+            <small>{error.detail}</small>
+          ) : null}
         </p>
       ) : null}
     </div>
@@ -229,16 +291,25 @@ export function InlineGallery({
   slug,
   title,
   items,
+  publicItems,
+  storyLead,
+  storyMiddle,
+  storyTail,
 }: InlineGalleryProps) {
   const { editMode, canEditContent } = useEditMode();
   const canEdit = editMode && canEditContent;
   const router = useRouter();
   const locale = useLocale();
   const t = useTranslations("Admin.inlineEdit.media");
+  const mediaT = useTranslations("Admin.content.media");
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [pendingKey, setPendingKey] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<InlineMediaError | null>(null);
+  const itemClasses = galleryItemClasses(items);
+  const galleryClassName = `cs-gallery reveal${items.length === 1 ? " is-single" : ""}`;
+  const publicLeadItems = publicItems.slice(0, 1);
+  const publicContinuationItems = publicItems.slice(1);
 
   async function uploadSelectedGalleryMedia(
     event: ChangeEvent<HTMLInputElement>,
@@ -246,85 +317,112 @@ export function InlineGallery({
     const file = event.target.files?.[0];
     if (!file) return;
 
-    const formData = new FormData();
-    formData.append("file", file);
     setPendingKey("upload");
     setConfirmDeleteId(null);
     setError(null);
 
     try {
-      const result = await uploadProjectMedia(projectId, idleState, formData);
-      if (result.status === "success") {
+      const mediaKind = file.type === "video/mp4" ? "video" : "image";
+      const dimensions = await browserMediaDimensions(file, mediaKind);
+      if (!dimensions) {
+        setError({ messageKey: "errors.dimensionsUnreadable" });
+        return;
+      }
+
+      const preset: ProjectMediaPreset =
+        mediaKind === "video"
+          ? "video"
+          : isWideMedia({ type: mediaKind, ...dimensions }, items.length)
+            ? "wide"
+            : "square";
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("preset", preset);
+      formData.append("width", String(dimensions.width));
+      formData.append("height", String(dimensions.height));
+
+      const actionState = await uploadProjectMedia(
+        projectId,
+        idleState,
+        formData,
+      );
+      if (actionState.status === "success") {
         router.refresh();
       } else {
-        setError(result.message ?? "");
+        setError(actionError(actionState));
       }
     } catch (uploadError) {
-      setError(errorMessage(uploadError) ?? "");
+      setError(thrownError(uploadError));
     } finally {
       setPendingKey(null);
       event.target.value = "";
     }
   }
 
-  async function requestGalleryMediaDelete(item: InlineGalleryMedia) {
-    if (confirmDeleteId !== item.id) {
-      setConfirmDeleteId(item.id);
+  async function requestGalleryMediaDelete(mediaItem: InlineGalleryMedia) {
+    if (confirmDeleteId !== mediaItem.id) {
+      setConfirmDeleteId(mediaItem.id);
       setError(null);
       return;
     }
 
-    setPendingKey(item.id);
+    setPendingKey(mediaItem.id);
     setError(null);
 
     try {
-      const result = await deleteProjectMedia(item.id);
-      if (result.status === "success") {
+      const actionState = await deleteProjectMedia(mediaItem.id);
+      if (actionState.status === "success") {
         router.refresh();
       } else {
-        setError(result.message ?? "");
+        setError(actionError(actionState));
       }
     } catch (deleteError) {
-      setError(errorMessage(deleteError) ?? "");
+      setError(thrownError(deleteError));
     } finally {
       setPendingKey(null);
     }
   }
 
-  async function setGalleryMediaAsCover(item: InlineGalleryMedia) {
-    setPendingKey(`cover-${item.id}`);
+  async function setGalleryMediaAsCover(mediaItem: InlineGalleryMedia) {
+    setPendingKey(`cover-${mediaItem.id}`);
     setConfirmDeleteId(null);
     setError(null);
 
     try {
-      const result = await setProjectMediaCover(projectId, item.id);
-      if (result.status === "success") {
+      const actionState = await setProjectMediaCover(projectId, mediaItem.id);
+      if (actionState.status === "success") {
         router.refresh();
       } else {
-        setError(result.message ?? "");
+        setError(actionError(actionState));
       }
     } catch (coverError) {
-      setError(errorMessage(coverError) ?? "");
+      setError(thrownError(coverError));
     } finally {
       setPendingKey(null);
     }
   }
 
   if (!canEdit) {
-    if (!items.length) return null;
-
     return (
-      <div className="cs-gallery reveal">
-        {items.map((item, index) => (
-          <GalleryMedia
-            key={item.id}
-            item={item}
-            index={index}
-            locale={locale}
-            title={title}
-          />
-        ))}
-      </div>
+      <>
+        {storyLead}
+        <PublicGalleryStage
+          items={publicLeadItems}
+          itemClasses={galleryItemClasses(publicLeadItems)}
+          locale={locale}
+          title={title}
+          startIndex={0}
+        />
+        {storyMiddle}
+        <PublicGalleryStage
+          items={publicContinuationItems}
+          itemClasses={galleryItemClasses(publicContinuationItems, 1)}
+          locale={locale}
+          title={title}
+          startIndex={1}
+        />
+        {storyTail}
+      </>
     );
   }
 
@@ -332,113 +430,170 @@ export function InlineGallery({
   const isBusy = pendingKey !== null;
 
   return (
-    <div className="cs-gallery reveal in">
-      <input
-        ref={fileInputRef}
-        id={inputId}
-        type="file"
-        accept={acceptedMediaTypes}
-        className="admin-media-input"
-        onChange={uploadSelectedGalleryMedia}
-        disabled={isBusy}
-      />
-      {items.map((item, index) => {
-        const isFullWidth = index % 3 === 2;
-        const aspectRatio = isFullWidth ? "16/7" : "1/1";
-        const isConfirming = confirmDeleteId === item.id;
-        const isItemPending =
-          pendingKey === item.id || pendingKey === `cover-${item.id}`;
-
-        return (
-          <div
-            key={item.id}
-            className={`admin-editable admin-media-frame admin-media-item${
-              isFullWidth ? " full" : ""
-            }${isConfirming ? " is-confirming" : ""}`}
-            style={{ aspectRatio }}
-          >
-            <GalleryMedia
-              item={item}
-              index={index}
-              locale={locale}
-              title={title}
-              fill
+    <>
+      {storyLead}
+      {storyMiddle}
+      <section className="cs-media-stage cs-media-admin-stage bg-white">
+        <div className="wrap">
+          <div className={`${galleryClassName} in`}>
+            <input
+              ref={fileInputRef}
+              id={inputId}
+              type="file"
+              accept={acceptedGalleryMediaTypes}
+              className="admin-media-input"
+              onChange={uploadSelectedGalleryMedia}
+              disabled={isBusy}
             />
-            <div className="admin-media-overlay">
-              {isConfirming ? (
-                <div className="admin-media-confirm" role="alert">
-                  <span>{t("confirmDelete")}</span>
-                  <div className="admin-media-confirm-actions">
-                    <button
-                      type="button"
-                      className="admin-media-action"
-                      onClick={() => setConfirmDeleteId(null)}
-                      disabled={isBusy}
-                    >
-                      {t("cancel")}
-                    </button>
-                    <button
-                      type="button"
-                      className="admin-media-action admin-media-danger"
-                      onClick={() => requestGalleryMediaDelete(item)}
-                      disabled={isBusy}
-                    >
-                      {isItemPending ? t("removing") : t("confirm")}
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <>
-                  <button
-                    type="button"
-                    className="admin-media-delete"
-                    onClick={() => requestGalleryMediaDelete(item)}
-                    disabled={isBusy}
-                    aria-label={t("deleteImage")}
-                    title={t("deleteImage")}
+            {items.map((mediaItem, index) => {
+              const aspectRatio = mediaAspectRatio(mediaItem, index);
+              const isConfirming = confirmDeleteId === mediaItem.id;
+              const isItemPending =
+                pendingKey === mediaItem.id ||
+                pendingKey === `cover-${mediaItem.id}`;
+
+              return (
+                <figure className={itemClasses[index]} key={mediaItem.id}>
+                  <div
+                    className={`admin-editable admin-media-frame admin-media-item${isConfirming ? " is-confirming" : ""}`}
+                    style={{ aspectRatio }}
                   >
-                    ×
-                  </button>
-                  {!item.is_cover ? (
-                    <button
-                      type="button"
-                      className="admin-media-chip"
-                      onClick={() => setGalleryMediaAsCover(item)}
-                      disabled={isBusy}
-                    >
-                      {isItemPending ? t("updating") : t("setCover")}
-                    </button>
-                  ) : null}
-                </>
-              )}
-            </div>
+                    <GalleryMedia
+                      mediaItem={mediaItem}
+                      index={index}
+                      locale={locale}
+                      title={title}
+                      fill
+                    />
+                    <div className="admin-media-overlay">
+                      {isConfirming ? (
+                        <div className="admin-media-confirm" role="alert">
+                          <span>{t("confirmDelete")}</span>
+                          <div className="admin-media-confirm-actions">
+                            <button
+                              type="button"
+                              className="admin-media-action"
+                              onClick={() => setConfirmDeleteId(null)}
+                              disabled={isBusy}
+                            >
+                              {t("cancel")}
+                            </button>
+                            <button
+                              type="button"
+                              className="admin-media-action admin-media-danger"
+                              onClick={() => requestGalleryMediaDelete(mediaItem)}
+                              disabled={isBusy}
+                            >
+                              {isItemPending ? t("removing") : t("confirm")}
+                            </button>
+                          </div>
+                        </div>
+                      ) : (
+                        <>
+                          <button
+                            type="button"
+                            className="admin-media-delete"
+                            onClick={() => requestGalleryMediaDelete(mediaItem)}
+                            disabled={isBusy}
+                            aria-label={t("deleteImage")}
+                            title={t("deleteImage")}
+                          >
+                            ×
+                          </button>
+                          {!mediaItem.is_cover ? (
+                            <button
+                              type="button"
+                              className="admin-media-chip"
+                              onClick={() => setGalleryMediaAsCover(mediaItem)}
+                              disabled={isBusy}
+                            >
+                              {isItemPending ? t("updating") : t("setCover")}
+                            </button>
+                          ) : null}
+                        </>
+                      )}
+                    </div>
+                  </div>
+                  <GalleryCaption mediaItem={mediaItem} locale={locale} />
+                </figure>
+              );
+            })}
+            <button
+              type="button"
+              className="admin-media-add admin-media-gallery-add full"
+              style={{ aspectRatio: squareAspectRatio }}
+              onClick={() => fileInputRef.current?.click()}
+              disabled={isBusy}
+              aria-label={t("addImage")}
+              title={t("addImage")}
+            >
+              <span aria-hidden="true">+</span>
+              <b>{pendingKey === "upload" ? t("uploading") : t("addImage")}</b>
+              <small>{t("galleryHint")}</small>
+            </button>
+            {error ? (
+              <p className="admin-edit-error admin-media-error full" role="alert">
+                <span>{t("error")}</span>
+                {error.messageKey ? (
+                  <small>{mediaT(error.messageKey, error.messageValues)}</small>
+                ) : error.detail ? (
+                  <small>{error.detail}</small>
+                ) : null}
+              </p>
+            ) : null}
           </div>
-        );
-      })}
-      <button
-        type="button"
-        className="admin-media-add admin-media-gallery-add"
-        style={{ aspectRatio: "1/1" }}
-        onClick={() => fileInputRef.current?.click()}
-        disabled={isBusy}
-        aria-label={t("addImage")}
-        title={t("addImage")}
-      >
-        <span aria-hidden="true">+</span>
-        <b>{pendingKey === "upload" ? t("uploading") : t("addImage")}</b>
-        <small>{t("galleryHint")}</small>
-      </button>
-      {error !== null ? (
-        <p className="admin-edit-error admin-media-error full" role="alert">
-          <span>{t("error")}</span>
-          {error ? <small>{error}</small> : null}
-        </p>
-      ) : null}
-    </div>
+        </div>
+      </section>
+      {storyTail}
+    </>
   );
 }
 
-function CoverImage({ cover, alt }: { cover: InlineCoverMedia; alt: string }) {
+function PublicGalleryStage({
+  items,
+  itemClasses,
+  locale,
+  title,
+  startIndex,
+}: {
+  items: InlineGalleryMedia[];
+  itemClasses: string[];
+  locale: string;
+  title: string;
+  startIndex: number;
+}) {
+  if (!items.length) return null;
+
+  return (
+    <section className="cs-media-stage bg-white">
+      <div className="wrap">
+        <div className={`cs-gallery reveal${items.length === 1 ? " is-single" : ""}`}>
+          {items.map((mediaItem, index) => (
+            <figure className={itemClasses[index]} key={mediaItem.id}>
+              <GalleryMedia
+                mediaItem={mediaItem}
+                index={startIndex + index}
+                locale={locale}
+                title={title}
+              />
+              <GalleryCaption mediaItem={mediaItem} locale={locale} />
+            </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function CoverImage({
+  cover,
+  alt,
+  fill = false,
+}: {
+  cover: InlineCoverMedia;
+  alt: string;
+  fill?: boolean;
+}) {
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
@@ -446,7 +601,8 @@ function CoverImage({ cover, alt }: { cover: InlineCoverMedia; alt: string }) {
       alt={alt}
       style={{
         width: "100%",
-        aspectRatio: "16/10",
+        ...(fill ? { height: "100%" } : {}),
+        aspectRatio: coverAspectRatio,
         borderRadius: "var(--r-lg) var(--r-lg) 0 0",
         display: "block",
         objectFit: "cover",
@@ -456,37 +612,41 @@ function CoverImage({ cover, alt }: { cover: InlineCoverMedia; alt: string }) {
 }
 
 function GalleryMedia({
-  item,
+  mediaItem,
   index,
   locale,
   title,
   fill = false,
 }: {
-  item: InlineGalleryMedia;
+  mediaItem: InlineGalleryMedia;
   index: number;
   locale: string;
   title: string;
   fill?: boolean;
 }) {
-  const alt = localizedAlt(locale, item.alt_en, item.alt_ar, title);
-  const isFullWidth = index % 3 === 2;
-  const aspectRatio = isFullWidth ? "16/7" : "1/1";
-  const extraClass = isFullWidth && !fill ? "full" : undefined;
+  const alt = localizedAlt(
+    locale,
+    mediaItem.alt_en,
+    mediaItem.alt_ar,
+    title,
+  );
+  const dimensions = mediaDimensions(mediaItem, index);
   const style: CSSProperties = {
     width: "100%",
     ...(fill ? { height: "100%" } : {}),
-    aspectRatio,
+    aspectRatio: `${dimensions.width}/${dimensions.height}`,
     objectFit: "cover",
   };
 
-  if (item.type === "video") {
+  if (mediaItem.type === "video") {
     return (
       <video
-        src={item.url}
+        src={mediaItem.url}
+        width={dimensions.width}
+        height={dimensions.height}
         style={style}
         controls
         preload="metadata"
-        className={extraClass}
         aria-label={alt}
       />
     );
@@ -495,11 +655,96 @@ function GalleryMedia({
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src={item.url}
+      src={mediaItem.url}
       alt={alt}
+      width={dimensions.width}
+      height={dimensions.height}
       style={style}
       loading="lazy"
-      className={extraClass}
+      decoding="async"
     />
   );
+}
+
+function GalleryCaption({
+  mediaItem,
+  locale,
+}: {
+  mediaItem: InlineGalleryMedia;
+  locale: string;
+}) {
+  const caption = localizedText(
+    locale,
+    mediaItem.caption_en,
+    mediaItem.caption_ar,
+  );
+
+  return caption ? <figcaption>{caption}</figcaption> : null;
+}
+
+function galleryItemClasses(items: InlineGalleryMedia[], indexOffset = 0) {
+  const wideItems = items.map((item, index) =>
+    isWideGalleryItem(item, index + indexOffset),
+  );
+  const stackAllItems = items.length === 1
+    || (items.length === 2 && wideItems.some(Boolean));
+  const standardItemIndexes = wideItems.flatMap((isWide, index) =>
+    isWide ? [] : [index],
+  );
+  const unpairedItemIndex = standardItemIndexes.length % 2 === 1
+    ? standardItemIndexes.at(-1)
+    : undefined;
+
+  return items.map((_, index) => {
+    const isFullWidth = stackAllItems
+      || wideItems[index]
+      || index === unpairedItemIndex;
+    const isConstrained = isFullWidth
+      && galleryAspectRatio(items[index], index + indexOffset) < 1.3;
+    return `cs-gallery-item${isFullWidth ? " full" : ""}${isConstrained ? " is-constrained" : ""}`;
+  });
+}
+
+function galleryAspectRatio(mediaItem: InlineGalleryMedia, index: number) {
+  const { width, height } = mediaDimensions(mediaItem, index);
+  return width / height;
+}
+
+function isWideGalleryItem(mediaItem: InlineGalleryMedia, index: number) {
+  if (mediaItem.width && mediaItem.height) {
+    return mediaItem.width / mediaItem.height >= 2;
+  }
+
+  return isWideMedia(mediaItem, index);
+}
+
+function mediaAspectRatio(mediaItem: InlineGalleryMedia, index: number) {
+  const { width, height } = mediaDimensions(mediaItem, index);
+  return `${width}/${height}`;
+}
+
+function mediaDimensions(mediaItem: InlineGalleryMedia, index: number) {
+  if (
+    mediaItem.width
+    && mediaItem.height
+    && mediaItem.width > 0
+    && mediaItem.height > 0
+  ) {
+    return { width: mediaItem.width, height: mediaItem.height };
+  }
+
+  const preset = mediaItem.type === "video"
+    ? "video"
+    : isWideMedia(mediaItem, index) ? "wide" : "square";
+  return PROJECT_MEDIA_PRESETS[preset];
+}
+
+function presetAspectRatio(preset: ProjectMediaPreset) {
+  const { width, height } = PROJECT_MEDIA_PRESETS[preset];
+  const divisor = greatestCommonDivisor(width, height);
+  return `${width / divisor}/${height / divisor}`;
+}
+
+function greatestCommonDivisor(left: number, right: number): number {
+  return right === 0 ? left : greatestCommonDivisor(right, left % right);
 }

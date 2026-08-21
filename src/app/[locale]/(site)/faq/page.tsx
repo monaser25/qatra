@@ -35,7 +35,7 @@ export default async function FaqPage({
     {
       q: t("questions.q2.q"),
       a: t.rich("questions.q2.a", {
-        pricing: (chunks) => <Link href="/pricing" style={{ color: "var(--orange-d)", fontWeight: 700 }}>{chunks}</Link>
+        pricing: (chunks) => <Link href="/pricing" style={{ color: "var(--orange-text)", fontWeight: 700 }}>{chunks}</Link>
       })
     },
     {

@@ -13,6 +13,8 @@ import { contentConfigs, type ContentEntity } from "@/lib/content/config";
 import { defaultContentValues } from "@/lib/content/form-values";
 import {
   getEditRecord,
+  getCollectionRelationLinks,
+  getPackageRelationLinks,
   getProjectOptions,
   getProjectServiceLinks,
   getServiceOptions,
@@ -78,13 +80,19 @@ export async function EditContentFormPage({ entity, id, locale }: EditProps) {
     return null;
   }
 
-  const [t, editRecord, serviceOptions, projectOptions, linkedServices] =
+  const [t, editRecord, serviceOptions, projectOptions, linkedServices, packageRelations, collectionRelations] =
     await Promise.all([
       getTranslations({ locale, namespace: "Admin" }),
       getEditRecord(entity, id),
       getServiceOptions(),
       getProjectOptions(),
       entity === "projects" ? getProjectServiceLinks(id) : Promise.resolve([]),
+      entity === "packages"
+        ? getPackageRelationLinks(id)
+        : Promise.resolve({ projectIds: [], serviceIds: [] }),
+      entity === "collections"
+        ? getCollectionRelationLinks(id)
+        : Promise.resolve({ projects: [] }),
     ]);
 
   if (!editRecord) {
@@ -110,9 +118,11 @@ export async function EditContentFormPage({ entity, id, locale }: EditProps) {
         currentId={id}
         deleteAction={deleteAction}
         entity={entity}
+        collectionProjects={collectionRelations.projects}
         initialValues={editRecord}
         isAdmin={capabilities.isAdmin}
         linkedServices={linkedServices}
+        packageRelations={packageRelations}
         locale={locale}
         mode="edit"
         projectOptions={projectOptions}

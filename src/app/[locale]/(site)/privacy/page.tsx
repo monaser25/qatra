@@ -8,8 +8,8 @@ import { SolidNavFlag } from "@/components/SolidNavFlag";
 
 
 const emailLink = (
-  <a href="mailto:privacy@sanadproduction.com" style={{ color: "var(--orange-d)", fontWeight: 700 }}>
-    privacy@sanadproduction.com
+  <a href="mailto:privacy@qatra.agency" style={{ color: "var(--orange-text)", fontWeight: 700 }}>
+    privacy@qatra.agency
   </a>
 );
 
@@ -60,7 +60,7 @@ export default async function PrivacyPage({ params }: { params: Promise<{ locale
           <h2>{t("h2_2")}</h2>
           <p>{t("p2")}</p>
           <h2>{t("h2_3")}</h2>
-          <p>{t.rich("p3", { link: (chunks) => <Link href="/cookies" style={{ color: "var(--orange-d)", fontWeight: 700 }}>{chunks}</Link> })}</p>
+          <p>{t.rich("p3", { link: (chunks) => <Link href="/cookies" style={{ color: "var(--orange-text)", fontWeight: 700 }}>{chunks}</Link> })}</p>
           <h2>{t("h2_4")}</h2>
           <p>{t("p4")}</p>
           <h2>{t("h2_5")}</h2>

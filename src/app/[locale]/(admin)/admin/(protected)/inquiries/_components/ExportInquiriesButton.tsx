@@ -34,7 +34,7 @@ export function ExportInquiriesButton() {
 
   return (
     <div style={{ display: "inline-flex", alignItems: "center", gap: "10px" }}>
-      {error && <span style={{ color: "var(--orange-d)", fontSize: ".85rem" }}>{error}</span>}
+      {error && <span style={{ color: "var(--orange-text)", fontSize: ".85rem" }}>{error}</span>}
       <button
         type="button"
         className="btn btn-primary btn-sm"

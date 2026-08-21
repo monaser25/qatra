@@ -20,6 +20,7 @@ export type EditableField = {
   value: string;
   dir?: "ltr" | "rtl";
   multiline?: boolean;
+  type?: "text" | "checkbox";
 };
 
 export type EditableSaveResult =
@@ -153,7 +154,20 @@ export function Editable({
           return (
             <label className="admin-edit-field" key={field.name} htmlFor={fieldId}>
               <span>{field.label}</span>
-              {field.multiline ? (
+              {field.type === "checkbox" ? (
+                <input
+                  id={fieldId}
+                  name={field.name}
+                  checked={(values[field.name] ?? "") === "true"}
+                  type="checkbox"
+                  onChange={(event) =>
+                    setValues((currentValues) => ({
+                      ...currentValues,
+                      [field.name]: event.target.checked ? "true" : "false",
+                    }))
+                  }
+                />
+              ) : field.multiline ? (
                 <textarea
                   id={fieldId}
                   name={field.name}

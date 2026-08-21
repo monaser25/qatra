@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
+import { BrandLogo } from "./BrandLogo";
 import DashboardNavLink from "./DashboardNavLink";
 
 export function SiteNav() {
@@ -23,16 +24,35 @@ export function SiteNav() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const toggleDrawer = () => {
-    const o = !drawerOpen;
-    setDrawerOpen(o);
-    document.body.style.overflow = o ? "hidden" : "";
-  };
+  useEffect(() => {
+    document.body.style.overflow = drawerOpen ? "hidden" : "";
+  }, [drawerOpen]);
 
-  const closeDrawer = () => {
-    setDrawerOpen(false);
-    document.body.style.overflow = "";
-  };
+  useEffect(() => {
+    const closeOnDesktop = () => {
+      if (window.innerWidth > 1024) {
+        setDrawerOpen(false);
+      }
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setDrawerOpen(false);
+      }
+    };
+
+    window.addEventListener("resize", closeOnDesktop);
+    window.addEventListener("keydown", closeOnEscape);
+
+    return () => {
+      window.removeEventListener("resize", closeOnDesktop);
+      window.removeEventListener("keydown", closeOnEscape);
+      document.body.style.overflow = "";
+    };
+  }, []);
+
+  const toggleDrawer = () => setDrawerOpen((open) => !open);
+
+  const closeDrawer = () => setDrawerOpen(false);
 
   const toggleLang = () => {
     router.replace(pathname, { locale: targetLocale });
@@ -44,11 +64,7 @@ export function SiteNav() {
       <header className={`nav ${scrolled ? "scrolled" : ""}`} id="nav">
         <div className="wrap nav-inner">
           <Link href="/" className="logo">
-            <span className="mark">S</span>
-            <span>
-              {t("brandName")}
-              <small>{t("brandTagline")}</small>
-            </span>
+            <BrandLogo />
           </Link>
           <nav>
             <ul className="nav-links">
@@ -92,6 +108,7 @@ export function SiteNav() {
               aria-label={t("language.switchTo", { language: targetLanguage })}
               title={t("language.switchTo", { language: targetLanguage })}
               onClick={toggleLang}
+              type="button"
             >
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
                 <circle cx="12" cy="12" r="9" />
@@ -106,7 +123,10 @@ export function SiteNav() {
               className={`burger ${drawerOpen ? "open" : ""}`}
               id="burger"
               aria-label={t("menu")}
+              aria-expanded={drawerOpen}
+              aria-controls="drawer"
               onClick={toggleDrawer}
+              type="button"
             >
               <span></span>
               <span></span>
@@ -115,7 +135,13 @@ export function SiteNav() {
           </div>
         </div>
       </header>
-      <div className={`drawer ${drawerOpen ? "open" : ""}`} id="drawer">
+      <div
+        className={`drawer ${drawerOpen ? "open" : ""}`}
+        id="drawer"
+        aria-hidden={!drawerOpen}
+        inert={!drawerOpen}
+        onClick={closeDrawer}
+      >
         <Link href="/services" onClick={closeDrawer}>{t("links.services")}</Link>
         <Link href="/portfolio" onClick={closeDrawer}>{t("links.work")}</Link>
         <Link href="/about" onClick={closeDrawer}>{t("links.about")}</Link>
@@ -124,7 +150,20 @@ export function SiteNav() {
         <Link href="/blog" onClick={closeDrawer}>{t("links.blog")}</Link>
         <Link href="/faq" onClick={closeDrawer}>{t("links.faq")}</Link>
         <Link href="/contact" onClick={closeDrawer}>{t("links.contact")}</Link>
-        <div onClick={closeDrawer} style={{ display: 'inline-flex', marginTop: '10px' }}><DashboardNavLink /></div>
+        <DashboardNavLink />
+        <button
+          className="lang drawer-lang"
+          aria-label={t("language.switchTo", { language: targetLanguage })}
+          title={t("language.switchTo", { language: targetLanguage })}
+          onClick={toggleLang}
+          type="button"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M3 12h18M12 3a15 15 0 010 18M12 3a15 15 0 000 18" />
+          </svg>
+          <span>{t(`language.short.${targetLocale}`)}</span>
+        </button>
         <Link href="/contact" className="btn btn-primary" onClick={closeDrawer}>
           {t("cta.bookCall")}
         </Link>

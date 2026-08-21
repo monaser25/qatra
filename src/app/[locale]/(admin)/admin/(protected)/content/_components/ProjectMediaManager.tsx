@@ -1,7 +1,17 @@
 "use client";
 
 import { useActionState, startTransition, useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 
+import { useRouter } from "@/i18n/navigation";
+import { browserMediaDimensions } from "@/lib/content/media-browser";
+import {
+  PROJECT_MEDIA_PRESETS,
+  dimensionsMatchPreset,
+  mediaKindMatchesPreset,
+  type MediaDimensions,
+  type ProjectMediaPreset,
+} from "@/lib/content/media-rules";
 import {
   deleteProjectMedia,
   reorderProjectMedia,
@@ -29,6 +39,8 @@ export type MediaItem = Pick<
   | "sort_order"
   | "mime_type"
   | "size_bytes"
+  | "width"
+  | "height"
 > & { publicUrl: string };
 
 type Props = {
@@ -37,22 +49,33 @@ type Props = {
   locale: "en" | "ar";
 };
 
+type MediaFileError = Readonly<{
+  key: string;
+  values?: Readonly<Record<string, string | number>>;
+}>;
+
 // ---------------------------------------------------------------------------
 // Initial state helper
 // ---------------------------------------------------------------------------
 
-const idleState: MediaActionState = { status: "idle", message: null };
+const idleState: MediaActionState = { status: "idle", messageKey: null };
 
 // ---------------------------------------------------------------------------
 // Main component
 // ---------------------------------------------------------------------------
 
 export function ProjectMediaManager({ projectId, initialMedia, locale }: Props) {
+  const t = useTranslations("Admin.content.media");
+  const router = useRouter();
   const [media, setMedia] = useState<MediaItem[]>(
     [...initialMedia].sort((a, b) => a.sort_order - b.sort_order),
   );
   const [editingId, setEditingId] = useState<string | null>(null);
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
+  const [selectedPreset, setSelectedPreset] = useState<ProjectMediaPreset>("cover");
+  const [selectedDimensions, setSelectedDimensions] = useState<MediaDimensions | null>(null);
+  const [fileError, setFileError] = useState<MediaFileError | null>(null);
+  const [operationState, setOperationState] = useState<MediaActionState>(idleState);
 
   // Bound upload action
   const uploadAction = uploadProjectMedia.bind(null, projectId);
@@ -63,24 +86,77 @@ export function ProjectMediaManager({ projectId, initialMedia, locale }: Props) 
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Reset the file input after a successful upload.
   useEffect(() => {
     if (uploadState.status === "success" && fileInputRef.current) {
       fileInputRef.current.value = "";
+      setSelectedDimensions(null);
+      setFileError(null);
+      router.refresh();
     }
-  }, [uploadState.status, uploadState.message]);
+  }, [router, uploadState]);
+
+  async function inspectSelectedFile(file: File | undefined) {
+    setFileError(null);
+    setSelectedDimensions(null);
+    if (!file) return;
+
+    const mediaKind = file.type === "video/mp4" ? "video" : "image";
+    if (!mediaKindMatchesPreset(selectedPreset, mediaKind)) {
+      setFileError({ key: "errors.typeMismatch" });
+      return;
+    }
+
+    const dimensions = await browserMediaDimensions(file, mediaKind);
+    if (!dimensions) {
+      setFileError({ key: "errors.dimensionsUnreadable" });
+      return;
+    }
+
+    setSelectedDimensions(dimensions);
+    if (!dimensionsMatchPreset(selectedPreset, dimensions)) {
+      const requirement = PROJECT_MEDIA_PRESETS[selectedPreset];
+      setFileError({
+        key: "errors.wrongDimensions",
+        values: {
+          requiredWidth: requirement.width,
+          requiredHeight: requirement.height,
+          actualWidth: dimensions.width,
+          actualHeight: dimensions.height,
+        },
+      });
+    }
+  }
 
   return (
     <div className="content-stack">
       {/* ── Upload form ─────────────────────────────────────────────── */}
       <section className="admin-card content-stack">
-        <h2 style={{ fontSize: "1.1rem", margin: 0 }}>Upload Media</h2>
+        <h2 style={{ fontSize: "1.1rem", margin: 0 }}>{t("upload.title")}</h2>
         <p className="admin-muted" style={{ margin: 0, fontSize: ".88rem" }}>
-          Accepted: PNG, JPEG, WebP, MP4 · Max 50 MB
+          {t("upload.help")}
         </p>
         <form action={formAction} style={{ display: "grid", gap: "12px" }}>
           <div className="admin-field">
-            <label htmlFor="media-file-input">File</label>
+            <label htmlFor="media-preset">{t("upload.slotLabel")}</label>
+            <select
+              id="media-preset"
+              name="preset"
+              value={selectedPreset}
+              onChange={(event) => {
+                setSelectedPreset(event.currentTarget.value as ProjectMediaPreset);
+                setSelectedDimensions(null);
+                setFileError(null);
+                if (fileInputRef.current) fileInputRef.current.value = "";
+              }}
+            >
+              <option value="cover">{t("slots.cover")}</option>
+              <option value="square">{t("slots.square")}</option>
+              <option value="wide">{t("slots.wide")}</option>
+              <option value="video">{t("slots.video")}</option>
+            </select>
+          </div>
+          <div className="admin-field">
+            <label htmlFor="media-file-input">{t("upload.fileLabel")}</label>
             <input
               id="media-file-input"
               ref={fileInputRef}
@@ -89,23 +165,39 @@ export function ProjectMediaManager({ projectId, initialMedia, locale }: Props) 
               accept="image/png,image/jpeg,image/webp,video/mp4"
               required
               disabled={uploadPending}
+              onChange={(event) => {
+                void inspectSelectedFile(event.currentTarget.files?.[0]);
+              }}
             />
+            <small>{t("upload.formats")}</small>
           </div>
-          {uploadState.message && (
+          <input name="width" type="hidden" value={selectedDimensions?.width ?? ""} />
+          <input name="height" type="hidden" value={selectedDimensions?.height ?? ""} />
+          {selectedDimensions && !fileError ? (
+            <p className="admin-success" role="status">
+              {t("upload.verified", selectedDimensions)}
+            </p>
+          ) : null}
+          {fileError ? (
+            <p className="admin-alert" role="alert">
+              {t(fileError.key, fileError.values)}
+            </p>
+          ) : null}
+          {uploadState.messageKey && (
             <p
               className={uploadState.status === "error" ? "admin-alert" : "admin-success"}
               role="alert"
             >
-              {uploadState.message}
+              {t(uploadState.messageKey, uploadState.messageValues)}
             </p>
           )}
           <div className="admin-form-row">
             <button
               type="submit"
               className="btn btn-primary btn-sm"
-              disabled={uploadPending}
+              disabled={uploadPending || Boolean(fileError) || !selectedDimensions}
             >
-              {uploadPending ? "Uploading…" : "Upload"}
+              {uploadPending ? t("upload.uploading") : t("upload.button")}
             </button>
           </div>
         </form>
@@ -113,14 +205,23 @@ export function ProjectMediaManager({ projectId, initialMedia, locale }: Props) 
 
       {/* ── Media grid ──────────────────────────────────────────────── */}
       {media.length === 0 ? (
-        <p className="admin-muted">No media yet. Upload a file above.</p>
+        <p className="admin-muted">{t("empty")}</p>
       ) : (
         <section className="admin-card content-stack">
-          <h2 style={{ fontSize: "1.1rem", margin: 0 }}>Media ({media.length})</h2>
+          <h2 style={{ fontSize: "1.1rem", margin: 0 }}>
+            {t("listTitle", { count: media.length })}
+          </h2>
           <p className="admin-muted" style={{ margin: 0, fontSize: ".88rem" }}>
-            Use the ↑ ↓ buttons to reorder. Click &ldquo;Set Cover&rdquo; to
-            choose the project cover image.
+            {t("orderHelp")}
           </p>
+          {operationState.messageKey ? (
+            <p
+              className={operationState.status === "error" ? "admin-alert" : "admin-success"}
+              role="status"
+            >
+              {t(operationState.messageKey, operationState.messageValues)}
+            </p>
+          ) : null}
           <div style={{ display: "grid", gap: "16px" }}>
             {media.map((item, idx) => (
               <MediaCard
@@ -135,27 +236,40 @@ export function ProjectMediaManager({ projectId, initialMedia, locale }: Props) 
                 onCancelEdit={() => setEditingId(null)}
                 onMoveUp={() => {
                   if (idx === 0) return;
+                  const previous = media;
                   const next = [...media];
                   [next[idx - 1], next[idx]] = [next[idx], next[idx - 1]];
                   const reordered = next.map((m, i) => ({ ...m, sort_order: i }));
                   setMedia(reordered);
                   startTransition(async () => {
-                    await reorderProjectMedia(projectId, reordered.map((m) => m.id));
+                    const result = await reorderProjectMedia(
+                      projectId,
+                      reordered.map((mediaItem) => mediaItem.id),
+                    );
+                    setOperationState(result);
+                    if (result.status === "error") setMedia(previous);
                   });
                 }}
                 onMoveDown={() => {
                   if (idx === media.length - 1) return;
+                  const previous = media;
                   const next = [...media];
                   [next[idx], next[idx + 1]] = [next[idx + 1], next[idx]];
                   const reordered = next.map((m, i) => ({ ...m, sort_order: i }));
                   setMedia(reordered);
                   startTransition(async () => {
-                    await reorderProjectMedia(projectId, reordered.map((m) => m.id));
+                    const result = await reorderProjectMedia(
+                      projectId,
+                      reordered.map((mediaItem) => mediaItem.id),
+                    );
+                    setOperationState(result);
+                    if (result.status === "error") setMedia(previous);
                   });
                 }}
                 onCoverSet={() => {
                   startTransition(async () => {
                     const result = await setProjectMediaCover(projectId, item.id);
+                    setOperationState(result);
                     if (result.status !== "error") {
                       setMedia((prev) =>
                         prev.map((m) => ({ ...m, is_cover: m.id === item.id })),
@@ -223,6 +337,8 @@ function MediaCard({
   onDeleteCancel,
   onDeleted,
 }: CardProps) {
+  const t = useTranslations("Admin.content.media");
+
   return (
     <div
       style={{
@@ -258,22 +374,22 @@ function MediaCard({
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
             <span className="admin-badge" style={{ fontSize: ".75rem", padding: "3px 8px" }}>
-              {item.type}
+              {t(`types.${item.type}`)}
             </span>
             {item.is_cover && (
               <span
                 className="admin-badge"
                 style={{ background: "var(--orange)", color: "#fff", fontSize: ".75rem", padding: "3px 8px" }}
               >
-                Cover
+                {t("coverBadge")}
               </span>
             )}
             <span style={{ color: "var(--slate-2)", fontSize: ".8rem" }}>
-              {formatBytes(item.size_bytes)} · #{idx + 1}
+              {formatBytes(item.size_bytes)} · {mediaDimensionLabel(item, t("legacySize"))} · #{idx + 1}
             </span>
           </div>
           <p style={{ margin: "6px 0 0", fontSize: ".85rem", color: "var(--slate)", wordBreak: "break-word" }}>
-            {item.alt_en || item.alt_ar || <em style={{ color: "var(--slate-2)" }}>No alt text</em>}
+            {item.alt_en || item.alt_ar || <em style={{ color: "var(--slate-2)" }}>{t("noAlt")}</em>}
           </p>
         </div>
 
@@ -284,8 +400,8 @@ function MediaCard({
             className="btn btn-ghost btn-sm"
             onClick={onMoveUp}
             disabled={idx === 0}
-            aria-label="Move up"
-            title="Move up"
+            aria-label={t("moveUp")}
+            title={t("moveUp")}
           >
             ↑
           </button>
@@ -294,8 +410,8 @@ function MediaCard({
             className="btn btn-ghost btn-sm"
             onClick={onMoveDown}
             disabled={idx === total - 1}
-            aria-label="Move down"
-            title="Move down"
+            aria-label={t("moveDown")}
+            title={t("moveDown")}
           >
             ↓
           </button>
@@ -310,15 +426,15 @@ function MediaCard({
             className="btn btn-ghost btn-sm"
             onClick={onStartEdit}
           >
-            Edit alt/caption
+            {t("editMeta")}
           </button>
-          {!item.is_cover && (
+          {!item.is_cover && canUseAsCover(item) && (
             <button
               type="button"
               className="btn btn-ghost btn-sm"
               onClick={onCoverSet}
             >
-              Set Cover
+              {t("setCover")}
             </button>
           )}
           <button
@@ -327,7 +443,7 @@ function MediaCard({
             style={{ color: "#a33424", marginLeft: "auto" }}
             onClick={onDeleteStart}
           >
-            Delete
+            {t("delete.button")}
           </button>
         </div>
       )}
@@ -366,10 +482,11 @@ function MetaForm({
   onCancel: () => void;
   onSaved: (updated: Partial<MediaItem> & { id: string }) => void;
 }) {
+  const t = useTranslations("Admin.content.media");
   const updateAction = updateProjectMediaMeta.bind(null, item.id);
   const [state, formAction, pending] = useActionState(updateAction, idleState);
 
-  // Store the last submitted values so we can pass them back on success.
+  const onSavedRef = useRef(onSaved);
   const lastValuesRef = useRef<{
     alt_en: string | null;
     alt_ar: string | null;
@@ -378,11 +495,14 @@ function MetaForm({
   } | null>(null);
 
   useEffect(() => {
+    onSavedRef.current = onSaved;
+  }, [onSaved]);
+
+  useEffect(() => {
     if (state.status === "success" && lastValuesRef.current) {
-      onSaved({ id: item.id, ...lastValuesRef.current });
+      onSavedRef.current({ id: item.id, ...lastValuesRef.current });
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state.status, state.message]);
+  }, [item.id, state]);
 
   function handleFormAction(formData: FormData) {
     lastValuesRef.current = {
@@ -401,28 +521,28 @@ function MetaForm({
     >
       <div className="content-field-grid">
         <div className="admin-field">
-          <label htmlFor={`alt_en_${item.id}`}>Alt text (EN)</label>
+          <label htmlFor={`alt_en_${item.id}`}>{t("meta.altEn")}</label>
           <input
             id={`alt_en_${item.id}`}
             name="alt_en"
             type="text"
             defaultValue={item.alt_en ?? ""}
-            placeholder="Describe the image in English"
+            placeholder={t("meta.altEnPlaceholder")}
           />
         </div>
         <div className="admin-field">
-          <label htmlFor={`alt_ar_${item.id}`}>Alt text (AR)</label>
+          <label htmlFor={`alt_ar_${item.id}`}>{t("meta.altAr")}</label>
           <input
             id={`alt_ar_${item.id}`}
             name="alt_ar"
             type="text"
             defaultValue={item.alt_ar ?? ""}
             dir="rtl"
-            placeholder="وصف الصورة بالعربية"
+            placeholder={t("meta.altArPlaceholder")}
           />
         </div>
         <div className="admin-field">
-          <label htmlFor={`caption_en_${item.id}`}>Caption (EN)</label>
+          <label htmlFor={`caption_en_${item.id}`}>{t("meta.captionEn")}</label>
           <input
             id={`caption_en_${item.id}`}
             name="caption_en"
@@ -431,7 +551,7 @@ function MetaForm({
           />
         </div>
         <div className="admin-field">
-          <label htmlFor={`caption_ar_${item.id}`}>Caption (AR)</label>
+          <label htmlFor={`caption_ar_${item.id}`}>{t("meta.captionAr")}</label>
           <input
             id={`caption_ar_${item.id}`}
             name="caption_ar"
@@ -441,17 +561,17 @@ function MetaForm({
           />
         </div>
       </div>
-      {state.message && (
+      {state.messageKey && (
         <p className={state.status === "error" ? "admin-alert" : "admin-success"} role="alert">
-          {state.message}
+          {t(state.messageKey, state.messageValues)}
         </p>
       )}
       <div style={{ display: "flex", gap: "8px", justifyContent: "flex-end" }}>
         <button type="button" className="btn btn-ghost btn-sm" onClick={onCancel} disabled={pending}>
-          Cancel
+          {t("cancel")}
         </button>
         <button type="submit" className="btn btn-primary btn-sm" disabled={pending}>
-          {pending ? "Saving…" : "Save"}
+          {pending ? t("saving") : t("save")}
         </button>
       </div>
     </form>
@@ -472,16 +592,17 @@ function DeleteConfirm({
   onCancel: () => void;
   onDeleted: () => void;
 }) {
+  const t = useTranslations("Admin.content.media");
   const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [deleteError, setDeleteError] = useState<MediaActionState | null>(null);
 
   async function handleDelete() {
     setPending(true);
-    setError(null);
+    setDeleteError(null);
     const result = await deleteProjectMedia(item.id);
     setPending(false);
     if (result.status === "error") {
-      setError(result.message);
+      setDeleteError(result);
     } else {
       onDeleted();
     }
@@ -497,16 +618,16 @@ function DeleteConfirm({
       }}
     >
       <p style={{ color: "#a33424", fontSize: ".9rem", margin: 0 }}>
-        Delete this {item.type}? This cannot be undone.
+        {t("delete.confirm", { type: t(`types.${item.type}`) })}
       </p>
-      {error && (
+      {deleteError?.messageKey && (
         <p className="admin-alert" role="alert">
-          {error}
+          {t(deleteError.messageKey, deleteError.messageValues)}
         </p>
       )}
       <div style={{ display: "flex", gap: "8px", justifyContent: "flex-end" }}>
         <button type="button" className="btn btn-ghost btn-sm" onClick={onCancel} disabled={pending}>
-          Cancel
+          {t("cancel")}
         </button>
         <button
           type="button"
@@ -515,7 +636,7 @@ function DeleteConfirm({
           onClick={handleDelete}
           disabled={pending}
         >
-          {pending ? "Deleting…" : "Yes, Delete"}
+          {pending ? t("delete.deleting") : t("delete.confirmButton")}
         </button>
       </div>
     </div>
@@ -536,4 +657,18 @@ function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+function canUseAsCover(mediaItem: MediaItem) {
+  return (
+    mediaItem.type === "image" &&
+    mediaItem.width === PROJECT_MEDIA_PRESETS.cover.width &&
+    mediaItem.height === PROJECT_MEDIA_PRESETS.cover.height
+  );
+}
+
+function mediaDimensionLabel(mediaItem: MediaItem, legacyLabel: string) {
+  return mediaItem.width && mediaItem.height
+    ? `${mediaItem.width} × ${mediaItem.height}px`
+    : legacyLabel;
 }

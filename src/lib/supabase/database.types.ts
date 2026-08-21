@@ -420,6 +420,201 @@ export type Database = {
           },
         ]
       }
+      package_projects: {
+        Row: {
+          package_id: string
+          project_id: string
+          sort_order: number
+        }
+        Insert: {
+          package_id: string
+          project_id: string
+          sort_order?: number
+        }
+        Update: {
+          package_id?: string
+          project_id?: string
+          sort_order?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "package_projects_package_id_fkey"
+            columns: ["package_id"]
+            isOneToOne: false
+            referencedRelation: "service_packages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "package_projects_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      package_services: {
+        Row: {
+          package_id: string
+          service_id: string
+          sort_order: number
+        }
+        Insert: {
+          package_id: string
+          service_id: string
+          sort_order?: number
+        }
+        Update: {
+          package_id?: string
+          service_id?: string
+          sort_order?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "package_services_package_id_fkey"
+            columns: ["package_id"]
+            isOneToOne: false
+            referencedRelation: "service_packages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "package_services_service_id_fkey"
+            columns: ["service_id"]
+            isOneToOne: false
+            referencedRelation: "services"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      project_collection_items: {
+        Row: {
+          collection_id: string
+          project_id: string
+          sort_order: number
+        }
+        Insert: {
+          collection_id: string
+          project_id: string
+          sort_order?: number
+        }
+        Update: {
+          collection_id?: string
+          project_id?: string
+          sort_order?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_collection_items_collection_id_fkey"
+            columns: ["collection_id"]
+            isOneToOne: false
+            referencedRelation: "project_collections"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "project_collection_items_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      project_collections: {
+        Row: {
+          approach_ar: string | null
+          approach_en: string | null
+          challenge_ar: string | null
+          challenge_en: string | null
+          client_name: string | null
+          cover_alt_ar: string | null
+          cover_alt_en: string | null
+          cover_url: string | null
+          created_at: string
+          eyebrow_ar: string | null
+          eyebrow_en: string | null
+          featured: boolean
+          id: string
+          outcome_ar: string | null
+          outcome_en: string | null
+          published_at: string | null
+          seo_description_ar: string | null
+          seo_description_en: string | null
+          seo_title_ar: string | null
+          seo_title_en: string | null
+          slug: string
+          sort_order: number
+          state: Database["public"]["Enums"]["publish_state"]
+          summary_ar: string | null
+          summary_en: string
+          title_ar: string | null
+          title_en: string
+          updated_at: string
+          year: number | null
+        }
+        Insert: {
+          approach_ar?: string | null
+          approach_en?: string | null
+          challenge_ar?: string | null
+          challenge_en?: string | null
+          client_name?: string | null
+          cover_alt_ar?: string | null
+          cover_alt_en?: string | null
+          cover_url?: string | null
+          created_at?: string
+          eyebrow_ar?: string | null
+          eyebrow_en?: string | null
+          featured?: boolean
+          id?: string
+          outcome_ar?: string | null
+          outcome_en?: string | null
+          published_at?: string | null
+          seo_description_ar?: string | null
+          seo_description_en?: string | null
+          seo_title_ar?: string | null
+          seo_title_en?: string | null
+          slug: string
+          sort_order?: number
+          state?: Database["public"]["Enums"]["publish_state"]
+          summary_ar?: string | null
+          summary_en: string
+          title_ar?: string | null
+          title_en: string
+          updated_at?: string
+          year?: number | null
+        }
+        Update: {
+          approach_ar?: string | null
+          approach_en?: string | null
+          challenge_ar?: string | null
+          challenge_en?: string | null
+          client_name?: string | null
+          cover_alt_ar?: string | null
+          cover_alt_en?: string | null
+          cover_url?: string | null
+          created_at?: string
+          eyebrow_ar?: string | null
+          eyebrow_en?: string | null
+          featured?: boolean
+          id?: string
+          outcome_ar?: string | null
+          outcome_en?: string | null
+          published_at?: string | null
+          seo_description_ar?: string | null
+          seo_description_en?: string | null
+          seo_title_ar?: string | null
+          seo_title_en?: string | null
+          slug?: string
+          sort_order?: number
+          state?: Database["public"]["Enums"]["publish_state"]
+          summary_ar?: string | null
+          summary_en?: string
+          title_ar?: string | null
+          title_en?: string
+          updated_at?: string
+          year?: number | null
+        }
+        Relationships: []
+      }
       project_services: {
         Row: {
           project_id: string
@@ -626,6 +821,72 @@ export type Database = {
           },
         ]
       }
+      service_packages: {
+        Row: {
+          badge_ar: string | null
+          badge_en: string | null
+          created_at: string
+          cta_url: string
+          description_ar: string | null
+          description_en: string
+          featured: boolean
+          features_ar: string[]
+          features_en: string[]
+          id: string
+          name_ar: string | null
+          name_en: string
+          period_ar: string | null
+          period_en: string | null
+          price_label_ar: string | null
+          price_label_en: string
+          sort_order: number
+          state: Database["public"]["Enums"]["publish_state"]
+          updated_at: string
+        }
+        Insert: {
+          badge_ar?: string | null
+          badge_en?: string | null
+          created_at?: string
+          cta_url?: string
+          description_ar?: string | null
+          description_en: string
+          featured?: boolean
+          features_ar?: string[]
+          features_en?: string[]
+          id?: string
+          name_ar?: string | null
+          name_en: string
+          period_ar?: string | null
+          period_en?: string | null
+          price_label_ar?: string | null
+          price_label_en: string
+          sort_order?: number
+          state?: Database["public"]["Enums"]["publish_state"]
+          updated_at?: string
+        }
+        Update: {
+          badge_ar?: string | null
+          badge_en?: string | null
+          created_at?: string
+          cta_url?: string
+          description_ar?: string | null
+          description_en?: string
+          featured?: boolean
+          features_ar?: string[]
+          features_en?: string[]
+          id?: string
+          name_ar?: string | null
+          name_en?: string
+          period_ar?: string | null
+          period_en?: string | null
+          price_label_ar?: string | null
+          price_label_en?: string
+          sort_order?: number
+          state?: Database["public"]["Enums"]["publish_state"]
+          updated_at?: string
+        }
+        Relationships: []
+      }
       services: {
         Row: {
           body_ar: string | null
@@ -822,6 +1083,7 @@ export type Database = {
         Returns: boolean
       }
       is_admin: { Args: never; Returns: boolean }
+      is_package_published: { Args: { p_id: string }; Returns: boolean }
       is_project_published: { Args: { p_id: string }; Returns: boolean }
       is_service_published: { Args: { s_id: string }; Returns: boolean }
       is_staff: { Args: never; Returns: boolean }

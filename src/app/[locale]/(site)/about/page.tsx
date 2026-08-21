@@ -2,7 +2,20 @@ import { buildAlternates } from "@/i18n/metadata";
 import type { Metadata } from "next";
 import { Link } from "@/i18n/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { Editable, EditableGroup, type EditableField } from "@/components/admin-edit/Editable";
+import { safeCounter } from "@/lib/public/counters";
+import { getPublicMarketing } from "@/lib/public/settings";
+import { updateAboutInline } from "@/lib/settings/actions";
 import "./about.css";
+
+const teamMemberKeys = ["founder", "lead", "designer", "manager"] as const;
+
+type TeamMember = Readonly<{
+  name: string;
+  role: string;
+  avatarUrl: string;
+  linkedInUrl: string;
+}>;
 
 
 
@@ -25,11 +38,79 @@ export default async function AboutPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const t = await getTranslations("About");
+  const [t, tAdmin, tEn, tAr, marketing] = await Promise.all([
+    getTranslations("About"),
+    getTranslations("Admin.inlineEdit"),
+    getTranslations({ locale: "en", namespace: "About" }),
+    getTranslations({ locale: "ar", namespace: "About" }),
+    getPublicMarketing(),
+  ]);
+  const about = marketing.about;
+  const localizedAboutText = (key: string, fallback: string) =>
+    about[`${key}_${locale}`] || fallback;
+  const translatedRichText = (message: unknown) => String(message).replace(/<[^>]+>/g, "");
+
+  async function saveAboutDetails(values: Record<string, string>) {
+    "use server";
+    return updateAboutInline(values);
+  }
+
+  const heroEyebrow = localizedAboutText("hero_eyebrow", t("hero.eyebrow"));
+  const heroTitle = about[`hero_title_${locale}`];
+  const heroDescription = localizedAboutText("hero_description", t("hero.description"));
+  const storyEyebrow = localizedAboutText("story_eyebrow", t("story.eyebrow"));
+  const storyTitle = localizedAboutText("story_title", t("story.title"));
+  const storyP1 = about[`story_p1_${locale}`];
+  const storyP2 = localizedAboutText("story_p2", t("story.p2"));
+  const teamTitle = about[`team_title_${locale}`];
+  const teamVisible = about.team_visible === "true";
+  const aboutCounters = [
+    { ...safeCounter(about.projects, "+", "120", "+"), label: t("stats.projects"), field: "projects" },
+    { ...safeCounter(about.brands, "+", "60", "+"), label: t("stats.brands"), field: "brands" },
+    { ...safeCounter(about.years, "+", "8", "+"), label: t("stats.years"), field: "years" },
+    { ...safeCounter(about.retention, "%", "98", "%"), label: t("stats.retention"), field: "retention" },
+  ] as const;
+  const teamMembers = teamMemberKeys.map((memberKey, index) => {
+    const fieldPrefix = `member_${index + 1}`;
+    return {
+      fieldPrefix,
+      name: about[`${fieldPrefix}_name`] || t(`team.members.${memberKey}.name`),
+      role: about[`${fieldPrefix}_role_${locale}`] || t(`team.members.${memberKey}.role`),
+      avatarUrl: about[`${fieldPrefix}_avatar_url`] || "",
+      linkedInUrl: about[`${fieldPrefix}_linkedin_url`] || "",
+      translationKey: memberKey,
+    };
+  });
+  const teamFields: EditableField[] = [
+    { name: "team_visible", label: tAdmin("about.teamVisible"), value: teamVisible ? "true" : "false", type: "checkbox" },
+    { name: "team_eyebrow_en", label: tAdmin("about.eyebrowEn"), value: about.team_eyebrow_en || tEn("team.eyebrow"), dir: "ltr" },
+    { name: "team_eyebrow_ar", label: tAdmin("about.eyebrowAr"), value: about.team_eyebrow_ar || tAr("team.eyebrow"), dir: "rtl" },
+    { name: "team_title_en", label: tAdmin("about.titleEn"), value: about.team_title_en || translatedRichText(tEn.raw("team.title")), dir: "ltr" },
+    { name: "team_title_ar", label: tAdmin("about.titleAr"), value: about.team_title_ar || translatedRichText(tAr.raw("team.title")), dir: "rtl" },
+    ...teamMembers.flatMap((member, index): EditableField[] => [
+      { name: `${member.fieldPrefix}_name`, label: tAdmin("about.memberName", { number: index + 1 }), value: member.name },
+      { name: `${member.fieldPrefix}_role_en`, label: tAdmin("about.memberRoleEn", { number: index + 1 }), value: about[`${member.fieldPrefix}_role_en`] || tEn(`team.members.${member.translationKey}.role`), dir: "ltr" },
+      { name: `${member.fieldPrefix}_role_ar`, label: tAdmin("about.memberRoleAr", { number: index + 1 }), value: about[`${member.fieldPrefix}_role_ar`] || tAr(`team.members.${member.translationKey}.role`), dir: "rtl" },
+      { name: `${member.fieldPrefix}_avatar_url`, label: tAdmin("about.memberAvatar", { number: index + 1 }), value: member.avatarUrl, dir: "ltr" },
+      { name: `${member.fieldPrefix}_linkedin_url`, label: tAdmin("about.memberLinkedIn", { number: index + 1 }), value: member.linkedInUrl, dir: "ltr" },
+    ]),
+  ];
 
   return (
     <main>
-      <header className="page-hero" data-screen-label="About Hero">
+      <Editable
+        capability="settings"
+        label={tAdmin("about.hero")}
+        fields={[
+          { name: "hero_eyebrow_en", label: tAdmin("about.eyebrowEn"), value: about.hero_eyebrow_en || tEn("hero.eyebrow"), dir: "ltr" },
+          { name: "hero_eyebrow_ar", label: tAdmin("about.eyebrowAr"), value: about.hero_eyebrow_ar || tAr("hero.eyebrow"), dir: "rtl" },
+          { name: "hero_title_en", label: tAdmin("about.titleEn"), value: about.hero_title_en || translatedRichText(tEn.raw("hero.title")), dir: "ltr" },
+          { name: "hero_title_ar", label: tAdmin("about.titleAr"), value: about.hero_title_ar || translatedRichText(tAr.raw("hero.title")), dir: "rtl" },
+          { name: "hero_description_en", label: tAdmin("about.descriptionEn"), value: about.hero_description_en || tEn("hero.description"), dir: "ltr", multiline: true },
+          { name: "hero_description_ar", label: tAdmin("about.descriptionAr"), value: about.hero_description_ar || tAr("hero.description"), dir: "rtl", multiline: true },
+        ]}
+        onSave={saveAboutDetails}
+        render={<header className="page-hero" data-screen-label="About Hero">
         <div className="wrap">
           <div className="crumbs">
             <Link href="/">{t("crumbs.home")}</Link>
@@ -38,32 +119,55 @@ export default async function AboutPage({
             </svg>
             <span>{t("crumbs.current")}</span>
           </div>
-          <span className="eyebrow">{t("hero.eyebrow")}</span>
-          <h1>{t.rich("hero.title", { accent: (chunks) => <span className="it or">{chunks}</span> })}</h1>
-          <p>{t("hero.description")}</p>
+          <span className="eyebrow">{heroEyebrow}</span>
+          <h1>{heroTitle || t.rich("hero.title", { accent: (chunks) => <span className="it or">{chunks}</span> })}</h1>
+          <p>{heroDescription}</p>
         </div>
-      </header>
+      </header>}
+      />
 
       {/* story */}
       <section className="pad bg-white">
         <div className="wrap about-grid">
-          <div className="about-copy reveal">
-            <span className="eyebrow">{t("story.eyebrow")}</span>
-            <h2>{t("story.title")}</h2>
-            <p>{t.rich("story.p1", { accent: (chunks) => <em>{chunks}</em> })}</p>
-            <p>{t("story.p2")}</p>
+          <Editable
+            capability="settings"
+            label={tAdmin("about.story")}
+            fields={[
+              { name: "story_eyebrow_en", label: tAdmin("about.eyebrowEn"), value: about.story_eyebrow_en || tEn("story.eyebrow"), dir: "ltr" },
+              { name: "story_eyebrow_ar", label: tAdmin("about.eyebrowAr"), value: about.story_eyebrow_ar || tAr("story.eyebrow"), dir: "rtl" },
+              { name: "story_title_en", label: tAdmin("about.titleEn"), value: about.story_title_en || tEn("story.title"), dir: "ltr" },
+              { name: "story_title_ar", label: tAdmin("about.titleAr"), value: about.story_title_ar || tAr("story.title"), dir: "rtl" },
+              { name: "story_p1_en", label: tAdmin("about.paragraphEn"), value: about.story_p1_en || translatedRichText(tEn.raw("story.p1")), dir: "ltr", multiline: true },
+              { name: "story_p1_ar", label: tAdmin("about.paragraphAr"), value: about.story_p1_ar || translatedRichText(tAr.raw("story.p1")), dir: "rtl", multiline: true },
+              { name: "story_p2_en", label: tAdmin("about.paragraphEn"), value: about.story_p2_en || tEn("story.p2"), dir: "ltr", multiline: true },
+              { name: "story_p2_ar", label: tAdmin("about.paragraphAr"), value: about.story_p2_ar || tAr("story.p2"), dir: "rtl", multiline: true },
+              { name: "team_size", label: tAdmin("about.teamSize"), value: about.team_size || "12", dir: "ltr" },
+              { name: "countries", label: tAdmin("about.countries"), value: about.countries || "14", dir: "ltr" },
+              { name: "rating", label: tAdmin("about.rating"), value: about.rating || "4.9", dir: "ltr" },
+              { name: "studio_image_url", label: tAdmin("about.studioImage"), value: about.studio_image_url || "", dir: "ltr" },
+            ]}
+            onSave={saveAboutDetails}
+            render={<div className="about-copy reveal">
+            <span className="eyebrow">{storyEyebrow}</span>
+            <h2>{storyTitle}</h2>
+            <p>{storyP1 || t.rich("story.p1", { accent: (chunks) => <em>{chunks}</em> })}</p>
+            <p>{storyP2}</p>
             <div className="about-stats">
-              <div className="as"><b>12</b><span>{t("story.stats.team")}</span></div>
-              <div className="as"><b>14</b><span>{t("story.stats.countries")}</span></div>
-              <div className="as"><b>4.9</b><span>{t("story.stats.rating")}</span></div>
+              <div className="as"><b>{about.team_size || "12"}</b><span>{t("story.stats.team")}</span></div>
+              <div className="as"><b>{about.countries || "14"}</b><span>{t("story.stats.countries")}</span></div>
+              <div className="as"><b>{about.rating || "4.9"}</b><span>{t("story.stats.rating")}</span></div>
             </div>
-          </div>
+          </div>}
+          />
           <div className="reveal d2">
-            <div className="ph" style={{ aspectRatio: "4/5", borderRadius: "var(--r-lg)" }}>
+            {about.studio_image_url ? (
+              // eslint-disable-next-line @next/next/no-img-element -- About imagery is configured by the admin.
+              <img className="about-studio-image" alt={storyTitle} src={about.studio_image_url} />
+            ) : <div className="ph" style={{ aspectRatio: "4/5", borderRadius: "var(--r-lg)" }}>
               <div className="ph-label">
                 <b>Studio / Team Photo</b>portrait orientation<br />drop 900 × 1125px
               </div>
-            </div>
+            </div>}
           </div>
         </div>
       </section>
@@ -121,68 +225,54 @@ export default async function AboutPage({
       </section>
 
       {/* team */}
-      <section className="pad bg-white">
+      <EditableGroup capability="settings" visible={teamVisible}>
+        <Editable
+        capability="settings"
+        label={tAdmin("about.team")}
+        fields={teamFields}
+        onSave={saveAboutDetails}
+        render={<section className="pad bg-white">
         <div className="wrap">
           <div className="sec-head center reveal">
-            <span className="eyebrow">{t("team.eyebrow")}</span>
-            <h2>{t.rich("team.title", { accent: (chunks) => <span className="it or">{chunks}</span> })}</h2>
+            <span className="eyebrow">{localizedAboutText("team_eyebrow", t("team.eyebrow"))}</span>
+            <h2>{teamTitle || t.rich("team.title", { accent: (chunks) => <span className="it or">{chunks}</span> })}</h2>
           </div>
           <div className="team-row">
-            <div className="team-card reveal d1">
-              <div className="team-av ph"><div className="ph-label" style={{ fontSize: ".62rem", padding: "6px" }}>avatar</div></div>
-              <h4>{t("team.members.founder.name")}</h4>
-              <div className="role">{t("team.members.founder.role")}</div>
-              <div className="team-socs">
-                <a href="#">
-                  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V5a2 2 0 00-2-2zM8.3 18.3H5.7V9.7h2.6v8.6zM7 8.5a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm11.3 9.8h-2.6v-4.2c0-1-.4-1.7-1.3-1.7-.7 0-1.1.5-1.3 1-.1.2-.1.5-.1.7v4.2H10.4V9.7H13v1.1c.3-.5 1-1.3 2.4-1.3 1.8 0 3 1.1 3 3.5v5.3z" /></svg>
-                </a>
-              </div>
-            </div>
-            <div className="team-card reveal d2">
-              <div className="team-av ph"><div className="ph-label" style={{ fontSize: ".62rem", padding: "6px" }}>avatar</div></div>
-              <h4>{t("team.members.lead.name")}</h4>
-              <div className="role">{t("team.members.lead.role")}</div>
-              <div className="team-socs">
-                <a href="#">
-                  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V5a2 2 0 00-2-2zM8.3 18.3H5.7V9.7h2.6v8.6zM7 8.5a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm11.3 9.8h-2.6v-4.2c0-1-.4-1.7-1.3-1.7-.7 0-1.1.5-1.3 1-.1.2-.1.5-.1.7v4.2H10.4V9.7H13v1.1c.3-.5 1-1.3 2.4-1.3 1.8 0 3 1.1 3 3.5v5.3z" /></svg>
-                </a>
-              </div>
-            </div>
-            <div className="team-card reveal d3">
-              <div className="team-av ph"><div className="ph-label" style={{ fontSize: ".62rem", padding: "6px" }}>avatar</div></div>
-              <h4>{t("team.members.designer.name")}</h4>
-              <div className="role">{t("team.members.designer.role")}</div>
-              <div className="team-socs">
-                <a href="#">
-                  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V5a2 2 0 00-2-2zM8.3 18.3H5.7V9.7h2.6v8.6zM7 8.5a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm11.3 9.8h-2.6v-4.2c0-1-.4-1.7-1.3-1.7-.7 0-1.1.5-1.3 1-.1.2-.1.5-.1.7v4.2H10.4V9.7H13v1.1c.3-.5 1-1.3 2.4-1.3 1.8 0 3 1.1 3 3.5v5.3z" /></svg>
-                </a>
-              </div>
-            </div>
-            <div className="team-card reveal d4">
-              <div className="team-av ph"><div className="ph-label" style={{ fontSize: ".62rem", padding: "6px" }}>avatar</div></div>
-              <h4>{t("team.members.manager.name")}</h4>
-              <div className="role">{t("team.members.manager.role")}</div>
-              <div className="team-socs">
-                <a href="#">
-                  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V5a2 2 0 00-2-2zM8.3 18.3H5.7V9.7h2.6v8.6zM7 8.5a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm11.3 9.8h-2.6v-4.2c0-1-.4-1.7-1.3-1.7-.7 0-1.1.5-1.3 1-.1.2-.1.5-.1.7v4.2H10.4V9.7H13v1.1c.3-.5 1-1.3 2.4-1.3 1.8 0 3 1.1 3 3.5v5.3z" /></svg>
-                </a>
-              </div>
-            </div>
+            {teamMembers.map((member, index) => (
+              <TeamMemberCard index={index} key={member.fieldPrefix} member={member} />
+            ))}
           </div>
         </div>
-      </section>
+      </section>}
+        />
+      </EditableGroup>
 
       {/* stats band */}
-      <section className="stats pad-sm">
+      <Editable
+        capability="settings"
+        label={tAdmin("about.stats")}
+        fields={[
+          ...aboutCounters.map((counter) => ({
+            name: counter.field,
+            label: tAdmin(`about.${counter.field}`),
+            value: counter.value,
+            dir: "ltr" as const,
+          })),
+        ]}
+        onSave={saveAboutDetails}
+        render={<section className="stats pad-sm">
         <div className="wrap">
           <div className="stats-grid">
-            <div className="stat reveal d1"><div className="num" data-count="120" data-suffix="+">0</div><div className="lbl">{t("stats.projects")}</div></div>
-            <div className="stat reveal d2"><div className="num" data-count="60" data-suffix="+">0</div><div className="lbl">{t("stats.brands")}</div></div>
-            <div className="stat reveal d3"><div className="num" data-count="8" data-suffix="+">0</div><div className="lbl">{t("stats.years")}</div></div>
-            <div className="stat reveal d4"><div className="num" data-count="98" data-suffix="%">0</div><div className="lbl">{t("stats.retention")}</div></div>
+            {aboutCounters.map((counter, index) => (
+              <div className={`stat reveal d${index + 1}`} key={counter.field}>
+                <div className="num" data-count={counter.value} data-suffix={counter.suffix}>{counter.value}{counter.suffix}</div>
+                <div className="lbl">{counter.label}</div>
+              </div>
+            ))}
           </div>
         </div>
-      </section>
+      </section>}
+      />
 
       <section className="contact pad">
         <div className="wrap" style={{ textAlign: "center", position: "relative", zIndex: 2 }}>
@@ -195,5 +285,25 @@ export default async function AboutPage({
         </div>
       </section>
     </main>
+  );
+}
+
+function TeamMemberCard({ index, member }: Readonly<{ index: number; member: TeamMember }>) {
+  return (
+    <div className={`team-card reveal d${index + 1}`}>
+      {member.avatarUrl ? (
+        // eslint-disable-next-line @next/next/no-img-element -- Team imagery is configured by the admin.
+        <img className="team-av" alt={member.name} src={member.avatarUrl} />
+      ) : <div className="team-av ph"><div className="ph-label" style={{ fontSize: ".62rem", padding: "6px" }}>avatar</div></div>}
+      <h4>{member.name}</h4>
+      <div className="role">{member.role}</div>
+      {member.linkedInUrl ? (
+        <div className="team-socs">
+          <a aria-label={`${member.name} LinkedIn`} href={member.linkedInUrl} rel="noreferrer noopener" target="_blank">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V5a2 2 0 00-2-2zM8.3 18.3H5.7V9.7h2.6v8.6zM7 8.5a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm11.3 9.8h-2.6v-4.2c0-1-.4-1.7-1.3-1.7-.7 0-1.1.5-1.3 1-.1.2-.1.5-.1.7v4.2H10.4V9.7H13v1.1c.3-.5 1-1.3 2.4-1.3 1.8 0 3 1.1 3 3.5v5.3z" /></svg>
+          </a>
+        </div>
+      ) : null}
+    </div>
   );
 }

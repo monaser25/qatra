@@ -4,6 +4,11 @@ import { Link } from "@/i18n/navigation";
 import { setRequestLocale, getTranslations } from "next-intl/server";
 import { pickLocalized } from "@/lib/public/i18n-content";
 import { getPublishedProjects } from "@/lib/public/queries";
+import {
+  isPortfolioFilter,
+  serviceCategoryToPortfolioFilter,
+  type PortfolioFilter,
+} from "@/lib/public/service-filter";
 import PortfolioFilterGrid, { type PortfolioProjectCard } from "./PortfolioFilterGrid";
 
 export const revalidate = 600;
@@ -21,15 +26,24 @@ export async function generateMetadata(
   };
 }
 
-export default async function PortfolioPage({ params }: { params: Promise<{ locale: string }> }) {
+export default async function PortfolioPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<{ service?: string }>;
+}) {
   const { locale } = await params;
+  const { service = "all" } = await searchParams;
   setRequestLocale(locale);
   const t = await getTranslations("Portfolio");
   const publishedProjects = await getPublishedProjects();
   const projects = publishedProjects.map((project, index): PortfolioProjectCard => {
-    const cats = project.serviceCategories.filter(isPortfolioCategory);
+    const cats = Array.from(new Set(project.serviceCategories
+      .map(serviceCategoryToPortfolioFilter)
+      .filter((category): category is PortfolioFilter => category !== null)));
     const tags = project.serviceTitles
-      .filter((service) => isPortfolioCategory(service.category))
+      .filter((service) => serviceCategoryToPortfolioFilter(service.category) !== null)
       .map((service) => pickLocalized(locale, service.title_en, service.title_ar))
       .filter(Boolean);
     const category =
@@ -73,7 +87,10 @@ export default async function PortfolioPage({ params }: { params: Promise<{ loca
 
       <section className="pad bg-white">
         <div className="wrap">
-          <PortfolioFilterGrid projects={projects} />
+          <PortfolioFilterGrid
+            initialFilter={isPortfolioFilter(service) ? service : "all"}
+            projects={projects}
+          />
 
           <div className="pf-cta reveal">
             <Link href="/contact" className="btn btn-primary btn-arrow">
@@ -99,17 +116,3 @@ const portfolioCardClasses = [
   "pf-card c-third reveal d2",
   "pf-card c-third reveal d3",
 ];
-
-const portfolioCategories = new Set([
-  "branding",
-  "web",
-  "mobile",
-  "uiux",
-  "social",
-  "strategy",
-  "graphic",
-]);
-
-function isPortfolioCategory(category: string): category is PortfolioProjectCard["cats"][number] {
-  return portfolioCategories.has(category);
-}

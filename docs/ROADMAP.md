@@ -1,5 +1,7 @@
 # Roadmap
 
+> Historical implementation plan retained for context. Milestone statements below are not current status; see [`../PROJECT_STATE.md`](../PROJECT_STATE.md).
+
 This roadmap starts from the current state: static visitor UI exists; backend, i18n, admin, and integrations do not.
 
 ## Phase 0: Project Foundation Docs

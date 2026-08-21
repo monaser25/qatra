@@ -12,6 +12,7 @@ import {
   type ServiceCategory,
 } from "@/lib/content/config";
 import { getCurrentProfileWithCapabilities } from "@/lib/auth/capabilities";
+import { PROJECT_MEDIA_PRESETS } from "@/lib/content/media-rules";
 import type { Database, Json } from "@/lib/supabase/database.types";
 import { createClient } from "@/lib/supabase/server";
 
@@ -26,18 +27,24 @@ export type ContentActionState = Readonly<{
 
 type ProjectsInsert = Database["public"]["Tables"]["projects"]["Insert"];
 type ProjectsUpdate = Database["public"]["Tables"]["projects"]["Update"];
+type CollectionsInsert = Database["public"]["Tables"]["project_collections"]["Insert"];
+type CollectionsUpdate = Database["public"]["Tables"]["project_collections"]["Update"];
 type ServicesInsert = Database["public"]["Tables"]["services"]["Insert"];
 type ServicesUpdate = Database["public"]["Tables"]["services"]["Update"];
+type PackagesInsert = Database["public"]["Tables"]["service_packages"]["Insert"];
+type PackagesUpdate = Database["public"]["Tables"]["service_packages"]["Update"];
 type BlogInsert = Database["public"]["Tables"]["blog_posts"]["Insert"];
 type BlogUpdate = Database["public"]["Tables"]["blog_posts"]["Update"];
 type TestimonialsInsert = Database["public"]["Tables"]["testimonials"]["Insert"];
 type TestimonialsUpdate = Database["public"]["Tables"]["testimonials"]["Update"];
+type SupabaseServerClient = Awaited<ReturnType<typeof createClient>>;
 type ProjectInlineValue = string | string[] | number | null;
 type ProjectInlinePayloadResult =
   | { ok: true; payload: ProjectsUpdate }
   | { ok: false };
 
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const PROJECT_MEDIA_BUCKET = "project-media";
 const PROJECT_INLINE_COLUMNS = [
   "title_en",
   "title_ar",
@@ -100,14 +107,57 @@ export async function createContentEntity(
 
   if (entity === "projects") {
     const payload = projectPayload(formData, formErrors);
+    if (payload.state === "published") {
+      formErrors.state = "projectCoverRequired";
+    }
     if (hasErrors(formErrors)) return validationError(formErrors);
-    const { error } = await supabase.from("projects").insert(payload);
+    const { data: createdProject, error } = await supabase
+      .from("projects")
+      .insert(payload)
+      .select("id")
+      .single();
     if (error) return databaseError(error);
+    const linkError = await syncProjectServices(createdProject.id, formData);
+    if (linkError) {
+      await supabase.from("projects").delete().eq("id", createdProject.id);
+      return databaseError(linkError);
+    }
+  } else if (entity === "collections") {
+    const payload = collectionPayload(formData, formErrors);
+    if (payload.state === "published" && !(await collectionHasPublishedProject(formData, supabase))) {
+      formErrors.state = "collectionProjectsRequired";
+    }
+    if (hasErrors(formErrors)) return validationError(formErrors);
+    const { data: createdCollection, error } = await supabase
+      .from("project_collections")
+      .insert(payload)
+      .select("id")
+      .single();
+    if (error) return databaseError(error);
+    const relationError = await syncCollectionProjects(createdCollection.id, formData);
+    if (relationError) {
+      await supabase.from("project_collections").delete().eq("id", createdCollection.id);
+      return databaseError(relationError);
+    }
   } else if (entity === "services") {
     const payload = servicePayload(formData, formErrors);
     if (hasErrors(formErrors)) return validationError(formErrors);
     const { error } = await supabase.from("services").insert(payload);
     if (error) return databaseError(error);
+  } else if (entity === "packages") {
+    const payload = packagePayload(formData, formErrors);
+    if (hasErrors(formErrors)) return validationError(formErrors);
+    const { data: createdPackage, error } = await supabase
+      .from("service_packages")
+      .insert(payload)
+      .select("id")
+      .single();
+    if (error) return databaseError(error);
+    const relationError = await syncPackageRelations(createdPackage.id, formData);
+    if (relationError) {
+      await supabase.from("service_packages").delete().eq("id", createdPackage.id);
+      return databaseError(relationError);
+    }
   } else if (entity === "blog") {
     const payload = blogPayload(formData, formErrors, authorization.profileId);
     if (hasErrors(formErrors)) return validationError(formErrors);
@@ -120,6 +170,7 @@ export async function createContentEntity(
     if (error) return databaseError(error);
   }
 
+  revalidateContentEntityPaths(entity);
   redirect({ href: listHref(entity), locale });
   return initialContentActionState;
 }
@@ -146,11 +197,31 @@ export async function updateContentEntity(
       ...projectPayload(formData, formErrors, currentPublishedAt),
       updated_at: updatedAt,
     } satisfies ProjectsUpdate;
+    if (
+      payload.state === "published" &&
+      !(await projectHasPublishableCover(id, supabase))
+    ) {
+      formErrors.state = "projectCoverRequired";
+    }
     if (hasErrors(formErrors)) return validationError(formErrors);
     const { error } = await supabase.from("projects").update(payload).eq("id", id);
     if (error) return databaseError(error);
     const linkError = await syncProjectServices(id, formData);
     if (linkError) return databaseError(linkError);
+  } else if (entity === "collections") {
+    const currentPublishedAt = await collectionPublishedAt(id);
+    const payload = {
+      ...collectionPayload(formData, formErrors, currentPublishedAt),
+      updated_at: updatedAt,
+    } satisfies CollectionsUpdate;
+    if (payload.state === "published" && !(await collectionHasPublishedProject(formData, supabase))) {
+      formErrors.state = "collectionProjectsRequired";
+    }
+    if (hasErrors(formErrors)) return validationError(formErrors);
+    const { error } = await supabase.from("project_collections").update(payload).eq("id", id);
+    if (error) return databaseError(error);
+    const relationError = await syncCollectionProjects(id, formData);
+    if (relationError) return databaseError(relationError);
   } else if (entity === "services") {
     const payload = {
       ...servicePayload(formData, formErrors),
@@ -159,6 +230,19 @@ export async function updateContentEntity(
     if (hasErrors(formErrors)) return validationError(formErrors);
     const { error } = await supabase.from("services").update(payload).eq("id", id);
     if (error) return databaseError(error);
+  } else if (entity === "packages") {
+    const payload = {
+      ...packagePayload(formData, formErrors),
+      updated_at: updatedAt,
+    } satisfies PackagesUpdate;
+    if (hasErrors(formErrors)) return validationError(formErrors);
+    const { error } = await supabase
+      .from("service_packages")
+      .update(payload)
+      .eq("id", id);
+    if (error) return databaseError(error);
+    const relationError = await syncPackageRelations(id, formData);
+    if (relationError) return databaseError(relationError);
   } else if (entity === "blog") {
     const currentPublishedAt = await blogPublishedAt(id);
     const payload = {
@@ -181,6 +265,7 @@ export async function updateContentEntity(
     if (error) return databaseError(error);
   }
 
+  revalidateContentEntityPaths(entity);
   redirect({ href: listHref(entity), locale });
   return initialContentActionState;
 }
@@ -217,6 +302,64 @@ export async function updateProjectInline(
   return { ok: true };
 }
 
+export async function updateServiceInline(
+  serviceId: string,
+  partial: Record<string, string>,
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  const { capabilities } = await getCurrentProfileWithCapabilities();
+  if (!capabilities.canManageContent) {
+    return { ok: false, error: "Admin.inlineEdit.error" };
+  }
+
+  const payload = serviceInlinePayload(partial);
+  if (!payload) return { ok: false, error: "Admin.inlineEdit.error" };
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("services")
+    .update({ ...payload, updated_at: new Date().toISOString() })
+    .eq("id", serviceId);
+  if (error) {
+    console.error("[updateServiceInline] DB error:", error.code, error.message);
+    return { ok: false, error: "Admin.inlineEdit.error" };
+  }
+
+  for (const locale of routing.locales) {
+    revalidatePath(`/${locale}`);
+    revalidatePath(`/${locale}/services`);
+  }
+  return { ok: true };
+}
+
+export async function updateTestimonialInline(
+  testimonialId: string,
+  partial: Record<string, string>,
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  const { capabilities } = await getCurrentProfileWithCapabilities();
+  if (!capabilities.canManageContent) {
+    return { ok: false, error: "Admin.inlineEdit.error" };
+  }
+
+  const payload = testimonialInlinePayload(partial);
+  if (!payload) return { ok: false, error: "Admin.inlineEdit.error" };
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("testimonials")
+    .update({ ...payload, updated_at: new Date().toISOString() })
+    .eq("id", testimonialId);
+  if (error) {
+    console.error("[updateTestimonialInline] DB error:", error.code, error.message);
+    return { ok: false, error: "Admin.inlineEdit.error" };
+  }
+
+  for (const locale of routing.locales) {
+    revalidatePath(`/${locale}`);
+    revalidatePath(`/${locale}/testimonials`);
+  }
+  return { ok: true };
+}
+
 export async function archiveContentEntity(
   entity: ContentEntity,
   id: string,
@@ -229,26 +372,30 @@ export async function archiveContentEntity(
 
   const error = await setEntityState(entity, id, "archived");
   if (error) return databaseError(error);
+  revalidateContentEntityPaths(entity);
   redirect({ href: listHref(entity), locale });
   return initialContentActionState;
 }
 
-export async function setContentEntityState(
+/**
+ * Bring an archived record back into the editable pool as a draft.
+ *
+ * Restoring to `draft` (never straight to `published`) keeps re-publishing an
+ * explicit, reviewed decision instead of silently putting old content live.
+ */
+export async function restoreContentEntity(
   entity: ContentEntity,
   id: string,
-  state: PublishState,
   locale: Locale,
 ): Promise<ContentActionState> {
   const authorization = await contentAuthorization();
   if (!authorization.canManageContent) {
     return actionError("content.errors.notAuthorized");
   }
-  if (!isPublishState(state)) {
-    return actionError("content.errors.state");
-  }
 
-  const error = await setEntityState(entity, id, state);
+  const error = await setEntityState(entity, id, "draft");
   if (error) return databaseError(error);
+  revalidateContentEntityPaths(entity);
   redirect({ href: listHref(entity), locale });
   return initialContentActionState;
 }
@@ -270,10 +417,15 @@ export async function deleteContentEntity(
   const supabase = await createClient();
   let deleteError: { code?: string } | null = null;
   if (entity === "projects") {
-    const { error } = await supabase.from("projects").delete().eq("id", id);
+    deleteError = await deleteProjectAndMedia(id, supabase);
+  } else if (entity === "collections") {
+    const { error } = await supabase.from("project_collections").delete().eq("id", id);
     deleteError = error;
   } else if (entity === "services") {
     const { error } = await supabase.from("services").delete().eq("id", id);
+    deleteError = error;
+  } else if (entity === "packages") {
+    const { error } = await supabase.from("service_packages").delete().eq("id", id);
     deleteError = error;
   } else if (entity === "blog") {
     const { error } = await supabase.from("blog_posts").delete().eq("id", id);
@@ -284,6 +436,7 @@ export async function deleteContentEntity(
   }
 
   if (deleteError) return databaseError(deleteError);
+  revalidateContentEntityPaths(entity);
   redirect({ href: listHref(entity), locale });
   return initialContentActionState;
 }
@@ -348,6 +501,42 @@ function projectPayload(
   };
 }
 
+function collectionPayload(
+  formData: FormData,
+  fieldErrors: FieldErrors,
+  currentPublishedAt?: string | null,
+): CollectionsInsert {
+  const state = publishStateField(formData, fieldErrors);
+  return {
+    title_en: requiredText(formData, "title_en", fieldErrors),
+    title_ar: nullableText(formData, "title_ar"),
+    eyebrow_en: nullableText(formData, "eyebrow_en"),
+    eyebrow_ar: nullableText(formData, "eyebrow_ar"),
+    summary_en: requiredText(formData, "summary_en", fieldErrors),
+    summary_ar: nullableText(formData, "summary_ar"),
+    challenge_en: nullableText(formData, "challenge_en"),
+    challenge_ar: nullableText(formData, "challenge_ar"),
+    approach_en: nullableText(formData, "approach_en"),
+    approach_ar: nullableText(formData, "approach_ar"),
+    outcome_en: nullableText(formData, "outcome_en"),
+    outcome_ar: nullableText(formData, "outcome_ar"),
+    client_name: nullableText(formData, "client_name"),
+    cover_url: nullableText(formData, "cover_url"),
+    cover_alt_en: nullableText(formData, "cover_alt_en"),
+    cover_alt_ar: nullableText(formData, "cover_alt_ar"),
+    year: nullableInteger(formData, "year", fieldErrors),
+    slug: slugField(formData, fieldErrors),
+    state,
+    sort_order: integerWithDefault(formData, "sort_order", fieldErrors),
+    featured: checkboxField(formData, "featured"),
+    published_at: publishedAtValue(formData, state, fieldErrors, currentPublishedAt),
+    seo_title_en: nullableText(formData, "seo_title_en"),
+    seo_title_ar: nullableText(formData, "seo_title_ar"),
+    seo_description_en: nullableText(formData, "seo_description_en"),
+    seo_description_ar: nullableText(formData, "seo_description_ar"),
+  };
+}
+
 function servicePayload(
   formData: FormData,
   fieldErrors: FieldErrors,
@@ -372,6 +561,30 @@ function servicePayload(
     seo_title_ar: nullableText(formData, "seo_title_ar"),
     seo_description_en: nullableText(formData, "seo_description_en"),
     seo_description_ar: nullableText(formData, "seo_description_ar"),
+  };
+}
+
+function packagePayload(
+  formData: FormData,
+  fieldErrors: FieldErrors,
+): PackagesInsert {
+  return {
+    name_en: requiredText(formData, "name_en", fieldErrors),
+    name_ar: nullableText(formData, "name_ar"),
+    description_en: requiredText(formData, "description_en", fieldErrors),
+    description_ar: nullableText(formData, "description_ar"),
+    price_label_en: requiredText(formData, "price_label_en", fieldErrors),
+    price_label_ar: nullableText(formData, "price_label_ar"),
+    period_en: nullableText(formData, "period_en"),
+    period_ar: nullableText(formData, "period_ar"),
+    features_en: requiredTags(formData, "features_en", fieldErrors),
+    features_ar: tagsField(formData, "features_ar"),
+    badge_en: nullableText(formData, "badge_en"),
+    badge_ar: nullableText(formData, "badge_ar"),
+    cta_url: ctaUrlField(formData, fieldErrors),
+    featured: checkboxField(formData, "featured"),
+    sort_order: integerWithDefault(formData, "sort_order", fieldErrors),
+    state: publishStateField(formData, fieldErrors),
   };
 }
 
@@ -463,6 +676,78 @@ function projectInlinePayload(
   return { ok: true, payload };
 }
 
+const SERVICE_INLINE_TEXT_COLUMNS = new Set([
+  "title_en",
+  "title_ar",
+  "summary_en",
+  "summary_ar",
+  "body_en",
+  "body_ar",
+]);
+const SERVICE_INLINE_JSON_COLUMNS = new Set(["steps_en", "steps_ar"]);
+
+function serviceInlinePayload(partial: Record<string, string>): ServicesUpdate | null {
+  const payload: ServicesUpdate = {};
+  for (const [column, rawValue] of Object.entries(partial)) {
+    if (!SERVICE_INLINE_TEXT_COLUMNS.has(column) && !SERVICE_INLINE_JSON_COLUMNS.has(column)) {
+      return null;
+    }
+    if (rawValue.length > 12_000) return null;
+    const value = rawValue.trim();
+    if ((column === "title_en" || column === "summary_en") && !value) return null;
+
+    if (SERVICE_INLINE_JSON_COLUMNS.has(column)) {
+      try {
+        (payload as Record<string, Json | null>)[column] = value
+          ? (JSON.parse(value) as Json)
+          : null;
+      } catch {
+        return null;
+      }
+    } else {
+      (payload as Record<string, string | null>)[column] = value || null;
+    }
+  }
+  return Object.keys(payload).length ? payload : null;
+}
+
+const TESTIMONIAL_INLINE_TEXT_COLUMNS = new Set([
+  "quote_en",
+  "quote_ar",
+  "client_title_en",
+  "client_title_ar",
+  "client_name",
+  "company_name",
+  "avatar_url",
+]);
+
+function testimonialInlinePayload(
+  partial: Record<string, string>,
+): TestimonialsUpdate | null {
+  const payload: TestimonialsUpdate = {};
+  for (const [column, rawValue] of Object.entries(partial)) {
+    if (column === "rating") {
+      const value = rawValue.trim();
+      if (!value) {
+        payload.rating = null;
+        continue;
+      }
+      const rating = Number(value);
+      if (!Number.isInteger(rating) || rating < 1 || rating > 5) return null;
+      payload.rating = rating;
+      continue;
+    }
+    if (!TESTIMONIAL_INLINE_TEXT_COLUMNS.has(column) || rawValue.length > 4000) {
+      return null;
+    }
+    const value = rawValue.trim();
+    if ((column === "quote_en" || column === "client_name") && !value) return null;
+    if (column === "avatar_url" && value && !value.startsWith("https://")) return null;
+    (payload as Record<string, string | null>)[column] = value || null;
+  }
+  return Object.keys(payload).length ? payload : null;
+}
+
 function coerceProjectInlineValue(
   column: ProjectInlineColumn,
   rawValue: string,
@@ -497,22 +782,102 @@ function revalidateProjectInlinePaths(slug: string) {
 
 async function projectPublishedAt(id: string) {
   const supabase = await createClient();
-  const { data: row } = await supabase
+  const { data: row, error } = await supabase
     .from("projects")
     .select("published_at")
     .eq("id", id)
     .maybeSingle();
+  if (error) throw error;
   return row?.published_at ?? null;
 }
 
 async function blogPublishedAt(id: string) {
   const supabase = await createClient();
-  const { data: row } = await supabase
+  const { data: row, error } = await supabase
     .from("blog_posts")
     .select("published_at")
     .eq("id", id)
     .maybeSingle();
+  if (error) throw error;
   return row?.published_at ?? null;
+}
+
+async function collectionPublishedAt(id: string) {
+  const supabase = await createClient();
+  const { data: row, error } = await supabase
+    .from("project_collections")
+    .select("published_at")
+    .eq("id", id)
+    .maybeSingle();
+  if (error) throw error;
+  return row?.published_at ?? null;
+}
+
+async function collectionHasPublishedProject(
+  formData: FormData,
+  supabase: SupabaseServerClient,
+) {
+  const projectIds = selectedIds(formData, "collectionProjectIds");
+  if (projectIds.length === 0) return false;
+  const { count, error } = await supabase
+    .from("projects")
+    .select("id", { count: "exact", head: true })
+    .in("id", projectIds)
+    .eq("state", "published");
+  if (error) throw error;
+  return (count ?? 0) > 0;
+}
+
+async function projectHasPublishableCover(
+  projectId: string,
+  supabase: SupabaseServerClient,
+) {
+  const { data: cover, error } = await supabase
+    .from("project_media")
+    .select("id")
+    .eq("project_id", projectId)
+    .eq("type", "image")
+    .eq("is_cover", true)
+    .eq("width", PROJECT_MEDIA_PRESETS.cover.width)
+    .eq("height", PROJECT_MEDIA_PRESETS.cover.height)
+    .not("alt_en", "is", null)
+    .maybeSingle();
+  if (error) throw error;
+  return Boolean(cover);
+}
+
+async function deleteProjectAndMedia(
+  projectId: string,
+  supabase: SupabaseServerClient,
+) {
+  const { data: mediaRows, error: mediaReadError } = await supabase
+    .from("project_media")
+    .select("storage_path")
+    .eq("project_id", projectId);
+  if (mediaReadError) return mediaReadError;
+
+  const { error: projectDeleteError } = await supabase
+    .from("projects")
+    .delete()
+    .eq("id", projectId);
+  if (projectDeleteError) return projectDeleteError;
+
+  const storagePaths = (mediaRows ?? []).map((mediaRow) => mediaRow.storage_path);
+  await removeProjectMediaFromStorage(storagePaths, supabase);
+  return null;
+}
+
+async function removeProjectMediaFromStorage(
+  storagePaths: string[],
+  supabase: SupabaseServerClient,
+) {
+  if (storagePaths.length === 0) return;
+  const { error } = await supabase.storage
+    .from(PROJECT_MEDIA_BUCKET)
+    .remove(storagePaths);
+  if (error) {
+    console.error("[deleteProjectAndMedia] Storage cleanup failed:", error.message);
+  }
 }
 
 async function syncProjectServices(projectId: string, formData: FormData) {
@@ -570,6 +935,125 @@ async function syncProjectServices(projectId: string, formData: FormData) {
   return null;
 }
 
+async function syncPackageRelations(packageId: string, formData: FormData) {
+  const supabase = await createClient();
+  const projectIds = formData
+    .getAll("packageProjectIds")
+    .filter((id): id is string => typeof id === "string");
+  const serviceIds = formData
+    .getAll("packageServiceIds")
+    .filter((id): id is string => typeof id === "string");
+
+  const [existingProjects, existingServices] = await Promise.all([
+    supabase.from("package_projects").select("project_id").eq("package_id", packageId),
+    supabase.from("package_services").select("service_id").eq("package_id", packageId),
+  ]);
+  if (existingProjects.error) return existingProjects.error;
+  if (existingServices.error) return existingServices.error;
+
+  const projectError = await syncPackageProjects(
+    packageId,
+    projectIds,
+    (existingProjects.data ?? []).map((row) => row.project_id),
+  );
+  if (projectError) return projectError;
+  return syncPackageServices(
+    packageId,
+    serviceIds,
+    (existingServices.data ?? []).map((row) => row.service_id),
+  );
+}
+
+async function syncCollectionProjects(collectionId: string, formData: FormData) {
+  const supabase = await createClient();
+  const projectIds = selectedIds(formData, "collectionProjectIds");
+  const { data: existingRows, error: readError } = await supabase
+    .from("project_collection_items")
+    .select("project_id")
+    .eq("collection_id", collectionId);
+  if (readError) return readError;
+
+  const existingIds = (existingRows ?? []).map((row) => row.project_id);
+  const selected = new Set(projectIds);
+  const existing = new Set(existingIds);
+  const removed = existingIds.filter((id) => !selected.has(id));
+  const rows = projectIds.map((projectId, index) => ({
+    collection_id: collectionId,
+    project_id: projectId,
+    sort_order: integerInput(formData, `collectionSort_${projectId}`) ?? index,
+  }));
+
+  if (removed.length) {
+    const { error } = await supabase
+      .from("project_collection_items")
+      .delete()
+      .eq("collection_id", collectionId)
+      .in("project_id", removed);
+    if (error) return error;
+  }
+
+  const added = rows.filter((row) => !existing.has(row.project_id));
+  if (added.length) {
+    const { error } = await supabase.from("project_collection_items").insert(added);
+    if (error) return error;
+  }
+
+  const updateResults = await Promise.all(
+    rows
+      .filter((row) => existing.has(row.project_id))
+      .map((row) =>
+        supabase
+          .from("project_collection_items")
+          .update({ sort_order: row.sort_order })
+          .eq("collection_id", collectionId)
+          .eq("project_id", row.project_id),
+      ),
+  );
+  return updateResults.find((result) => result.error)?.error ?? null;
+}
+
+async function syncPackageProjects(
+  packageId: string,
+  selectedIds: string[],
+  existingIds: string[],
+) {
+  const supabase = await createClient();
+  const selected = new Set(selectedIds);
+  const existing = new Set(existingIds);
+  const removed = existingIds.filter((id) => !selected.has(id));
+  const added = selectedIds.filter((id) => !existing.has(id));
+  if (removed.length) {
+    const { error } = await supabase.from("package_projects").delete().eq("package_id", packageId).in("project_id", removed);
+    if (error) return error;
+  }
+  if (added.length) {
+    const { error } = await supabase.from("package_projects").insert(added.map((projectId, index) => ({ package_id: packageId, project_id: projectId, sort_order: index })));
+    if (error) return error;
+  }
+  return null;
+}
+
+async function syncPackageServices(
+  packageId: string,
+  selectedIds: string[],
+  existingIds: string[],
+) {
+  const supabase = await createClient();
+  const selected = new Set(selectedIds);
+  const existing = new Set(existingIds);
+  const removed = existingIds.filter((id) => !selected.has(id));
+  const added = selectedIds.filter((id) => !existing.has(id));
+  if (removed.length) {
+    const { error } = await supabase.from("package_services").delete().eq("package_id", packageId).in("service_id", removed);
+    if (error) return error;
+  }
+  if (added.length) {
+    const { error } = await supabase.from("package_services").insert(added.map((serviceId, index) => ({ package_id: packageId, service_id: serviceId, sort_order: index })));
+    if (error) return error;
+  }
+  return null;
+}
+
 async function setEntityState(entity: ContentEntity, id: string, state: PublishState) {
   const updatedAt = new Date().toISOString();
   const supabase = await createClient();
@@ -582,9 +1066,23 @@ async function setEntityState(entity: ContentEntity, id: string, state: PublishS
         : { state, updated_at: updatedAt };
     const { error } = await supabase.from("projects").update(payload).eq("id", id);
     return error;
+  } else if (entity === "collections") {
+    const publishedAt = state === "published" ? await collectionPublishedAt(id) : null;
+    const payload =
+      state === "published" && !publishedAt
+        ? { state, updated_at: updatedAt, published_at: updatedAt }
+        : { state, updated_at: updatedAt };
+    const { error } = await supabase.from("project_collections").update(payload).eq("id", id);
+    return error;
   } else if (entity === "services") {
     const { error } = await supabase
       .from("services")
+      .update({ state, updated_at: updatedAt })
+      .eq("id", id);
+    return error;
+  } else if (entity === "packages") {
+    const { error } = await supabase
+      .from("service_packages")
       .update({ state, updated_at: updatedAt })
       .eq("id", id);
     return error;
@@ -667,6 +1165,30 @@ function tagsField(formData: FormData, name: string) {
     .split(",")
     .map((tag) => tag.trim())
     .filter(Boolean);
+}
+
+function selectedIds(formData: FormData, name: string) {
+  return formData
+    .getAll(name)
+    .filter((id): id is string => typeof id === "string" && id.length > 0);
+}
+
+function requiredTags(
+  formData: FormData,
+  name: string,
+  fieldErrors: FieldErrors,
+) {
+  const tags = tagsField(formData, name);
+  if (tags.length === 0) fieldErrors[name] = "required";
+  return tags;
+}
+
+function ctaUrlField(formData: FormData, fieldErrors: FieldErrors) {
+  const ctaUrl = requiredText(formData, "cta_url", fieldErrors);
+  if (ctaUrl && !/^(\/(?!\/)|https:\/\/)/.test(ctaUrl)) {
+    fieldErrors.cta_url = "ctaUrl";
+  }
+  return ctaUrl;
 }
 
 function jsonField(
@@ -770,4 +1292,30 @@ function databaseError(error: { code?: string }): ContentActionState {
 
 function listHref(entity: ContentEntity) {
   return `/admin/content/${entity}` as const;
+}
+
+function revalidateContentEntityPaths(entity: ContentEntity) {
+  const entityPaths: Record<ContentEntity, readonly string[]> = {
+    projects: ["/", "/portfolio"],
+    collections: ["/", "/stories"],
+    services: ["/", "/services"],
+    packages: ["/", "/pricing"],
+    blog: ["/blog"],
+    testimonials: ["/", "/testimonials"],
+  };
+
+  for (const locale of routing.locales) {
+    for (const path of entityPaths[entity]) {
+      revalidatePath(`/${locale}${path === "/" ? "" : path}`);
+    }
+    if (entity === "projects") {
+      revalidatePath(`/${locale}/work/[slug]`, "page");
+    }
+    if (entity === "collections") {
+      revalidatePath(`/${locale}/stories/[slug]`, "page");
+    }
+    if (entity === "blog") {
+      revalidatePath(`/${locale}/blog/[slug]`, "page");
+    }
+  }
 }
