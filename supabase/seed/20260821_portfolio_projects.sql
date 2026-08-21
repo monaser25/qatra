@@ -146,7 +146,7 @@ insert into public.projects (
   array['Next.js','Supabase','Bilingual','Restaurant'],
   array['نكست.جي إس','سوبابيس','ثنائي اللغة','مطاعم'],
   array['Next.js','TypeScript','Supabase','REST API','i18n'],
-  null,
+  'https://tacobox.ae',
   null,
   false, 50, 'draft'
 ),
