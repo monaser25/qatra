@@ -1089,36 +1089,22 @@
       "playStore": "Play Store"
     },
     "challenge": {
-      "eyebrow": "The challenge"
+      "heading": "The challenge"
     },
     "objective": {
-      "eyebrow": "The objective"
+      "heading": "The objective"
     },
     "solution": {
-      "eyebrow": "The solution"
+      "heading": "The solution"
     },
     "role": {
       "eyebrow": "Our role",
       "title": "What we <it>delivered</it>",
-      "p1": "An end-to-end engagement, from strategy through to the assets the team uses every day.",
-      "pills": {
-        "p1": "Brand Strategy",
-        "p2": "Logo & Wordmark",
-        "p3": "Color & Type System",
-        "p4": "Menu & Signage",
-        "p5": "Packaging",
-        "p6": "Content Framework",
-        "p7": "3 Months Social Management"
-      }
+      "p1": "An end-to-end engagement, from strategy through to the assets the team uses every day."
     },
     "results": {
       "eyebrow": "The outcome",
-      "title": "Results that <it>show up</it> on the floor",
-      "items": {
-        "i1": "Weekend covers, within 2 months",
-        "i2": "Growth in Instagram reach",
-        "i3": "Average review rating post-launch"
-      }
+      "title": "What <it>changed</it>"
     },
     "testimonial": {
       "quote": "“Qatra rebuilt our café brand from scratch and our weekend covers doubled within two months. They just get hospitality — and they made content we're actually proud to post.”",

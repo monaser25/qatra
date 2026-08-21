@@ -197,7 +197,8 @@ export default async function WorkDetailPage({ params }: Props) {
   const techStackFields = plainField("tech_stack", listInputValue(project.tech_stack), true);
 
   const cover = project.cover;
-  const gallery = project.gallery;
+  const allGalleryMedia = project.gallery;
+  const publicGallery = allGalleryMedia.filter((mediaItem) => !mediaItem.is_cover);
   const resultMetrics = parseResultMetrics(project.result_metrics);
 
   return (
@@ -231,7 +232,7 @@ export default async function WorkDetailPage({ params }: Props) {
             onSave={saveProjectInline}
             render={
               projectKind || type ? (
-                <span className="eyebrow" style={{ color: "var(--theme)" }}>
+                <span className="eyebrow">
                   {projectKind ?? type}
                 </span>
               ) : null
@@ -360,216 +361,226 @@ export default async function WorkDetailPage({ params }: Props) {
         </div>
       </section>
 
-      <EditableGroup capability="content" visible={hasProjectScope}>
-        <section className="pad cs-brief-section bg-white">
-          <div className="wrap">
-            {services.length ? (
-              <div className="cs-services reveal">
-                <span className="eyebrow">{t("services.eyebrow")}</span>
-                <h2>{t("services.title")}</h2>
-                <div className="cs-pills">
-                  {services.map((service) => <span className="cs-pill" key={service}>{service}</span>)}
-                </div>
-              </div>
-            ) : null}
-            <div className={`cs-project-brief reveal${hasTwoBriefColumns ? "" : " is-single"}`}>
-              <EditableGroup capability="content" visible={techStack.length > 0}>
-                <div className="cs-brief-panel">
-                  <span className="cs-card-kicker">{t("techStack.eyebrow")}</span>
-                  <h2>{t("techStack.title")}</h2>
+      <InlineGallery
+        projectId={projectId}
+        slug={projectSlug}
+        title={title}
+        items={allGalleryMedia}
+        publicItems={publicGallery}
+        storyLead={
+          <EditableGroup capability="content" visible={Boolean(problem || goal)}>
+            <section className="cs-case-section cs-story-section bg-off">
+              <div className="wrap">
+                <div className={`cs-story-grid reveal${problem && goal ? "" : " is-single"}`}>
                   <Editable
                     capability="content"
-                    label={fieldT("tech_stack")}
-                    emptyLabel={inlineT("add.techStack")}
-                    fields={techStackFields}
-                    isEmpty={isListEmpty(project.tech_stack)}
+                    label={fieldT("problem_en")}
+                    emptyLabel={inlineT("add.problem")}
+                    fields={localizedFields({
+                      enName: "problem_en",
+                      arName: "problem_ar",
+                      enText: project.problem_en,
+                      arText: project.problem_ar,
+                      multiline: true,
+                    })}
+                    isEmpty={isLocalizedEmpty(project.problem_en, project.problem_ar)}
                     onSave={saveProjectInline}
                     render={
-                      techStack.length ? (
-                        <div className="cs-tech-list">
-                          {techStack.map((technology) => <span className="cs-tech-item" key={technology}>{technology}</span>)}
+                      problem ? (
+                        <div className="cs-story">
+                          <span className="cs-section-rule" aria-hidden="true" />
+                          <h2 className="cs-section-heading">{t("challenge.heading")}</h2>
+                          <p>{problem}</p>
+                        </div>
+                      ) : null
+                    }
+                  />
+                  <Editable
+                    capability="content"
+                    label={fieldT("goal_en")}
+                    emptyLabel={inlineT("add.goal")}
+                    fields={localizedFields({
+                      enName: "goal_en",
+                      arName: "goal_ar",
+                      enText: project.goal_en,
+                      arText: project.goal_ar,
+                      multiline: true,
+                    })}
+                    isEmpty={isLocalizedEmpty(project.goal_en, project.goal_ar)}
+                    onSave={saveProjectInline}
+                    render={
+                      goal ? (
+                        <div className="cs-story">
+                          <span className="cs-section-rule" aria-hidden="true" />
+                          <h2 className="cs-section-heading">{t("objective.heading")}</h2>
+                          <p>{goal}</p>
                         </div>
                       ) : null
                     }
                   />
                 </div>
-              </EditableGroup>
-              <EditableGroup capability="content" visible={visibleProjectLinks.length > 0}>
-                <div className="cs-brief-panel cs-links-panel">
-                  <span className="cs-card-kicker">{t("links.eyebrow")}</span>
-                  <h2>{t("links.title")}</h2>
-                  <div className="cs-project-links">
-                    {projectLinks.map((link) => (
-                      <Editable
-                        capability="content"
-                        key={link.column}
-                        label={link.fieldLabel}
-                        emptyLabel={link.emptyLabel}
-                        fields={[{ name: link.column, label: link.fieldLabel, value: link.href ?? "" }]}
-                        isEmpty={isBlank(link.href)}
-                        onSave={saveProjectInline}
-                        render={
-                          link.href ? (
-                            <a
-                              className="cs-project-link"
-                              href={link.href}
-                              rel="noreferrer noopener"
-                              target="_blank"
-                            >
-                              <span className="cs-project-link-copy">
-                                <strong>{link.label}</strong>
-                                <small>{projectLinkHost(link.href)}</small>
-                              </span>
-                              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M7 17L17 7M17 7H8M17 7v9" /></svg>
-                            </a>
-                          ) : null
-                        }
-                      />
-                    ))}
+              </div>
+            </section>
+          </EditableGroup>
+        }
+        storyMiddle={
+          <EditableGroup capability="content" visible={Boolean(solution)}>
+            <section className="cs-case-section cs-solution-section bg-off">
+              <div className="wrap">
+                <Editable
+                  capability="content"
+                  label={fieldT("solution_en")}
+                  emptyLabel={inlineT("add.solution")}
+                  fields={localizedFields({
+                    enName: "solution_en",
+                    arName: "solution_ar",
+                    enText: project.solution_en,
+                    arText: project.solution_ar,
+                    multiline: true,
+                  })}
+                  isEmpty={isLocalizedEmpty(project.solution_en, project.solution_ar)}
+                  onSave={saveProjectInline}
+                  render={
+                    solution ? (
+                      <div className="cs-solution-copy reveal">
+                        <span className="cs-section-rule" aria-hidden="true" />
+                        <h2 className="cs-section-heading">{t("solution.heading")}</h2>
+                        <p>{solution}</p>
+                      </div>
+                    ) : null
+                  }
+                />
+              </div>
+            </section>
+          </EditableGroup>
+        }
+        storyTail={
+          <>
+            <EditableGroup capability="content" visible={hasProjectScope}>
+              <section className="cs-case-section cs-brief-section bg-white">
+                <div className="wrap">
+                  <div className="cs-project-brief reveal">
+                    {services.length ? (
+                      <div className="cs-services">
+                        <span className="cs-card-kicker">{t("services.eyebrow")}</span>
+                        <h2>{t("services.title")}</h2>
+                        <div className="cs-pills">
+                          {services.map((service) => <span className="cs-pill" key={service}>{service}</span>)}
+                        </div>
+                      </div>
+                    ) : null}
+                    <div className={`cs-brief-columns${hasTwoBriefColumns ? "" : " is-single"}`}>
+                      <EditableGroup capability="content" visible={techStack.length > 0}>
+                        <div className="cs-brief-panel">
+                          <span className="cs-card-kicker">{t("techStack.eyebrow")}</span>
+                          <h2>{t("techStack.title")}</h2>
+                          <Editable
+                            capability="content"
+                            label={fieldT("tech_stack")}
+                            emptyLabel={inlineT("add.techStack")}
+                            fields={techStackFields}
+                            isEmpty={isListEmpty(project.tech_stack)}
+                            onSave={saveProjectInline}
+                            render={
+                              techStack.length ? (
+                                <div className="cs-tech-list">
+                                  {techStack.map((technology) => <span className="cs-tech-item" key={technology}>{technology}</span>)}
+                                </div>
+                              ) : null
+                            }
+                          />
+                        </div>
+                      </EditableGroup>
+                      <EditableGroup capability="content" visible={visibleProjectLinks.length > 0}>
+                        <div className="cs-brief-panel cs-links-panel">
+                          <span className="cs-card-kicker">{t("links.eyebrow")}</span>
+                          <h2>{t("links.title")}</h2>
+                          <div className="cs-project-links">
+                            {projectLinks.map((link) => (
+                              <Editable
+                                capability="content"
+                                key={link.column}
+                                label={link.fieldLabel}
+                                emptyLabel={link.emptyLabel}
+                                fields={[{ name: link.column, label: link.fieldLabel, value: link.href ?? "" }]}
+                                isEmpty={isBlank(link.href)}
+                                onSave={saveProjectInline}
+                                render={
+                                  link.href ? (
+                                    <a
+                                      className="cs-project-link"
+                                      href={link.href}
+                                      rel="noreferrer noopener"
+                                      target="_blank"
+                                    >
+                                      <span className="cs-project-link-copy">
+                                        <strong>{link.label}</strong>
+                                        <small>{projectLinkHost(link.href)}</small>
+                                      </span>
+                                      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M7 17L17 7M17 7H8M17 7v9" /></svg>
+                                    </a>
+                                  ) : null
+                                }
+                              />
+                            ))}
+                          </div>
+                        </div>
+                      </EditableGroup>
+                    </div>
                   </div>
                 </div>
-              </EditableGroup>
-            </div>
-          </div>
-        </section>
-      </EditableGroup>
+              </section>
+            </EditableGroup>
 
-      <EditableGroup capability="content" visible={Boolean(problem || goal)}>
-        <section className="pad bg-off">
-          <div className="wrap">
-            <div className={`cs-story-grid reveal${problem && goal ? "" : " is-single"}`}>
-              <Editable
-                capability="content"
-                label={fieldT("problem_en")}
-                emptyLabel={inlineT("add.problem")}
-                fields={localizedFields({
-                  enName: "problem_en",
-                  arName: "problem_ar",
-                  enText: project.problem_en,
-                  arText: project.problem_ar,
-                  multiline: true,
-                })}
-                isEmpty={isLocalizedEmpty(project.problem_en, project.problem_ar)}
-                onSave={saveProjectInline}
-                render={
-                  problem ? (
-                    <div className="cs-story">
-                      <h2 className="eyebrow cs-section-eyebrow">{t("challenge.eyebrow")}</h2>
-                      <p>{problem}</p>
-                    </div>
-                  ) : null
-                }
-              />
-              <Editable
-                capability="content"
-                label={fieldT("goal_en")}
-                emptyLabel={inlineT("add.goal")}
-                fields={localizedFields({
-                  enName: "goal_en",
-                  arName: "goal_ar",
-                  enText: project.goal_en,
-                  arText: project.goal_ar,
-                  multiline: true,
-                })}
-                isEmpty={isLocalizedEmpty(project.goal_en, project.goal_ar)}
-                onSave={saveProjectInline}
-                render={
-                  goal ? (
-                    <div className="cs-story">
-                      <h2 className="eyebrow cs-section-eyebrow">{t("objective.eyebrow")}</h2>
-                      <p>{goal}</p>
-                    </div>
-                  ) : null
-                }
-              />
-            </div>
-          </div>
-        </section>
-      </EditableGroup>
-
-      <EditableGroup capability="content" visible={Boolean(solution)}>
-        <section className="pad bg-white">
-          <div className="wrap">
-            <Editable
-              capability="content"
-              label={fieldT("solution_en")}
-              emptyLabel={inlineT("add.solution")}
-              fields={localizedFields({
-                enName: "solution_en",
-                arName: "solution_ar",
-                enText: project.solution_en,
-                arText: project.solution_ar,
-                multiline: true,
-              })}
-              isEmpty={isLocalizedEmpty(project.solution_en, project.solution_ar)}
-              onSave={saveProjectInline}
-              render={
-                solution ? (
-                  <div className="cs-solution-copy reveal">
-                    <h2 className="eyebrow cs-section-eyebrow">{t("solution.eyebrow")}</h2>
-                    <p className="lead-p">{solution}</p>
+            <EditableGroup capability="content" visible={Boolean(role || tags.length)}>
+              <section className="cs-case-section cs-role-section bg-off">
+                <div className="wrap">
+                  <div className={`cs-role-grid reveal${role && tags.length ? "" : " is-single"}`}>
+                    <Editable
+                      capability="content"
+                      label={fieldT("role_en")}
+                      emptyLabel={inlineT("add.role")}
+                      fields={localizedFields({
+                        enName: "role_en",
+                        arName: "role_ar",
+                        enText: project.role_en,
+                        arText: project.role_ar,
+                        multiline: true,
+                      })}
+                      isEmpty={isLocalizedEmpty(project.role_en, project.role_ar)}
+                      onSave={saveProjectInline}
+                      render={
+                        role ? (
+                          <div className="cs-role-copy">
+                            <span className="eyebrow">{t("role.eyebrow")}</span>
+                            <h2>{t.rich("role.title", { it: (chunks) => <span className="theme-or it">{chunks}</span> })}</h2>
+                            <p>{role}</p>
+                          </div>
+                        ) : null
+                      }
+                    />
+                    <Editable
+                      capability="content"
+                      label={fieldT("tags_en")}
+                      emptyLabel={inlineT("add.tags")}
+                      fields={tagsFields}
+                      isEmpty={isListEmpty(project.tags_en) && isListEmpty(project.tags_ar)}
+                      onSave={saveProjectInline}
+                      render={
+                        tags.length ? (
+                          <div className="cs-pills cs-role-tags">
+                            {tags.map((tag) => <span className="cs-pill" key={tag}>{tag}</span>)}
+                          </div>
+                        ) : null
+                      }
+                    />
                   </div>
-                ) : null
-              }
-            />
-            {solution ? (
-              <InlineGallery
-                projectId={projectId}
-                slug={projectSlug}
-                title={title}
-                items={gallery}
-              />
-            ) : null}
-          </div>
-        </section>
-      </EditableGroup>
-
-      <EditableGroup capability="content" visible={Boolean(role || tags.length)}>
-        <section className="pad bg-off">
-          <div className="wrap">
-            <div className={`cs-role-grid reveal${role && tags.length ? "" : " is-single"}`}>
-              <Editable
-                capability="content"
-                label={fieldT("role_en")}
-                emptyLabel={inlineT("add.role")}
-                fields={localizedFields({
-                  enName: "role_en",
-                  arName: "role_ar",
-                  enText: project.role_en,
-                  arText: project.role_ar,
-                  multiline: true,
-                })}
-                isEmpty={isLocalizedEmpty(project.role_en, project.role_ar)}
-                onSave={saveProjectInline}
-                render={
-                  role ? (
-                    <div className="cs-role-copy">
-                      <span className="eyebrow">{t("role.eyebrow")}</span>
-                      <h2>{t.rich("role.title", { it: (chunks) => <span className="theme-or it">{chunks}</span> })}</h2>
-                      <p>{role}</p>
-                    </div>
-                  ) : null
-                }
-              />
-              <Editable
-                capability="content"
-                label={fieldT("tags_en")}
-                emptyLabel={inlineT("add.tags")}
-                fields={tagsFields}
-                isEmpty={isListEmpty(project.tags_en) && isListEmpty(project.tags_ar)}
-                onSave={saveProjectInline}
-                render={
-                  tags.length ? (
-                    <div className="cs-pills cs-role-tags">
-                      {tags.map((tag) => <span className="cs-pill" key={tag}>{tag}</span>)}
-                    </div>
-                  ) : null
-                }
-              />
-            </div>
-          </div>
-        </section>
-      </EditableGroup>
+                </div>
+              </section>
+            </EditableGroup>
+          </>
+        }
+      />
 
       <EditableGroup capability="content" visible={Boolean(resultSummary)}>
         <section className="pad cs-results">
@@ -641,6 +652,8 @@ function themeStyle(project: WorkProject): CSSProperties {
   return {
     "--theme": theme.primary,
     "--theme-d": theme.dark,
+    "--theme-on-dark": theme.onDark,
+    "--theme-on-theme": theme.onTheme,
     "--theme-soft": theme.soft,
     "--theme-bg": theme.background,
     "--theme-ink": theme.ink,
@@ -655,12 +668,15 @@ function caseStudyTheme(project: WorkProject) {
   const soft = project.theme_primary
     ? blendHex("#ffffff", primary, 0.14)
     : fallbackSoft;
+  const background = project.theme_background ?? "#36251a";
 
   return {
     primary,
     dark: themeDarkColor(project, primary, soft),
+    onDark: ensureTextContrast(primary, background, "#ffffff"),
+    onTheme: bestForeground(primary),
     soft,
-    background: project.theme_background ?? "#36251a",
+    background,
     ink: project.theme_text ?? "#2a1c0c",
   };
 }
@@ -671,7 +687,8 @@ function themeDarkColor(project: WorkProject, primary: string, soft: string) {
 
   const darkCandidate = project.theme_secondary
     ?? blendHex("#000000", primary, 0.78);
-  return ensureTextContrast(darkCandidate, soft);
+  const softSurfaceColor = ensureTextContrast(darkCandidate, soft, "#000000");
+  return ensureTextContrast(softSurfaceColor, "#ffffff", "#000000");
 }
 
 function parseResultMetrics(metricsJson: unknown): ResultMetric[] {
@@ -723,25 +740,37 @@ function projectLinkHost(href: string) {
   }
 }
 
-function ensureTextContrast(foreground: string, background: string) {
-  if (contrastRatio(foreground, background) >= 4.5) return foreground;
+const minimumTextContrast = 4.5;
+
+function ensureTextContrast(foreground: string, background: string, contrastTarget: string) {
+  if (contrastRatio(foreground, background) >= minimumTextContrast) return foreground;
 
   for (let step = 1; step <= 100; step += 1) {
-    const darkerForeground = blendHex(foreground, "#000000", step / 100);
-    if (contrastRatio(darkerForeground, background) >= 4.5) {
-      return darkerForeground;
+    const adjustedForeground = blendHex(foreground, contrastTarget, step / 100);
+    if (contrastRatio(adjustedForeground, background) >= minimumTextContrast) {
+      return adjustedForeground;
     }
   }
 
-  return "#000000";
+  return contrastTarget;
 }
 
 function bestForeground(background: string) {
   const light = "#ffffff";
   const dark = "#101a30";
-  return contrastRatio(light, background) >= contrastRatio(dark, background)
+  const lightContrast = contrastRatio(light, background);
+  const darkContrast = contrastRatio(dark, background);
+  const preferredForeground = lightContrast >= darkContrast
     ? light
     : dark;
+  if (Math.max(lightContrast, darkContrast) >= minimumTextContrast) {
+    return preferredForeground;
+  }
+
+  const contrastTarget = contrastRatio("#ffffff", background) >= contrastRatio("#000000", background)
+    ? "#ffffff"
+    : "#000000";
+  return ensureTextContrast(preferredForeground, background, contrastTarget);
 }
 
 function contrastRatio(first: string, second: string) {

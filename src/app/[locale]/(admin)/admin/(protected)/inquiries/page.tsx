@@ -195,7 +195,7 @@ export default async function AdminInquiriesPage({ params }: Props) {
                     <td>
                       <a
                         href={`mailto:${inquiry.email}`}
-                        style={{ color: "var(--orange-d)" }}
+                        style={{ color: "var(--orange-text)" }}
                       >
                         {inquiry.email}
                       </a>
@@ -258,7 +258,7 @@ export default async function AdminInquiriesPage({ params }: Props) {
                             <strong style={{ color: "var(--ink)", display: "block", marginBottom: "4px" }}>
                               {t("Admin.inquiries.detail.phone")}
                             </strong>
-                            <a href={`tel:${inquiry.phone}`} style={{ color: "var(--orange-d)" }}>
+                            <a href={`tel:${inquiry.phone}`} style={{ color: "var(--orange-text)" }}>
                               {inquiry.phone}
                             </a>
                           </div>
@@ -276,7 +276,7 @@ export default async function AdminInquiriesPage({ params }: Props) {
                                 href={link}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                style={{ color: "var(--orange-d)", display: "block", fontSize: ".82rem" }}
+                                style={{ color: "var(--orange-text)", display: "block", fontSize: ".82rem" }}
                               >
                                 {link}
                               </a>

@@ -1,39 +1,34 @@
 -- ============================================================================
 -- Per-project theme palettes ("Dynamic Visual Immersion")
 -- ============================================================================
--- The case-study page already reads projects.theme_* and falls back to the old
--- Miso & Morning café palette (#E0902F / #36251a) when they are NULL — which is
--- why every project currently renders brown. This populates them so each case
--- study adopts its own product's colours.
+-- theme_primary is the project's TRUE vibrant brand colour. The application
+-- derives every readable variant from it at render time:
+--   --theme-d        darkened until >=4.5:1 on white and on --theme-soft
+--   --theme-on-dark  lightened until >=4.5:1 on theme_background
+--   --theme-on-theme best foreground for text on a solid theme_primary fill
+-- so theme_secondary stays NULL and no compromise colour is ever stored.
 --
--- Each palette is sampled from that project's own cover art / real screenshots:
---   theme_primary    accent (headings, eyebrows, rules)
---   theme_secondary  darker accent, used for text on tinted surfaces — must stay
---                    dark enough for >=4.5:1 on a light wash of theme_primary
---   theme_background hero + results band background (deep, matches the art)
---   theme_text       darkest ink
---
--- ⚠ APPLY ONLY AFTER the themeStyle() fix lands. In the current code
--- `--theme-soft` and `--theme-d` BOTH alias theme_secondary, and .cs-pill uses
--- them as background and text — so setting theme_secondary before the fix makes
--- every pill render its text in its own background colour.
+-- Note: `primary` is a reserved word in Postgres and `text` is a type name, so
+-- the VALUES alias columns are prefixed c_* rather than named directly.
 -- ============================================================================
 
 update public.projects set
-  theme_primary = v.primary, theme_secondary = v.secondary,
-  theme_background = v.background, theme_text = v.text
+  theme_primary    = v.c_primary,
+  theme_secondary  = null,
+  theme_background = v.c_bg,
+  theme_text       = v.c_text
 from (values
-  -- slug,                 primary,   secondary, background, text
-  ('global-women-forum', '#E4B063', '#9A6F28', '#0D3B3F', '#08282B'),  -- teal + gold, from the live site
-  ('gymbrain',           '#35DE57', '#178F34', '#0A120C', '#08150B'),  -- neon green on near-black
-  ('abrag',              '#F59A3C', '#A85F13', '#101D33', '#0C1626'),  -- navy + warm orange
-  ('smart-job-portal',   '#F5A623', '#A06C0C', '#0B1424', '#0A1220'),  -- navy + bright gold
-  ('taco-box',           '#F0781C', '#A34A08', '#13233D', '#101B2F'),  -- navy + hot orange
-  ('flowledger',         '#F59B2E', '#A2650F', '#0F1B31', '#0D1728'),  -- navy + amber
-  ('elktab-platform',    '#E8912F', '#99590F', '#101F38', '#0E1B31'),  -- navy + warm gold
-  ('ready-rank',         '#FF8A2B', '#A85210', '#171233', '#0F0C1E')   -- violet-navy + orange
-) as v(slug, primary, secondary, background, text)
+  -- slug,                 primary,   background, ink
+  ('global-women-forum', '#E4B063', '#0D3B3F', '#08282B'),  -- teal + gold, from the live site
+  ('gymbrain',           '#35DE57', '#0A120C', '#08150B'),  -- neon green on near-black
+  ('abrag',              '#F59A3C', '#101D33', '#0C1626'),  -- navy + warm orange
+  ('smart-job-portal',   '#F5A623', '#0B1424', '#0A1220'),  -- navy + bright gold
+  ('taco-box',           '#FF3D8B', '#2E0119', '#1F0011'),  -- hot pink on deep plum
+  ('flowledger',         '#F59B2E', '#0F1B31', '#0D1728'),  -- navy + amber
+  ('elktab-platform',    '#E8912F', '#101F38', '#0E1B31'),  -- navy + warm gold
+  ('ready-rank',         '#FF8A2B', '#171233', '#0F0C1E')   -- violet-navy + orange
+) as v(slug, c_primary, c_bg, c_text)
 where public.projects.slug = v.slug;
 
-select slug, theme_primary, theme_secondary, theme_background
+select slug, theme_primary, theme_secondary, theme_background, theme_text
 from public.projects order by sort_order;

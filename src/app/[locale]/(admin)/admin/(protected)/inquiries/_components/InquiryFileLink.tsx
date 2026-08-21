@@ -57,7 +57,7 @@ export function InquiryFileLink({ file }: FileProps) {
           style={{
             background: "none",
             border: "none",
-            color: "var(--orange-d)",
+            color: "var(--orange-text)",
             cursor: loading ? "wait" : "pointer",
             fontWeight: 700,
             textDecoration: "underline",

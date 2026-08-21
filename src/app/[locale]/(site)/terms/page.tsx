@@ -59,7 +59,7 @@ export default async function TermsPage({ params }: { params: Promise<{ locale: 
           <h2>{t("h2_7")}</h2>
           <p>{t("p7")}</p>
           <h2>{t("h2_8")}</h2>
-          <p>{t.rich("p8", { link: (chunks) => <Link href="/contact" style={{ color: "var(--orange-d)", fontWeight: 700 }}>{chunks}</Link> })}</p>
+          <p>{t.rich("p8", { link: (chunks) => <Link href="/contact" style={{ color: "var(--orange-text)", fontWeight: 700 }}>{chunks}</Link> })}</p>
         </div>
       </section>
     </>

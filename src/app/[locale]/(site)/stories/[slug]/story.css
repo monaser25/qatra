@@ -13,7 +13,7 @@
 .story-cover img{width:100%;aspect-ratio:16/9;display:block;object-fit:cover;border-radius:var(--r-lg);box-shadow:var(--shadow-lg)}
 .story-narrative-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden}
 .story-narrative article{background:#fff;padding:clamp(28px,4vw,48px)}
-.story-narrative article>span{color:var(--orange);font-size:.75rem;font-weight:900;letter-spacing:.12em}
+.story-narrative article>span{color:var(--orange-text);font-size:.75rem;font-weight:900;letter-spacing:.12em}
 .story-narrative h2{font-size:1.6rem;margin:42px 0 18px}
 .story-narrative p{color:var(--slate-2);line-height:1.8;margin:0;white-space:pre-line}
 .story-projects{background:#fff}
@@ -26,7 +26,7 @@
 .story-project-card:hover img{transform:scale(1.04)}
 .story-project-image>span{font-size:8rem;color:rgba(255,255,255,.12);font-weight:900}
 .story-project-card>div:last-child{padding:24px}
-.story-project-card small{color:var(--orange);font-weight:800;text-transform:uppercase;letter-spacing:.06em}
+.story-project-card small{color:var(--orange-text);font-weight:800;text-transform:uppercase;letter-spacing:.06em}
 .story-project-card h3{font-size:1.55rem;margin:8px 0 24px}
 .story-project-card>div:last-child>span{color:var(--slate-2);font-size:.85rem;font-weight:700}
 .story-cta{text-align:center;background:var(--navy)}

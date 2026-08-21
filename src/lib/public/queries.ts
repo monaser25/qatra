@@ -113,7 +113,7 @@ export type PublishedProject = Pick<
   serviceTitles: Pick<ServiceRow, "title_en" | "title_ar" | "category">[];
   /** Cover image (is_cover=true row) or null if no media. */
   cover: PublishedCover;
-  /** All media items sorted by sort_order (for the gallery). */
+  /** All media sorted by sort_order, including the cover for inline media editing. */
   gallery: PublishedMediaItem[];
 };
 
