@@ -8,6 +8,7 @@ import { Link } from "@/i18n/navigation";
 import { Editable, EditableGroup, type EditableField } from "@/components/admin-edit/Editable";
 import { InlineCover, InlineGallery } from "@/components/admin-edit/InlineMedia";
 import { JsonLd } from "@/components/JsonLd";
+import { SolidNavFlag } from "@/components/SolidNavFlag";
 import { updateProjectInline } from "@/lib/content/actions";
 import { pickLocalized, pickLocalizedList } from "@/lib/public/i18n-content";
 import {
@@ -175,6 +176,8 @@ export default async function WorkDetailPage({ params }: Props) {
   );
   const hasProjectScope =
     services.length > 0 || techStack.length > 0 || visibleProjectLinks.length > 0;
+  const hasTwoBriefColumns =
+    techStack.length > 0 && visibleProjectLinks.length > 0;
   const tagsFields: EditableField[] = [
     {
       name: "tags_en",
@@ -195,10 +198,12 @@ export default async function WorkDetailPage({ params }: Props) {
 
   const cover = project.cover;
   const gallery = project.gallery;
+  const resultMetrics = parseResultMetrics(project.result_metrics);
 
   return (
     <main style={themeStyle(project)}>
       <JsonLd data={creativeWorkJsonLd(locale, project)} />
+      {project.theme_nav_mode === "solid" ? <SolidNavFlag /> : null}
       <header className="cs-hero" data-screen-label="Case Hero">
         <div className="wrap">
           <div className="crumbs">
@@ -287,7 +292,7 @@ export default async function WorkDetailPage({ params }: Props) {
         </div>
       </header>
 
-      <section className="bg-off" style={{ paddingBottom: "clamp(60px,7vw,90px)" }}>
+      <section className="cs-facts-section bg-white">
         <div className="wrap">
           <div className="cs-facts reveal">
             <Editable
@@ -356,21 +361,21 @@ export default async function WorkDetailPage({ params }: Props) {
       </section>
 
       <EditableGroup capability="content" visible={hasProjectScope}>
-        <section className="pad-sm bg-off">
+        <section className="pad cs-brief-section bg-white">
           <div className="wrap">
-            <div className="cs-block reveal">
-              {services.length ? (
-                <div>
-                  <span className="eyebrow">{t("services.eyebrow")}</span>
-                  <h2>{t("services.title")}</h2>
-                  <div className="cs-pills">
-                    {services.map((service) => <span className="cs-pill" key={service}>{service}</span>)}
-                  </div>
+            {services.length ? (
+              <div className="cs-services reveal">
+                <span className="eyebrow">{t("services.eyebrow")}</span>
+                <h2>{t("services.title")}</h2>
+                <div className="cs-pills">
+                  {services.map((service) => <span className="cs-pill" key={service}>{service}</span>)}
                 </div>
-              ) : null}
+              </div>
+            ) : null}
+            <div className={`cs-project-brief reveal${hasTwoBriefColumns ? "" : " is-single"}`}>
               <EditableGroup capability="content" visible={techStack.length > 0}>
-                <div>
-                  <span className="eyebrow">{t("techStack.eyebrow")}</span>
+                <div className="cs-brief-panel">
+                  <span className="cs-card-kicker">{t("techStack.eyebrow")}</span>
                   <h2>{t("techStack.title")}</h2>
                   <Editable
                     capability="content"
@@ -381,8 +386,8 @@ export default async function WorkDetailPage({ params }: Props) {
                     onSave={saveProjectInline}
                     render={
                       techStack.length ? (
-                        <div className="cs-pills">
-                          {techStack.map((technology) => <span className="cs-pill" key={technology}>{technology}</span>)}
+                        <div className="cs-tech-list">
+                          {techStack.map((technology) => <span className="cs-tech-item" key={technology}>{technology}</span>)}
                         </div>
                       ) : null
                     }
@@ -390,8 +395,8 @@ export default async function WorkDetailPage({ params }: Props) {
                 </div>
               </EditableGroup>
               <EditableGroup capability="content" visible={visibleProjectLinks.length > 0}>
-                <div>
-                  <span className="eyebrow">{t("links.eyebrow")}</span>
+                <div className="cs-brief-panel cs-links-panel">
+                  <span className="cs-card-kicker">{t("links.eyebrow")}</span>
                   <h2>{t("links.title")}</h2>
                   <div className="cs-project-links">
                     {projectLinks.map((link) => (
@@ -406,13 +411,16 @@ export default async function WorkDetailPage({ params }: Props) {
                         render={
                           link.href ? (
                             <a
-                              className="btn btn-ghost btn-sm"
+                              className="cs-project-link"
                               href={link.href}
                               rel="noreferrer noopener"
                               target="_blank"
                             >
-                              {link.label}
-                              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M7 17L17 7M17 7H8M17 7v9" /></svg>
+                              <span className="cs-project-link-copy">
+                                <strong>{link.label}</strong>
+                                <small>{projectLinkHost(link.href)}</small>
+                              </span>
+                              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M7 17L17 7M17 7H8M17 7v9" /></svg>
                             </a>
                           ) : null
                         }
@@ -427,9 +435,9 @@ export default async function WorkDetailPage({ params }: Props) {
       </EditableGroup>
 
       <EditableGroup capability="content" visible={Boolean(problem || goal)}>
-        <section className="pad-sm bg-off">
+        <section className="pad bg-off">
           <div className="wrap">
-            <div className="cs-block reveal">
+            <div className={`cs-story-grid reveal${problem && goal ? "" : " is-single"}`}>
               <Editable
                 capability="content"
                 label={fieldT("problem_en")}
@@ -445,9 +453,8 @@ export default async function WorkDetailPage({ params }: Props) {
                 onSave={saveProjectInline}
                 render={
                   problem ? (
-                    <div>
-                      <span className="eyebrow">{t("challenge.eyebrow")}</span>
-                      <h2>{t.rich("challenge.title", { it: (chunks) => <span className="theme-or it">{chunks}</span> })}</h2>
+                    <div className="cs-story">
+                      <h2 className="eyebrow cs-section-eyebrow">{t("challenge.eyebrow")}</h2>
                       <p>{problem}</p>
                     </div>
                   ) : null
@@ -468,9 +475,8 @@ export default async function WorkDetailPage({ params }: Props) {
                 onSave={saveProjectInline}
                 render={
                   goal ? (
-                    <div>
-                      <span className="eyebrow">{t("objective.eyebrow")}</span>
-                      <h2>{t("objective.title")}</h2>
+                    <div className="cs-story">
+                      <h2 className="eyebrow cs-section-eyebrow">{t("objective.eyebrow")}</h2>
                       <p>{goal}</p>
                     </div>
                   ) : null
@@ -499,9 +505,8 @@ export default async function WorkDetailPage({ params }: Props) {
               onSave={saveProjectInline}
               render={
                 solution ? (
-                  <div className="cs-block solo reveal" style={{ marginBottom: "46px" }}>
-                    <span className="eyebrow">{t("solution.eyebrow")}</span>
-                    <h2>{t("solution.title")}</h2>
+                  <div className="cs-solution-copy reveal">
+                    <h2 className="eyebrow cs-section-eyebrow">{t("solution.eyebrow")}</h2>
                     <p className="lead-p">{solution}</p>
                   </div>
                 ) : null
@@ -520,9 +525,9 @@ export default async function WorkDetailPage({ params }: Props) {
       </EditableGroup>
 
       <EditableGroup capability="content" visible={Boolean(role || tags.length)}>
-        <section className="pad-sm bg-off">
+        <section className="pad bg-off">
           <div className="wrap">
-            <div className="cs-block reveal">
+            <div className={`cs-role-grid reveal${role && tags.length ? "" : " is-single"}`}>
               <Editable
                 capability="content"
                 label={fieldT("role_en")}
@@ -538,7 +543,7 @@ export default async function WorkDetailPage({ params }: Props) {
                 onSave={saveProjectInline}
                 render={
                   role ? (
-                    <div>
+                    <div className="cs-role-copy">
                       <span className="eyebrow">{t("role.eyebrow")}</span>
                       <h2>{t.rich("role.title", { it: (chunks) => <span className="theme-or it">{chunks}</span> })}</h2>
                       <p>{role}</p>
@@ -555,7 +560,7 @@ export default async function WorkDetailPage({ params }: Props) {
                 onSave={saveProjectInline}
                 render={
                   tags.length ? (
-                    <div className="cs-pills" style={{ alignContent: "flex-start" }}>
+                    <div className="cs-pills cs-role-tags">
                       {tags.map((tag) => <span className="cs-pill" key={tag}>{tag}</span>)}
                     </div>
                   ) : null
@@ -567,7 +572,7 @@ export default async function WorkDetailPage({ params }: Props) {
       </EditableGroup>
 
       <EditableGroup capability="content" visible={Boolean(resultSummary)}>
-        <section className="pad bg-white">
+        <section className="pad cs-results">
           <div className="wrap">
             <div className="sec-head center reveal">
               <span className="eyebrow">{t("results.eyebrow")}</span>
@@ -588,22 +593,32 @@ export default async function WorkDetailPage({ params }: Props) {
               onSave={saveProjectInline}
               render={
                 resultSummary ? (
-                  <div className="cs-quote reveal">
+                  <div className="cs-result-summary reveal">
                     <p>{resultSummary}</p>
                   </div>
                 ) : null
               }
             />
+            {resultMetrics.length ? (
+              <div className={`cs-result reveal metrics-${Math.min(resultMetrics.length, 3)}`}>
+                {resultMetrics.map((metric, metricIndex) => (
+                  <div className="rc" key={`${metric.label}-${metric.value}-${metricIndex}`}>
+                    <b>{metric.value}</b>
+                    <span>{metric.label}</span>
+                  </div>
+                ))}
+              </div>
+            ) : null}
           </div>
         </section>
       </EditableGroup>
 
-      <section className="pad" style={{ background: "var(--theme-bg)" }}>
-        <div className="wrap" style={{ textAlign: "center" }}>
+      <section className="pad cs-cta">
+        <div className="wrap cs-cta-inner">
           <div className="reveal">
-            <h2 style={{ color: "#fff", fontSize: "clamp(2rem,4vw,3rem)", maxWidth: "20ch", margin: "0 auto 18px" }}>{t("cta.title")}</h2>
-            <p style={{ color: "rgba(255,255,255,.75)", maxWidth: "46ch", margin: "0 auto 30px" }}>{t("cta.description")}</p>
-            <Link href="/contact" className="btn btn-primary btn-arrow" style={{ margin: "0 auto" }}>
+            <h2>{t("cta.title")}</h2>
+            <p>{t("cta.description")}</p>
+            <Link href="/contact" className="btn btn-primary btn-arrow">
               {t("cta.button")} <span className="circ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M7 17L17 7M17 7H8M17 7v9" /></svg></span>
             </Link>
           </div>
@@ -613,14 +628,154 @@ export default async function WorkDetailPage({ params }: Props) {
   );
 }
 
-function themeStyle(project: Awaited<ReturnType<typeof getPublishedProjectBySlug>>): CSSProperties {
+type ResultMetric = {
+  label: string;
+  value: string;
+};
+
+type WorkProject = NonNullable<Awaited<ReturnType<typeof getPublishedProjectBySlug>>>;
+
+function themeStyle(project: WorkProject): CSSProperties {
+  const theme = caseStudyTheme(project);
+
   return {
-    "--theme": project?.theme_primary ?? "#E0902F",
-    "--theme-d": project?.theme_secondary ?? project?.theme_primary ?? "#c2761b",
-    "--theme-soft": project?.theme_secondary ?? "#fbe9cf",
-    "--theme-bg": project?.theme_background ?? "#36251a",
-    "--theme-ink": project?.theme_text ?? "#2a1c0c",
+    "--theme": theme.primary,
+    "--theme-d": theme.dark,
+    "--theme-soft": theme.soft,
+    "--theme-bg": theme.background,
+    "--theme-ink": theme.ink,
+    "--theme-on-bg": bestForeground(theme.background),
   } as CSSProperties;
+}
+
+function caseStudyTheme(project: WorkProject) {
+  const fallbackPrimary = "#E0902F";
+  const fallbackSoft = "#fbe9cf";
+  const primary = project.theme_primary ?? fallbackPrimary;
+  const soft = project.theme_primary
+    ? blendHex("#ffffff", primary, 0.14)
+    : fallbackSoft;
+
+  return {
+    primary,
+    dark: themeDarkColor(project, primary, soft),
+    soft,
+    background: project.theme_background ?? "#36251a",
+    ink: project.theme_text ?? "#2a1c0c",
+  };
+}
+
+function themeDarkColor(project: WorkProject, primary: string, soft: string) {
+  const fallbackDark = "#c2761b";
+  if (!project.theme_primary && !project.theme_secondary) return fallbackDark;
+
+  const darkCandidate = project.theme_secondary
+    ?? blendHex("#000000", primary, 0.78);
+  return ensureTextContrast(darkCandidate, soft);
+}
+
+function parseResultMetrics(metricsJson: unknown): ResultMetric[] {
+  if (Array.isArray(metricsJson)) {
+    return metricsJson.flatMap((metricJson) => metricFromRecord(metricJson));
+  }
+
+  if (!isRecord(metricsJson)) return [];
+
+  return Object.entries(metricsJson).flatMap(([label, metricValue]) => {
+    if (typeof metricValue === "string" || typeof metricValue === "number") {
+      return [{ label: humanizeMetricLabel(label), value: String(metricValue) }];
+    }
+
+    return metricFromRecord(metricValue, label);
+  });
+}
+
+function metricFromRecord(metricJson: unknown, fallbackLabel = ""): ResultMetric[] {
+  if (!isRecord(metricJson)) return [];
+
+  const label = metricText(metricJson.label)
+    ?? (fallbackLabel ? humanizeMetricLabel(fallbackLabel) : null);
+  const metricValue = metricText(metricJson.value);
+
+  return label && metricValue ? [{ label, value: metricValue }] : [];
+}
+
+function isRecord(candidate: unknown): candidate is Record<string, unknown> {
+  return Boolean(candidate) && typeof candidate === "object" && !Array.isArray(candidate);
+}
+
+function metricText(candidate: unknown) {
+  return typeof candidate === "string" || typeof candidate === "number"
+    ? String(candidate)
+    : null;
+}
+
+function humanizeMetricLabel(value: string) {
+  return value.replaceAll("_", " ").trim();
+}
+
+function projectLinkHost(href: string) {
+  try {
+    return new URL(href).hostname.replace(/^www\./, "");
+  } catch (urlError) {
+    if (!(urlError instanceof TypeError)) throw urlError;
+    return href.replace(/^https?:\/\//, "").split("/")[0];
+  }
+}
+
+function ensureTextContrast(foreground: string, background: string) {
+  if (contrastRatio(foreground, background) >= 4.5) return foreground;
+
+  for (let step = 1; step <= 100; step += 1) {
+    const darkerForeground = blendHex(foreground, "#000000", step / 100);
+    if (contrastRatio(darkerForeground, background) >= 4.5) {
+      return darkerForeground;
+    }
+  }
+
+  return "#000000";
+}
+
+function bestForeground(background: string) {
+  const light = "#ffffff";
+  const dark = "#101a30";
+  return contrastRatio(light, background) >= contrastRatio(dark, background)
+    ? light
+    : dark;
+}
+
+function contrastRatio(first: string, second: string) {
+  const firstLuminance = relativeLuminance(first);
+  const secondLuminance = relativeLuminance(second);
+  const lighter = Math.max(firstLuminance, secondLuminance);
+  const darker = Math.min(firstLuminance, secondLuminance);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+function relativeLuminance(color: string) {
+  const channels = hexChannels(color).map((channel) => {
+    const normalized = channel / 255;
+    return normalized <= 0.04045
+      ? normalized / 12.92
+      : ((normalized + 0.055) / 1.055) ** 2.4;
+  });
+
+  return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
+}
+
+function blendHex(from: string, to: string, progress: number) {
+  const fromChannels = hexChannels(from);
+  const toChannels = hexChannels(to);
+  const channels = fromChannels.map((channel, index) =>
+    Math.round(channel + (toChannels[index] - channel) * progress),
+  );
+
+  return `#${channels.map((channel) => channel.toString(16).padStart(2, "0")).join("")}`;
+}
+
+function hexChannels(color: string) {
+  const channels = color.slice(1);
+  return [0, 2, 4].map((index) => Number.parseInt(channels.slice(index, index + 2), 16));
 }
 
 function isBlank(value: string | null | undefined) {

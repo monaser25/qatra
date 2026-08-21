@@ -1089,25 +1089,13 @@
       "playStore": "Play Store"
     },
     "challenge": {
-      "eyebrow": "The challenge",
-      "title": "A beloved café that <it>looked</it> like everyone else",
-      "p1": "Miso & Morning had a loyal local following and a genuinely original menu — but its brand didn't reflect any of that. A generic logo, inconsistent signage and a quiet, off-brand Instagram meant new visitors walked past and online discovery stalled.",
-      "p2": "Weekend covers had plateaued, and the team had no system to create content that felt like them."
+      "eyebrow": "The challenge"
     },
     "objective": {
-      "eyebrow": "The objective",
-      "title": "Make the brand as memorable as the food",
-      "p1": "We set out to build a warm, distinctive identity and a repeatable social system the in-house team could run — turning walk-by curiosity and feed-scrolling into booked tables.",
-      "pills": {
-        "p1": "Stand out on the street",
-        "p2": "Grow weekend covers",
-        "p3": "Own the feed"
-      }
+      "eyebrow": "The objective"
     },
     "solution": {
-      "eyebrow": "The solution",
-      "title": "A sunrise palette, a confident wordmark, and a feed with rhythm",
-      "p1": "We grounded the identity in a warm \"first light\" palette and a friendly geometric wordmark, then built a flexible toolkit — menu templates, signage, packaging and a 12-post content framework — so every touchpoint feels unmistakably Miso & Morning."
+      "eyebrow": "The solution"
     },
     "role": {
       "eyebrow": "Our role",

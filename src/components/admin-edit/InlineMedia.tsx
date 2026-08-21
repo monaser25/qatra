@@ -27,6 +27,7 @@ const acceptedGalleryMediaTypes =
 const coverAspectRatio = presetAspectRatio("cover");
 const squareAspectRatio = presetAspectRatio("square");
 const wideAspectRatio = presetAspectRatio("wide");
+const videoAspectRatio = presetAspectRatio("video");
 
 type InlineCoverMedia = {
   id: string;
@@ -41,6 +42,8 @@ type InlineGalleryMedia = {
   type: "image" | "video" | "document";
   alt_en: string | null;
   alt_ar: string | null;
+  caption_en: string | null;
+  caption_ar: string | null;
   width: number | null;
   height: number | null;
   is_cover: boolean;
@@ -72,7 +75,15 @@ function localizedAlt(
   ar: string | null,
   fallback: string,
 ) {
-  return (locale === "ar" ? (ar ?? en ?? "") : (en ?? "")) || fallback;
+  return localizedText(locale, en, ar) || fallback;
+}
+
+function localizedText(
+  locale: string,
+  en: string | null,
+  ar: string | null,
+) {
+  return locale === "ar" ? (ar ?? en ?? "") : (en ?? ar ?? "");
 }
 
 function actionError(state: MediaActionState): InlineMediaError {
@@ -283,6 +294,8 @@ export function InlineGallery({
   const [pendingKey, setPendingKey] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [error, setError] = useState<InlineMediaError | null>(null);
+  const itemClasses = galleryItemClasses(items);
+  const galleryClassName = `cs-gallery reveal${items.length === 1 ? " is-single" : ""}`;
 
   async function uploadSelectedGalleryMedia(
     event: ChangeEvent<HTMLInputElement>,
@@ -379,15 +392,17 @@ export function InlineGallery({
     if (!items.length) return null;
 
     return (
-      <div className="cs-gallery reveal">
+      <div className={galleryClassName}>
         {items.map((mediaItem, index) => (
-          <GalleryMedia
-            key={mediaItem.id}
-            mediaItem={mediaItem}
-            index={index}
-            locale={locale}
-            title={title}
-          />
+          <figure className={itemClasses[index]} key={mediaItem.id}>
+            <GalleryMedia
+              mediaItem={mediaItem}
+              index={index}
+              locale={locale}
+              title={title}
+            />
+            <GalleryCaption mediaItem={mediaItem} locale={locale} />
+          </figure>
         ))}
       </div>
     );
@@ -397,7 +412,7 @@ export function InlineGallery({
   const isBusy = pendingKey !== null;
 
   return (
-    <div className="cs-gallery reveal in">
+    <div className={`${galleryClassName} in`}>
       <input
         ref={fileInputRef}
         id={inputId}
@@ -408,82 +423,81 @@ export function InlineGallery({
         disabled={isBusy}
       />
       {items.map((mediaItem, index) => {
-        const isFullWidth = isWideMedia(mediaItem, index);
-        const aspectRatio = isFullWidth
-          ? wideAspectRatio
-          : squareAspectRatio;
+        const aspectRatio = mediaAspectRatio(mediaItem, index);
         const isConfirming = confirmDeleteId === mediaItem.id;
         const isItemPending =
           pendingKey === mediaItem.id ||
           pendingKey === `cover-${mediaItem.id}`;
 
         return (
-          <div
-            key={mediaItem.id}
-            className={`admin-editable admin-media-frame admin-media-item${isFullWidth ? " full" : ""}${isConfirming ? " is-confirming" : ""}`}
-            style={{ aspectRatio }}
-          >
-            <GalleryMedia
-              mediaItem={mediaItem}
-              index={index}
-              locale={locale}
-              title={title}
-              fill
-            />
-            <div className="admin-media-overlay">
-              {isConfirming ? (
-                <div className="admin-media-confirm" role="alert">
-                  <span>{t("confirmDelete")}</span>
-                  <div className="admin-media-confirm-actions">
+          <figure className={itemClasses[index]} key={mediaItem.id}>
+            <div
+              className={`admin-editable admin-media-frame admin-media-item${isConfirming ? " is-confirming" : ""}`}
+              style={{ aspectRatio }}
+            >
+              <GalleryMedia
+                mediaItem={mediaItem}
+                index={index}
+                locale={locale}
+                title={title}
+                fill
+              />
+              <div className="admin-media-overlay">
+                {isConfirming ? (
+                  <div className="admin-media-confirm" role="alert">
+                    <span>{t("confirmDelete")}</span>
+                    <div className="admin-media-confirm-actions">
+                      <button
+                        type="button"
+                        className="admin-media-action"
+                        onClick={() => setConfirmDeleteId(null)}
+                        disabled={isBusy}
+                      >
+                        {t("cancel")}
+                      </button>
+                      <button
+                        type="button"
+                        className="admin-media-action admin-media-danger"
+                        onClick={() => requestGalleryMediaDelete(mediaItem)}
+                        disabled={isBusy}
+                      >
+                        {isItemPending ? t("removing") : t("confirm")}
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <>
                     <button
                       type="button"
-                      className="admin-media-action"
-                      onClick={() => setConfirmDeleteId(null)}
-                      disabled={isBusy}
-                    >
-                      {t("cancel")}
-                    </button>
-                    <button
-                      type="button"
-                      className="admin-media-action admin-media-danger"
+                      className="admin-media-delete"
                       onClick={() => requestGalleryMediaDelete(mediaItem)}
                       disabled={isBusy}
+                      aria-label={t("deleteImage")}
+                      title={t("deleteImage")}
                     >
-                      {isItemPending ? t("removing") : t("confirm")}
+                      ×
                     </button>
-                  </div>
-                </div>
-              ) : (
-                <>
-                  <button
-                    type="button"
-                    className="admin-media-delete"
-                    onClick={() => requestGalleryMediaDelete(mediaItem)}
-                    disabled={isBusy}
-                    aria-label={t("deleteImage")}
-                    title={t("deleteImage")}
-                  >
-                    ×
-                  </button>
-                  {!mediaItem.is_cover ? (
-                    <button
-                      type="button"
-                      className="admin-media-chip"
-                      onClick={() => setGalleryMediaAsCover(mediaItem)}
-                      disabled={isBusy}
-                    >
-                      {isItemPending ? t("updating") : t("setCover")}
-                    </button>
-                  ) : null}
-                </>
-              )}
+                    {!mediaItem.is_cover ? (
+                      <button
+                        type="button"
+                        className="admin-media-chip"
+                        onClick={() => setGalleryMediaAsCover(mediaItem)}
+                        disabled={isBusy}
+                      >
+                        {isItemPending ? t("updating") : t("setCover")}
+                      </button>
+                    ) : null}
+                  </>
+                )}
+              </div>
             </div>
-          </div>
+            <GalleryCaption mediaItem={mediaItem} locale={locale} />
+          </figure>
         );
       })}
       <button
         type="button"
-        className="admin-media-add admin-media-gallery-add"
+        className="admin-media-add admin-media-gallery-add full"
         style={{ aspectRatio: squareAspectRatio }}
         onClick={() => fileInputRef.current?.click()}
         disabled={isBusy}
@@ -524,9 +538,8 @@ function CoverImage({
       alt={alt}
       style={{
         width: "100%",
-        ...(fill
-          ? { height: "100%", aspectRatio: coverAspectRatio }
-          : {}),
+        ...(fill ? { height: "100%" } : {}),
+        aspectRatio: coverAspectRatio,
         borderRadius: "var(--r-lg) var(--r-lg) 0 0",
         display: "block",
         objectFit: "cover",
@@ -554,13 +567,10 @@ function GalleryMedia({
     mediaItem.alt_ar,
     title,
   );
-  const isFullWidth = isWideMedia(mediaItem, index);
-  const aspectRatio = isFullWidth ? wideAspectRatio : squareAspectRatio;
-  const extraClass = isFullWidth && !fill ? "full" : undefined;
   const style: CSSProperties = {
     width: "100%",
     ...(fill ? { height: "100%" } : {}),
-    aspectRatio,
+    aspectRatio: mediaAspectRatio(mediaItem, index),
     objectFit: "cover",
   };
 
@@ -568,10 +578,11 @@ function GalleryMedia({
     return (
       <video
         src={mediaItem.url}
+        width={mediaItem.width ?? undefined}
+        height={mediaItem.height ?? undefined}
         style={style}
         controls
         preload="metadata"
-        className={extraClass}
         aria-label={alt}
       />
     );
@@ -582,11 +593,69 @@ function GalleryMedia({
     <img
       src={mediaItem.url}
       alt={alt}
+      width={mediaItem.width ?? undefined}
+      height={mediaItem.height ?? undefined}
       style={style}
       loading="lazy"
-      className={extraClass}
     />
   );
+}
+
+function GalleryCaption({
+  mediaItem,
+  locale,
+}: {
+  mediaItem: InlineGalleryMedia;
+  locale: string;
+}) {
+  const caption = localizedText(
+    locale,
+    mediaItem.caption_en,
+    mediaItem.caption_ar,
+  );
+
+  return caption ? <figcaption>{caption}</figcaption> : null;
+}
+
+function galleryItemClasses(items: InlineGalleryMedia[]) {
+  const wideItems = items.map((item, index) => isWideGalleryItem(item, index));
+  const stackAllItems = items.length === 1
+    || (items.length === 2 && wideItems.some(Boolean));
+  const standardItemIndexes = wideItems.flatMap((isWide, index) =>
+    isWide ? [] : [index],
+  );
+  const unpairedItemIndex = standardItemIndexes.length % 2 === 1
+    ? standardItemIndexes.at(-1)
+    : undefined;
+
+  return items.map((_, index) => {
+    const isFullWidth = stackAllItems
+      || wideItems[index]
+      || index === unpairedItemIndex;
+    return `cs-gallery-item${isFullWidth ? " full" : ""}`;
+  });
+}
+
+function isWideGalleryItem(mediaItem: InlineGalleryMedia, index: number) {
+  if (mediaItem.width && mediaItem.height) {
+    return mediaItem.width / mediaItem.height >= 2;
+  }
+
+  return isWideMedia(mediaItem, index);
+}
+
+function mediaAspectRatio(mediaItem: InlineGalleryMedia, index: number) {
+  if (
+    mediaItem.width
+    && mediaItem.height
+    && mediaItem.width > 0
+    && mediaItem.height > 0
+  ) {
+    return `${mediaItem.width}/${mediaItem.height}`;
+  }
+
+  if (mediaItem.type === "video") return videoAspectRatio;
+  return isWideMedia(mediaItem, index) ? wideAspectRatio : squareAspectRatio;
 }
 
 function presetAspectRatio(preset: ProjectMediaPreset) {

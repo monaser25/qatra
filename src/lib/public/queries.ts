@@ -98,6 +98,7 @@ export type PublishedProject = Pick<
   | "theme_secondary"
   | "theme_background"
   | "theme_text"
+  | "theme_nav_mode"
   | "theme_button"
   | "theme_button_text"
   | "seo_title_en"
@@ -249,6 +250,7 @@ const PROJECT_SELECT = `
   theme_secondary,
   theme_background,
   theme_text,
+  theme_nav_mode,
   theme_button,
   theme_button_text,
   seo_title_en,
