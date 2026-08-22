@@ -231,7 +231,7 @@ export default async function WorkDetailPage({ params }: Props) {
   const cover = project.cover;
   const allGalleryMedia = project.gallery;
   const publicGallery = allGalleryMedia.filter((mediaItem) => !mediaItem.is_cover);
-  const resultMetrics = parseResultMetrics(project.result_metrics);
+  const resultMetrics = parseResultMetrics(project.result_metrics, locale);
 
   return (
     <main style={projectThemeStyle(project)}>
@@ -773,9 +773,9 @@ function parseProcessSteps(stepsJson: unknown): string[] {
     : [];
 }
 
-function parseResultMetrics(metricsJson: unknown): ResultMetric[] {
+function parseResultMetrics(metricsJson: unknown, locale: string): ResultMetric[] {
   if (Array.isArray(metricsJson)) {
-    return metricsJson.flatMap((metricJson) => metricFromRecord(metricJson));
+    return metricsJson.flatMap((metricJson) => metricFromRecord(metricJson, locale));
   }
 
   if (!isRecord(metricsJson)) return [];
@@ -785,15 +785,27 @@ function parseResultMetrics(metricsJson: unknown): ResultMetric[] {
       return [{ label: humanizeMetricLabel(label), value: String(metricValue) }];
     }
 
-    return metricFromRecord(metricValue, label);
+    return metricFromRecord(metricValue, locale, label);
   });
 }
 
-function metricFromRecord(metricJson: unknown, fallbackLabel = ""): ResultMetric[] {
+function metricFromRecord(
+  metricJson: unknown,
+  locale: string,
+  fallbackLabel = "",
+): ResultMetric[] {
   if (!isRecord(metricJson)) return [];
 
-  const label = metricText(metricJson.label)
-    ?? (fallbackLabel ? humanizeMetricLabel(fallbackLabel) : null);
+  // result_metrics has no _en/_ar sibling column, so a metric may carry its own
+  // localized labels inline: { value, label_en, label_ar }.
+  const localizedLabel = pickLocalized(
+    locale,
+    metricText(metricJson.label_en),
+    metricText(metricJson.label_ar),
+  );
+  const label = localizedLabel
+    || metricText(metricJson.label)
+    || (fallbackLabel ? humanizeMetricLabel(fallbackLabel) : null);
   const metricValue = metricText(metricJson.value);
 
   return label && metricValue ? [{ label, value: metricValue }] : [];
