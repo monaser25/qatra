@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 
+import { WorkCarousel, type WorkCarouselProject } from "@/components/WorkCarousel";
 import { Link } from "@/i18n/navigation";
 import { pickLocalized } from "@/lib/public/i18n-content";
 import { projectThemeStyle } from "@/lib/public/project-theme";
@@ -21,47 +22,38 @@ export async function RelatedProjects({ currentProject, locale, projects }: Prop
 
   return (
     <section className="related-projects" aria-label={t("relatedProjects.moreWork")}>
-      <Link
-        className="related-next reveal"
-        href={`/work/${nextProject.slug}`}
-        style={projectThemeStyle(nextProject)}
-      >
-        <ProjectCover className="related-next-media" locale={locale} project={nextProject} />
-        <div className="related-next-copy">
-          <div className="wrap">
+      <div className="wrap related-layout">
+        <Link
+          className="related-next reveal"
+          href={`/work/${nextProject.slug}`}
+          style={projectThemeStyle(nextProject)}
+        >
+          <ProjectCover className="related-next-media" locale={locale} project={nextProject} />
+          <div className="related-next-copy">
             <span className="eyebrow">{t("relatedProjects.nextProject")}</span>
             <h2>{localizedTitle(locale, nextProject)}</h2>
             <p>{projectDetails(locale, nextProject)}</p>
           </div>
-        </div>
-      </Link>
+        </Link>
 
-      <div className="wrap">
-        {moreProjects.length ? (
-          <div className="related-more">
+        <div className="related-more">
+          {moreProjects.length ? (
+            <WorkCarousel
+              ariaLabel={t("relatedProjects.carouselLabel")}
+              direction={locale === "ar" ? "rtl" : "ltr"}
+              heading={t("relatedProjects.moreWork")}
+              nextLabel={t("relatedProjects.next")}
+              previousLabel={t("relatedProjects.previous")}
+              projects={moreProjects.map((project) => carouselProject(locale, project))}
+            />
+          ) : (
             <h2 className="related-more-heading reveal">{t("relatedProjects.moreWork")}</h2>
-            <div className={`related-more-grid related-more-grid-${moreProjects.length}`}>
-              {moreProjects.map((project, index) => (
-                <Link
-                  className={`related-card reveal d${index + 1}`}
-                  href={`/work/${project.slug}`}
-                  key={project.id}
-                  style={projectThemeStyle(project)}
-                >
-                  <ProjectCover className="related-card-media" locale={locale} project={project} />
-                  <div className="related-card-copy">
-                    <h3>{localizedTitle(locale, project)}</h3>
-                    <span>{projectKind(locale, project)}</span>
-                  </div>
-                </Link>
-              ))}
-            </div>
-            <Link className="related-all reveal" href="/portfolio">
-              {t("relatedProjects.viewAll")}
-              <ArrowIcon />
-            </Link>
-          </div>
-        ) : null}
+          )}
+          <Link className="related-all reveal" href="/portfolio">
+            {t("relatedProjects.viewAll")}
+            <ArrowIcon />
+          </Link>
+        </div>
       </div>
     </section>
   );
@@ -78,7 +70,6 @@ export function rankRelatedProjects(currentProject: PublishedProject, projects: 
       score: relatednessScore(project, currentCategories, currentTags, currentProject),
     }))
     .sort((first, second) => second.score - first.score || defaultProjectOrder(first.project, second.project))
-    .slice(0, 3)
     .map(({ project }) => project);
 }
 
@@ -129,6 +120,22 @@ function projectDetails(locale: string, project: PublishedProject) {
   return [kind, subtitle].filter(Boolean).join(" · ");
 }
 
+function carouselProject(locale: string, project: PublishedProject): WorkCarouselProject {
+  const title = localizedTitle(locale, project);
+  const coverAlt = project.cover
+    ? pickLocalized(locale, project.cover.alt_en, project.cover.alt_ar) || title
+    : title;
+
+  return {
+    id: project.id,
+    slug: project.slug,
+    title,
+    kind: projectKind(locale, project),
+    cover: project.cover ? { alt: coverAlt, url: project.cover.url } : null,
+    style: projectThemeStyle(project),
+  };
+}
+
 function ProjectCover({
   className,
   locale,
@@ -140,7 +147,7 @@ function ProjectCover({
 }) {
   const title = localizedTitle(locale, project);
   const alt = project.cover
-    ? pickLocalized(locale, project.cover.alt_en, project.cover.alt_ar)
+    ? pickLocalized(locale, project.cover.alt_en, project.cover.alt_ar) || title
     : title;
 
   return project.cover ? (
