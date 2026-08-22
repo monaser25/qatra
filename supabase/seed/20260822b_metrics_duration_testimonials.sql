@@ -1,30 +1,53 @@
 -- ============================================================================
 -- Result metrics, durations, and the two real client testimonials
 -- ============================================================================
--- PROVENANCE - every number below was counted from the actual source, not
--- estimated. A prospective client can verify each one:
+-- PROVENANCE - every number below was measured or counted from a real source,
+-- never estimated. Each one is independently verifiable:
 --
---   Abrag      D:\Projects\abrag
---              15  lib/features/* modules (apartments, bookings, buildings,
---                  contracts, financials, operations, reports, users, ...)
---              61  *screen.dart / *page.dart files outside build/
---              18  create table statements in supabase/
---              3 months: git first commit 2026-05-13 -> last 2026-08-17
---                  (110 commits)
---   GymBrain   D:\Projects\GYM_App\gym_brain
---              14  screen/page dart files
---             264  keys in lib/l10n/app_en.arb, mirrored in app_ar.arb
---   Smart Job Portal  C:\xampp\htdocs\Smart_job_portal_v2-main
---              20  create table statements (incl. cv_parsed_data,
---                  job_seeker_skills, job_required_skills)
---             163  php files excluding vendor/
---   Elktab     D:\Projects\Elktab\elktab_platform
---              26  php files excluding vendor/
+--   Abrag      LIVE Supabase project "abrag" (ref lxxmabivvucxkjktkipd),
+--              queried 2026-08-22. Aggregate row counts ONLY - no personal
+--              resident, contract or payment data was read:
+--                174  summer_bookings   (first 2026-07-01, last 2026-08-22)
+--                204  expenses
+--                 32  user_profiles
+--                 27  maintenance_requests
+--              Still in daily use: newest audit_log entry is 2026-08-22.
+--              Duration 3 months from git: 2026-05-13 -> 2026-08-17 (110 commits)
 --
--- NO business-outcome figures are asserted anywhere (no revenue, traffic, or
--- conversion claims). Those cannot be verified from the source and would be
--- the kind of claim a prospective client acts on. Where a business outcome is
--- known it appears only as the client's own words, in testimonials below.
+--   Taco Box   Desktop/_Projects/taco-box-online-ordering
+--                 95  Lighthouse performance - MEDIAN of 6 runs (3 EN + 3 AR)
+--                     from report 2026-07-16T13-04-23-333Z.
+--                     Individual scores: 95, 95, 95, 95, 97, 97
+--                 18  create table statements
+--                172  ts/tsx files outside node_modules
+--              Duration 4 weeks from git: 2026-07-13 -> 2026-08-07 (58 commits)
+--
+--   GymBrain   D:/Projects/GYM_App/gym_brain
+--                 14  screen/page dart files
+--                264  keys in lib/l10n/app_en.arb, mirrored in app_ar.arb
+--
+--   Smart Job Portal  xampp/htdocs/FinalProject-main
+--                 24  create table statements
+--                151  php files outside vendor/
+--
+--   FlowLedger Desktop/Freelancer Budget Tracker 2 (Haseela)
+--                 20  prisma models
+--                 10  core domain tables (Client, Invoice, InvoiceLineItem,
+--                     Transaction, Budget, Category, Subscription, ...)
+--              Duration 2 weeks from git: 2026-05-23 -> 2026-06-07 (58 commits)
+--
+--   Elktab     D:/Projects/Elktab/elktab_platform  (26 php files, admin +
+--              student split: add/edit exams, questions, students; take,
+--              submit and review exam)
+--
+-- NO business-outcome figures are asserted anywhere - no revenue, traffic or
+-- conversion claims. Those cannot be verified and are exactly the claims a
+-- prospective client would act on. The one known business outcome appears
+-- only as the client's own words, in the Taco Box testimonial below.
+--
+-- NOTE: Abrag's metrics disclose that client's operating volume (bookings,
+-- headcount). Confirm the client is happy for these to be public, or swap
+-- them for the build-scope numbers kept in git history for this file.
 --
 -- result_metrics has no _en/_ar sibling column, so each metric carries inline
 -- localized labels: { value, label_en, label_ar }. parseResultMetrics() in
@@ -34,38 +57,50 @@
 update public.projects set result_metrics = v.metrics::jsonb
 from (values
 ('abrag',
- '[{"value":"15","label_en":"Management modules","label_ar":"وحدة إدارية"},
-   {"value":"61","label_en":"Screens","label_ar":"شاشة"},
-   {"value":"18","label_en":"Linked data tables","label_ar":"جدول بيانات مترابط"}]'),
+ '[{"value":"174","label_en":"Bookings managed since July","label_ar":"حجز تمت إدارته منذ يوليو"},
+   {"value":"204","label_en":"Financial entries logged","label_ar":"حركة مالية مسجّلة"},
+   {"value":"32","label_en":"Users on the system","label_ar":"مستخدم على النظام"}]'),
+('taco-box',
+ '[{"value":"95","label_en":"Lighthouse performance","label_ar":"أداء Lighthouse"},
+   {"value":"18","label_en":"Linked data tables","label_ar":"جدول بيانات مترابط"},
+   {"value":"2","label_en":"Languages, RTL included","label_ar":"لغة، بتخطيط عربي أصيل"}]'),
 ('gymbrain',
  '[{"value":"14","label_en":"Screens","label_ar":"شاشة"},
    {"value":"2","label_en":"Platforms from one codebase","label_ar":"منصة من كود واحد"},
    {"value":"264","label_en":"Strings localized EN + AR","label_ar":"نص مترجم بالعربية والإنجليزية"}]'),
 ('smart-job-portal',
- '[{"value":"20","label_en":"Linked data tables","label_ar":"جدول بيانات مترابط"},
-   {"value":"2","label_en":"User roles: seeker and employer","label_ar":"دور: باحث عن عمل وجهة توظيف"}]'),
+ '[{"value":"24","label_en":"Linked data tables","label_ar":"جدول بيانات مترابط"},
+   {"value":"2","label_en":"Roles: seeker and employer","label_ar":"دور: باحث عن عمل وجهة توظيف"}]'),
+('flowledger',
+ '[{"value":"20","label_en":"Data models","label_ar":"نموذج بيانات"},
+   {"value":"10","label_en":"Core finance modules","label_ar":"وحدة مالية أساسية"}]'),
 ('elktab-platform',
  '[{"value":"2","label_en":"Roles: teacher and student","label_ar":"دور: معلّم وطالب"},
    {"value":"100%","label_en":"Marking automated","label_ar":"من التصحيح آلي"}]')
 ) as v(slug, metrics)
 where public.projects.slug = v.slug;
 
--- Duration: only Abrag has a verifiable build window (git history).
--- The others have no version control, so no duration is asserted for them.
-update public.projects
-set duration_en = '3 months', duration_ar = '٣ شهور'
-where slug = 'abrag';
+-- Duration: only where a git history proves the window. Projects without
+-- version control get no duration rather than a guess.
+update public.projects set duration_en = v.en, duration_ar = v.ar
+from (values
+  ('abrag',     '3 months', '٣ شهور'),
+  ('taco-box',  '4 weeks',  '٤ أسابيع'),
+  ('flowledger','2 weeks',  'أسبوعان')
+) as v(slug, en, ar)
+where public.projects.slug = v.slug;
 
 -- ============================================================================
 -- Testimonials - the two live clients, in their own words.
 -- Lightly tidied for spelling/punctuation only; meaning unchanged.
--- Originals:
+-- Originals as supplied:
 --   Abrag    "التطبيق حسن جدا من الادارة والحسابات تسلم ايدك يبمشهندس
 --             دلوقتي كل حاجه تحت ايدي بسهوله جدا"
 --   Taco Box "Website is really good and increased orders thx<3"
 --
 -- client_name is NOT NULL and the individuals' names were not supplied, so
 -- attribution is by company. Replace with the real names when available.
+-- The Taco Box Arabic text is a translation of the English original.
 -- ============================================================================
 
 insert into public.testimonials
