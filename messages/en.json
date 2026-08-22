@@ -1116,7 +1116,10 @@
     "relatedProjects": {
       "nextProject": "Next project",
       "moreWork": "More work",
-      "viewAll": "View all work"
+      "viewAll": "View all work",
+      "carouselLabel": "More work projects",
+      "previous": "Show previous projects",
+      "next": "Show next projects"
     },
     "related": {
       "eyebrow": "Keep exploring",
