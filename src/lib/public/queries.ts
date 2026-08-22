@@ -110,7 +110,10 @@ export type PublishedProject = Pick<
   | "created_at"
 > & {
   serviceCategories: ServiceCategory[];
-  serviceTitles: Pick<ServiceRow, "title_en" | "title_ar" | "category">[];
+  serviceTitles: Pick<
+    ServiceRow,
+    "title_en" | "title_ar" | "category" | "steps_en" | "steps_ar"
+  >[];
   /** Cover image (is_cover=true row) or null if no media. */
   cover: PublishedCover;
   /** All media sorted by sort_order, including the cover for inline media editing. */
@@ -262,6 +265,9 @@ const PROJECT_SELECT = `
   created_at
 `;
 
+const TESTIMONIAL_SELECT =
+  "id,quote_en,quote_ar,client_name,client_title_en,client_title_ar,company_name,rating,avatar_url,featured,sort_order,created_at";
+
 export const getPublishedServices = unstable_cache(
   async (): Promise<PublishedService[]> => {
     const supabase = createClient();
@@ -410,9 +416,7 @@ export const getPublishedTestimonials = unstable_cache(
     const supabase = createClient();
     const { data, error } = await supabase
       .from("testimonials")
-      .select(
-        "id,quote_en,quote_ar,client_name,client_title_en,client_title_ar,company_name,rating,avatar_url,featured,sort_order,created_at",
-      )
+      .select(TESTIMONIAL_SELECT)
       .eq("state", "published")
       .order("sort_order", { ascending: true })
       .order("created_at", { ascending: false });
@@ -421,6 +425,25 @@ export const getPublishedTestimonials = unstable_cache(
     return data ?? [];
   },
   ["public-testimonials"],
+  { revalidate: 600 },
+);
+
+export const getPublishedTestimonialByProjectId = unstable_cache(
+  async (projectId: string): Promise<PublishedTestimonial | null> => {
+    const supabase = createClient();
+    const { data, error } = await supabase
+      .from("testimonials")
+      .select(TESTIMONIAL_SELECT)
+      .eq("state", "published")
+      .eq("project_id", projectId)
+      .order("sort_order", { ascending: true })
+      .order("created_at", { ascending: false })
+      .limit(1);
+
+    if (error) throw error;
+    return data?.[0] ?? null;
+  },
+  ["public-testimonial-by-project-id"],
   { revalidate: 600 },
 );
 
@@ -498,10 +521,11 @@ async function withPublishedServiceLinks(
       .from("project_services")
       .select("project_id,service_id,sort_order")
       .in("project_id", projectIds)
-      .order("sort_order", { ascending: true }),
+      .order("sort_order", { ascending: true })
+      .order("service_id", { ascending: true }),
     supabase
       .from("services")
-      .select("id,title_en,title_ar,category,sort_order")
+      .select("id,title_en,title_ar,category,steps_en,steps_ar,sort_order")
       .eq("state", "published")
       .order("sort_order", { ascending: true })
       .order("created_at", { ascending: false }),
@@ -554,6 +578,8 @@ async function withPublishedServiceLinks(
         title_en: service.title_en,
         title_ar: service.title_ar,
         category: service.category,
+        steps_en: service.steps_en,
+        steps_ar: service.steps_ar,
       })),
       cover,
       gallery,

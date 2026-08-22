@@ -1097,6 +1097,9 @@
     "solution": {
       "heading": "The solution"
     },
+    "process": {
+      "heading": "How we worked"
+    },
     "role": {
       "eyebrow": "Our role",
       "title": "What we <it>delivered</it>",
@@ -1109,6 +1112,11 @@
     "testimonial": {
       "quote": "“Qatra rebuilt our café brand from scratch and our weekend covers doubled within two months. They just get hospitality — and they made content we're actually proud to post.”",
       "role": "Owner, Miso & Morning"
+    },
+    "relatedProjects": {
+      "nextProject": "Next project",
+      "moreWork": "More work",
+      "viewAll": "View all work"
     },
     "related": {
       "eyebrow": "Keep exploring",

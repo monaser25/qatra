@@ -1,4 +1,3 @@
-import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -8,12 +7,15 @@ import { Link } from "@/i18n/navigation";
 import { Editable, EditableGroup, type EditableField } from "@/components/admin-edit/Editable";
 import { InlineCover, InlineGallery } from "@/components/admin-edit/InlineMedia";
 import { JsonLd } from "@/components/JsonLd";
+import { RelatedProjects } from "@/components/RelatedProjects";
 import { SolidNavFlag } from "@/components/SolidNavFlag";
 import { updateProjectInline } from "@/lib/content/actions";
 import { pickLocalized, pickLocalizedList } from "@/lib/public/i18n-content";
+import { projectThemeStyle } from "@/lib/public/project-theme";
 import {
   getPublishedProjectBySlug,
   getPublishedProjects,
+  getPublishedTestimonialByProjectId,
 } from "@/lib/public/queries";
 import { creativeWorkJsonLd } from "@/lib/seo/jsonLd";
 
@@ -81,6 +83,11 @@ export default async function WorkDetailPage({ params }: Props) {
     notFound();
   }
 
+  const [publishedProjects, projectTestimonial] = await Promise.all([
+    getPublishedProjects(),
+    getPublishedTestimonialByProjectId(project.id),
+  ]);
+
   const projectId = project.id;
   const projectSlug = project.slug;
 
@@ -140,6 +147,31 @@ export default async function WorkDetailPage({ params }: Props) {
   const services = project.serviceTitles
     .map((service) => pickLocalized(locale, service.title_en, service.title_ar))
     .filter(Boolean);
+  const primaryService = project.serviceTitles[0] ?? null;
+  const processSteps = primaryService
+    ? parseProcessSteps(
+        locale === "ar" && primaryService.steps_ar
+          ? primaryService.steps_ar
+          : primaryService.steps_en,
+      )
+    : [];
+  const testimonialQuote = projectTestimonial
+    ? pickLocalized(
+        locale,
+        projectTestimonial.quote_en,
+        projectTestimonial.quote_ar,
+      )
+    : "";
+  const testimonialRole = projectTestimonial
+    ? pickLocalized(
+        locale,
+        projectTestimonial.client_title_en,
+        projectTestimonial.client_title_ar,
+      )
+    : "";
+  const testimonialMeta = projectTestimonial
+    ? [testimonialRole, projectTestimonial.company_name].filter(Boolean).join(" · ")
+    : "";
   const projectLinks = [
     {
       column: "live_url",
@@ -202,7 +234,7 @@ export default async function WorkDetailPage({ params }: Props) {
   const resultMetrics = parseResultMetrics(project.result_metrics);
 
   return (
-    <main style={themeStyle(project)}>
+    <main style={projectThemeStyle(project)}>
       <JsonLd data={creativeWorkJsonLd(locale, project)} />
       {project.theme_nav_mode === "solid" ? <SolidNavFlag /> : null}
       <header className="cs-hero" data-screen-label="Case Hero">
@@ -267,21 +299,36 @@ export default async function WorkDetailPage({ params }: Props) {
             onSave={saveProjectInline}
             render={subtitle ? <p className="sub">{subtitle}</p> : null}
           />
-          <Editable
-            capability="content"
-            label={fieldT("tags_en")}
-            emptyLabel={inlineT("add.tags")}
-            fields={tagsFields}
-            isEmpty={isListEmpty(project.tags_en) && isListEmpty(project.tags_ar)}
-            onSave={saveProjectInline}
-            render={
-              tags.length ? (
-                <div className="cs-tags">
-                  {tags.map((tag) => <span className="tag" key={tag}>{tag}</span>)}
-                </div>
-              ) : null
-            }
-          />
+          <div className="cs-hero-proof">
+            <Editable
+              capability="content"
+              label={fieldT("tags_en")}
+              emptyLabel={inlineT("add.tags")}
+              fields={tagsFields}
+              isEmpty={isListEmpty(project.tags_en) && isListEmpty(project.tags_ar)}
+              onSave={saveProjectInline}
+              render={
+                tags.length ? (
+                  <div className="cs-tags">
+                    {tags.map((tag) => <span className="tag" key={tag}>{tag}</span>)}
+                  </div>
+                ) : null
+              }
+            />
+            {project.live_url ? (
+              <a
+                className="cs-hero-live-link"
+                href={project.live_url}
+                rel="noreferrer noopener"
+                target="_blank"
+              >
+                {t("links.live")}
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                  <path d="M7 17L17 7M17 7H8M17 7v9" />
+                </svg>
+              </a>
+            ) : null}
+          </div>
           <div className="cs-cover">
             <InlineCover
               projectId={projectId}
@@ -424,35 +471,70 @@ export default async function WorkDetailPage({ params }: Props) {
           </EditableGroup>
         }
         storyMiddle={
-          <EditableGroup capability="content" visible={Boolean(solution)}>
-            <section className="cs-case-section cs-solution-section bg-off">
-              <div className="wrap">
-                <Editable
-                  capability="content"
-                  label={fieldT("solution_en")}
-                  emptyLabel={inlineT("add.solution")}
-                  fields={localizedFields({
-                    enName: "solution_en",
-                    arName: "solution_ar",
-                    enText: project.solution_en,
-                    arText: project.solution_ar,
-                    multiline: true,
-                  })}
-                  isEmpty={isLocalizedEmpty(project.solution_en, project.solution_ar)}
-                  onSave={saveProjectInline}
-                  render={
-                    solution ? (
-                      <div className="cs-solution-copy reveal">
-                        <span className="cs-section-rule" aria-hidden="true" />
-                        <h2 className="cs-section-heading">{t("solution.heading")}</h2>
-                        <p>{solution}</p>
-                      </div>
-                    ) : null
-                  }
-                />
-              </div>
-            </section>
-          </EditableGroup>
+          <>
+            <EditableGroup capability="content" visible={Boolean(solution)}>
+              <section className="cs-case-section cs-solution-section bg-off">
+                <div className="wrap">
+                  <Editable
+                    capability="content"
+                    label={fieldT("solution_en")}
+                    emptyLabel={inlineT("add.solution")}
+                    fields={localizedFields({
+                      enName: "solution_en",
+                      arName: "solution_ar",
+                      enText: project.solution_en,
+                      arText: project.solution_ar,
+                      multiline: true,
+                    })}
+                    isEmpty={isLocalizedEmpty(project.solution_en, project.solution_ar)}
+                    onSave={saveProjectInline}
+                    render={
+                      solution ? (
+                        <div className="cs-solution-copy reveal">
+                          <span className="cs-section-rule" aria-hidden="true" />
+                          <h2 className="cs-section-heading">{t("solution.heading")}</h2>
+                          <p>{solution}</p>
+                        </div>
+                      ) : null
+                    }
+                  />
+                </div>
+              </section>
+            </EditableGroup>
+
+            {processSteps.length ? (
+              <section className="cs-case-section cs-process-section bg-white">
+                <div className="wrap">
+                  <div className="cs-process reveal">
+                    <span className="cs-section-rule" aria-hidden="true" />
+                    <h2 className="cs-section-heading">{t("process.heading")}</h2>
+                    <ol className="cs-process-timeline">
+                      {processSteps.map((step, stepIndex) => (
+                        <li className="cs-process-step" key={`${stepIndex}:${step}`}>
+                          <span className="cs-process-number">
+                            {String(stepIndex + 1).padStart(2, "0")}
+                          </span>
+                          <span className="cs-process-copy">{step}</span>
+                          {stepIndex < processSteps.length - 1 ? (
+                            <svg
+                              aria-hidden="true"
+                              className="cs-process-arrow"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="2"
+                            >
+                              <path d="M4 12h16M14 6l6 6-6 6" />
+                            </svg>
+                          ) : null}
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+                </div>
+              </section>
+            ) : null}
+          </>
         }
         storyTail={
           <>
@@ -582,7 +664,10 @@ export default async function WorkDetailPage({ params }: Props) {
         }
       />
 
-      <EditableGroup capability="content" visible={Boolean(resultSummary)}>
+      <EditableGroup
+        capability="content"
+        visible={Boolean(resultSummary || resultMetrics.length)}
+      >
         <section className="pad cs-results">
           <div className="wrap">
             <div className="sec-head center reveal">
@@ -611,7 +696,7 @@ export default async function WorkDetailPage({ params }: Props) {
               }
             />
             {resultMetrics.length ? (
-              <div className={`cs-result reveal metrics-${Math.min(resultMetrics.length, 3)}`}>
+              <div className={`cs-result reveal metrics-${Math.min(resultMetrics.length, 4)}`}>
                 {resultMetrics.map((metric, metricIndex) => (
                   <div className="rc" key={`${metric.label}-${metric.value}-${metricIndex}`}>
                     <b>{metric.value}</b>
@@ -623,6 +708,36 @@ export default async function WorkDetailPage({ params }: Props) {
           </div>
         </section>
       </EditableGroup>
+
+      {projectTestimonial && testimonialQuote ? (
+        <section className="cs-testimonial-section bg-white">
+          <div className="wrap">
+            <figure className="cs-testimonial reveal">
+              <svg
+                aria-hidden="true"
+                className="cs-testimonial-mark"
+                viewBox="0 0 48 48"
+                fill="currentColor"
+              >
+                <path d="M7 27.5C7 17.7 12 11.2 22 8l1.6 4.3c-5.8 2.2-8.8 5.5-9 10h7.2V40H7V27.5Zm19 0C26 17.7 31 11.2 41 8l1.6 4.3c-5.8 2.2-8.8 5.5-9 10h7.2V40H26V27.5Z" />
+              </svg>
+              <blockquote>
+                <p>{testimonialQuote}</p>
+              </blockquote>
+              <figcaption>
+                <strong>{projectTestimonial.client_name}</strong>
+                {testimonialMeta ? <span>{testimonialMeta}</span> : null}
+              </figcaption>
+            </figure>
+          </div>
+        </section>
+      ) : null}
+
+      <RelatedProjects
+        currentProject={project}
+        locale={locale}
+        projects={publishedProjects}
+      />
 
       <section className="pad cs-cta">
         <div className="wrap cs-cta-inner">
@@ -644,51 +759,18 @@ type ResultMetric = {
   value: string;
 };
 
-type WorkProject = NonNullable<Awaited<ReturnType<typeof getPublishedProjectBySlug>>>;
+function parseProcessSteps(stepsJson: unknown): string[] {
+  const steps = Array.isArray(stepsJson)
+    ? stepsJson
+    : isRecord(stepsJson)
+      ? stepsJson.steps ?? stepsJson.process
+      : null;
 
-function themeStyle(project: WorkProject): CSSProperties {
-  const theme = caseStudyTheme(project);
-
-  return {
-    "--theme": theme.primary,
-    "--theme-d": theme.dark,
-    "--theme-on-dark": theme.onDark,
-    "--theme-on-theme": theme.onTheme,
-    "--theme-soft": theme.soft,
-    "--theme-bg": theme.background,
-    "--theme-ink": theme.ink,
-    "--theme-on-bg": bestForeground(theme.background),
-  } as CSSProperties;
-}
-
-function caseStudyTheme(project: WorkProject) {
-  const fallbackPrimary = "#E0902F";
-  const fallbackSoft = "#fbe9cf";
-  const primary = project.theme_primary ?? fallbackPrimary;
-  const soft = project.theme_primary
-    ? blendHex("#ffffff", primary, 0.14)
-    : fallbackSoft;
-  const background = project.theme_background ?? "#36251a";
-
-  return {
-    primary,
-    dark: themeDarkColor(project, primary, soft),
-    onDark: ensureTextContrast(primary, background, "#ffffff"),
-    onTheme: bestForeground(primary),
-    soft,
-    background,
-    ink: project.theme_text ?? "#2a1c0c",
-  };
-}
-
-function themeDarkColor(project: WorkProject, primary: string, soft: string) {
-  const fallbackDark = "#c2761b";
-  if (!project.theme_primary && !project.theme_secondary) return fallbackDark;
-
-  const darkCandidate = project.theme_secondary
-    ?? blendHex("#000000", primary, 0.78);
-  const softSurfaceColor = ensureTextContrast(darkCandidate, soft, "#000000");
-  return ensureTextContrast(softSurfaceColor, "#ffffff", "#000000");
+  return Array.isArray(steps)
+    ? steps.filter(
+        (step): step is string => typeof step === "string" && Boolean(step.trim()),
+      )
+    : [];
 }
 
 function parseResultMetrics(metricsJson: unknown): ResultMetric[] {
@@ -738,73 +820,6 @@ function projectLinkHost(href: string) {
     if (!(urlError instanceof TypeError)) throw urlError;
     return href.replace(/^https?:\/\//, "").split("/")[0];
   }
-}
-
-const minimumTextContrast = 4.5;
-
-function ensureTextContrast(foreground: string, background: string, contrastTarget: string) {
-  if (contrastRatio(foreground, background) >= minimumTextContrast) return foreground;
-
-  for (let step = 1; step <= 100; step += 1) {
-    const adjustedForeground = blendHex(foreground, contrastTarget, step / 100);
-    if (contrastRatio(adjustedForeground, background) >= minimumTextContrast) {
-      return adjustedForeground;
-    }
-  }
-
-  return contrastTarget;
-}
-
-function bestForeground(background: string) {
-  const light = "#ffffff";
-  const dark = "#101a30";
-  const lightContrast = contrastRatio(light, background);
-  const darkContrast = contrastRatio(dark, background);
-  const preferredForeground = lightContrast >= darkContrast
-    ? light
-    : dark;
-  if (Math.max(lightContrast, darkContrast) >= minimumTextContrast) {
-    return preferredForeground;
-  }
-
-  const contrastTarget = contrastRatio("#ffffff", background) >= contrastRatio("#000000", background)
-    ? "#ffffff"
-    : "#000000";
-  return ensureTextContrast(preferredForeground, background, contrastTarget);
-}
-
-function contrastRatio(first: string, second: string) {
-  const firstLuminance = relativeLuminance(first);
-  const secondLuminance = relativeLuminance(second);
-  const lighter = Math.max(firstLuminance, secondLuminance);
-  const darker = Math.min(firstLuminance, secondLuminance);
-  return (lighter + 0.05) / (darker + 0.05);
-}
-
-function relativeLuminance(color: string) {
-  const channels = hexChannels(color).map((channel) => {
-    const normalized = channel / 255;
-    return normalized <= 0.04045
-      ? normalized / 12.92
-      : ((normalized + 0.055) / 1.055) ** 2.4;
-  });
-
-  return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
-}
-
-function blendHex(from: string, to: string, progress: number) {
-  const fromChannels = hexChannels(from);
-  const toChannels = hexChannels(to);
-  const channels = fromChannels.map((channel, index) =>
-    Math.round(channel + (toChannels[index] - channel) * progress),
-  );
-
-  return `#${channels.map((channel) => channel.toString(16).padStart(2, "0")).join("")}`;
-}
-
-function hexChannels(color: string) {
-  const channels = color.slice(1);
-  return [0, 2, 4].map((index) => Number.parseInt(channels.slice(index, index + 2), 16));
 }
 
 function isBlank(value: string | null | undefined) {
