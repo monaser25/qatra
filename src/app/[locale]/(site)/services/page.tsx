@@ -73,6 +73,10 @@ export default async function ServicesPage({
         t("marquee.branding"),
         t("marquee.uiUx"),
       ];
+  const relatedProjectsByServiceId = assignRelatedProjects(
+    publishedServices,
+    publishedProjects,
+  );
 
   return (
     <main>
@@ -130,7 +134,7 @@ export default async function ServicesPage({
                 render={<ServiceDetail
                   index={index}
                   locale={locale}
-                  project={findRelatedProject(service, publishedProjects)}
+                  project={relatedProjectsByServiceId.get(service.id) ?? null}
                   service={service}
                   labels={{
                     audience: t("details.whoItsFor"),
@@ -186,7 +190,10 @@ function ServiceDetail({
     : "";
 
   return (
-    <article className={`svc-detail reveal${index % 2 ? " is-reversed" : ""}`} id={service.slug}>
+    <article
+      className={`svc-detail reveal${index % 2 ? " is-reversed" : ""}${project?.cover ? "" : " without-media"}`}
+      id={service.slug}
+    >
       <div className="sd-body">
         <span className="num-tag">{String(index + 1).padStart(2, "0")}</span>
         <h2>{title}</h2>
@@ -223,9 +230,9 @@ function ServiceDetail({
         </p>
       </div>
 
-      <div className="sd-media">
-        {project?.cover ? (
-          // eslint-disable-next-line @next/next/no-img-element -- Project covers are served by Supabase Storage.
+      {project?.cover ? (
+        <div className="sd-media">
+          {/* eslint-disable-next-line @next/next/no-img-element -- Project covers are served by Supabase Storage. */}
           <img
             alt={pickLocalized(
               locale,
@@ -237,14 +244,8 @@ function ServiceDetail({
             src={project.cover.url}
             width={1200}
           />
-        ) : (
-          <div className="ph">
-            <div className="ph-label">
-              <b>{title}</b>
-            </div>
-          </div>
-        )}
-      </div>
+        </div>
+      ) : null}
     </article>
   );
 }
@@ -288,14 +289,28 @@ function stringList(value: Json | undefined): string[] {
     : [];
 }
 
-function findRelatedProject(
-  service: PublishedService,
+function assignRelatedProjects(
+  services: PublishedService[],
   projects: PublishedProject[],
-): PublishedProject | null {
-  return (
-    projects.find((project) => project.serviceCategories.includes(service.category)) ??
-    null
-  );
+): Map<string, PublishedProject> {
+  const assignments = new Map<string, PublishedProject>();
+  const usedProjectIds = new Set<string>();
+
+  for (const service of services) {
+    const matchingProjects = projects.filter((project) =>
+      project.serviceCategories.includes(service.category),
+    );
+    const project = matchingProjects.find((candidate) =>
+      !usedProjectIds.has(candidate.id),
+    ) ?? matchingProjects[0];
+
+    if (!project) continue;
+
+    assignments.set(service.id, project);
+    usedProjectIds.add(project.id);
+  }
+
+  return assignments;
 }
 
 function StarSeparator() {

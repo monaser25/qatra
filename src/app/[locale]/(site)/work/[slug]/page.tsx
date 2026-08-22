@@ -15,6 +15,7 @@ import { projectThemeStyle } from "@/lib/public/project-theme";
 import {
   getPublishedProjectBySlug,
   getPublishedProjects,
+  getPublishedTestimonialByProjectId,
 } from "@/lib/public/queries";
 import { creativeWorkJsonLd } from "@/lib/seo/jsonLd";
 
@@ -82,7 +83,10 @@ export default async function WorkDetailPage({ params }: Props) {
     notFound();
   }
 
-  const publishedProjects = await getPublishedProjects();
+  const [publishedProjects, projectTestimonial] = await Promise.all([
+    getPublishedProjects(),
+    getPublishedTestimonialByProjectId(project.id),
+  ]);
 
   const projectId = project.id;
   const projectSlug = project.slug;
@@ -143,6 +147,31 @@ export default async function WorkDetailPage({ params }: Props) {
   const services = project.serviceTitles
     .map((service) => pickLocalized(locale, service.title_en, service.title_ar))
     .filter(Boolean);
+  const primaryService = project.serviceTitles[0] ?? null;
+  const processSteps = primaryService
+    ? parseProcessSteps(
+        locale === "ar" && primaryService.steps_ar
+          ? primaryService.steps_ar
+          : primaryService.steps_en,
+      )
+    : [];
+  const testimonialQuote = projectTestimonial
+    ? pickLocalized(
+        locale,
+        projectTestimonial.quote_en,
+        projectTestimonial.quote_ar,
+      )
+    : "";
+  const testimonialRole = projectTestimonial
+    ? pickLocalized(
+        locale,
+        projectTestimonial.client_title_en,
+        projectTestimonial.client_title_ar,
+      )
+    : "";
+  const testimonialMeta = projectTestimonial
+    ? [testimonialRole, projectTestimonial.company_name].filter(Boolean).join(" · ")
+    : "";
   const projectLinks = [
     {
       column: "live_url",
@@ -270,21 +299,36 @@ export default async function WorkDetailPage({ params }: Props) {
             onSave={saveProjectInline}
             render={subtitle ? <p className="sub">{subtitle}</p> : null}
           />
-          <Editable
-            capability="content"
-            label={fieldT("tags_en")}
-            emptyLabel={inlineT("add.tags")}
-            fields={tagsFields}
-            isEmpty={isListEmpty(project.tags_en) && isListEmpty(project.tags_ar)}
-            onSave={saveProjectInline}
-            render={
-              tags.length ? (
-                <div className="cs-tags">
-                  {tags.map((tag) => <span className="tag" key={tag}>{tag}</span>)}
-                </div>
-              ) : null
-            }
-          />
+          <div className="cs-hero-proof">
+            <Editable
+              capability="content"
+              label={fieldT("tags_en")}
+              emptyLabel={inlineT("add.tags")}
+              fields={tagsFields}
+              isEmpty={isListEmpty(project.tags_en) && isListEmpty(project.tags_ar)}
+              onSave={saveProjectInline}
+              render={
+                tags.length ? (
+                  <div className="cs-tags">
+                    {tags.map((tag) => <span className="tag" key={tag}>{tag}</span>)}
+                  </div>
+                ) : null
+              }
+            />
+            {project.live_url ? (
+              <a
+                className="cs-hero-live-link"
+                href={project.live_url}
+                rel="noreferrer noopener"
+                target="_blank"
+              >
+                {t("links.live")}
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                  <path d="M7 17L17 7M17 7H8M17 7v9" />
+                </svg>
+              </a>
+            ) : null}
+          </div>
           <div className="cs-cover">
             <InlineCover
               projectId={projectId}
@@ -427,35 +471,70 @@ export default async function WorkDetailPage({ params }: Props) {
           </EditableGroup>
         }
         storyMiddle={
-          <EditableGroup capability="content" visible={Boolean(solution)}>
-            <section className="cs-case-section cs-solution-section bg-off">
-              <div className="wrap">
-                <Editable
-                  capability="content"
-                  label={fieldT("solution_en")}
-                  emptyLabel={inlineT("add.solution")}
-                  fields={localizedFields({
-                    enName: "solution_en",
-                    arName: "solution_ar",
-                    enText: project.solution_en,
-                    arText: project.solution_ar,
-                    multiline: true,
-                  })}
-                  isEmpty={isLocalizedEmpty(project.solution_en, project.solution_ar)}
-                  onSave={saveProjectInline}
-                  render={
-                    solution ? (
-                      <div className="cs-solution-copy reveal">
-                        <span className="cs-section-rule" aria-hidden="true" />
-                        <h2 className="cs-section-heading">{t("solution.heading")}</h2>
-                        <p>{solution}</p>
-                      </div>
-                    ) : null
-                  }
-                />
-              </div>
-            </section>
-          </EditableGroup>
+          <>
+            <EditableGroup capability="content" visible={Boolean(solution)}>
+              <section className="cs-case-section cs-solution-section bg-off">
+                <div className="wrap">
+                  <Editable
+                    capability="content"
+                    label={fieldT("solution_en")}
+                    emptyLabel={inlineT("add.solution")}
+                    fields={localizedFields({
+                      enName: "solution_en",
+                      arName: "solution_ar",
+                      enText: project.solution_en,
+                      arText: project.solution_ar,
+                      multiline: true,
+                    })}
+                    isEmpty={isLocalizedEmpty(project.solution_en, project.solution_ar)}
+                    onSave={saveProjectInline}
+                    render={
+                      solution ? (
+                        <div className="cs-solution-copy reveal">
+                          <span className="cs-section-rule" aria-hidden="true" />
+                          <h2 className="cs-section-heading">{t("solution.heading")}</h2>
+                          <p>{solution}</p>
+                        </div>
+                      ) : null
+                    }
+                  />
+                </div>
+              </section>
+            </EditableGroup>
+
+            {processSteps.length ? (
+              <section className="cs-case-section cs-process-section bg-white">
+                <div className="wrap">
+                  <div className="cs-process reveal">
+                    <span className="cs-section-rule" aria-hidden="true" />
+                    <h2 className="cs-section-heading">{t("process.heading")}</h2>
+                    <ol className="cs-process-timeline">
+                      {processSteps.map((step, stepIndex) => (
+                        <li className="cs-process-step" key={`${stepIndex}:${step}`}>
+                          <span className="cs-process-number">
+                            {String(stepIndex + 1).padStart(2, "0")}
+                          </span>
+                          <span className="cs-process-copy">{step}</span>
+                          {stepIndex < processSteps.length - 1 ? (
+                            <svg
+                              aria-hidden="true"
+                              className="cs-process-arrow"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="2"
+                            >
+                              <path d="M4 12h16M14 6l6 6-6 6" />
+                            </svg>
+                          ) : null}
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+                </div>
+              </section>
+            ) : null}
+          </>
         }
         storyTail={
           <>
@@ -585,7 +664,10 @@ export default async function WorkDetailPage({ params }: Props) {
         }
       />
 
-      <EditableGroup capability="content" visible={Boolean(resultSummary)}>
+      <EditableGroup
+        capability="content"
+        visible={Boolean(resultSummary || resultMetrics.length)}
+      >
         <section className="pad cs-results">
           <div className="wrap">
             <div className="sec-head center reveal">
@@ -614,7 +696,7 @@ export default async function WorkDetailPage({ params }: Props) {
               }
             />
             {resultMetrics.length ? (
-              <div className={`cs-result reveal metrics-${Math.min(resultMetrics.length, 3)}`}>
+              <div className={`cs-result reveal metrics-${Math.min(resultMetrics.length, 4)}`}>
                 {resultMetrics.map((metric, metricIndex) => (
                   <div className="rc" key={`${metric.label}-${metric.value}-${metricIndex}`}>
                     <b>{metric.value}</b>
@@ -626,6 +708,30 @@ export default async function WorkDetailPage({ params }: Props) {
           </div>
         </section>
       </EditableGroup>
+
+      {projectTestimonial && testimonialQuote ? (
+        <section className="cs-testimonial-section bg-white">
+          <div className="wrap">
+            <figure className="cs-testimonial reveal">
+              <svg
+                aria-hidden="true"
+                className="cs-testimonial-mark"
+                viewBox="0 0 48 48"
+                fill="currentColor"
+              >
+                <path d="M7 27.5C7 17.7 12 11.2 22 8l1.6 4.3c-5.8 2.2-8.8 5.5-9 10h7.2V40H7V27.5Zm19 0C26 17.7 31 11.2 41 8l1.6 4.3c-5.8 2.2-8.8 5.5-9 10h7.2V40H26V27.5Z" />
+              </svg>
+              <blockquote>
+                <p>{testimonialQuote}</p>
+              </blockquote>
+              <figcaption>
+                <strong>{projectTestimonial.client_name}</strong>
+                {testimonialMeta ? <span>{testimonialMeta}</span> : null}
+              </figcaption>
+            </figure>
+          </div>
+        </section>
+      ) : null}
 
       <RelatedProjects
         currentProject={project}
@@ -652,6 +758,20 @@ type ResultMetric = {
   label: string;
   value: string;
 };
+
+function parseProcessSteps(stepsJson: unknown): string[] {
+  const steps = Array.isArray(stepsJson)
+    ? stepsJson
+    : isRecord(stepsJson)
+      ? stepsJson.steps ?? stepsJson.process
+      : null;
+
+  return Array.isArray(steps)
+    ? steps.filter(
+        (step): step is string => typeof step === "string" && Boolean(step.trim()),
+      )
+    : [];
+}
 
 function parseResultMetrics(metricsJson: unknown): ResultMetric[] {
   if (Array.isArray(metricsJson)) {
