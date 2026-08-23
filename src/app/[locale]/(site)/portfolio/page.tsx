@@ -53,7 +53,7 @@ export default async function PortfolioPage({
 
     return {
       href: `/work/${project.slug}`,
-      className: portfolioCardClasses[index % portfolioCardClasses.length],
+      className: `pf-card reveal d${(index % 4) + 1}`,
       cats,
       title: pickLocalized(locale, project.title_en, project.title_ar),
       category,
@@ -107,12 +107,3 @@ export default async function PortfolioPage({
     </>
   );
 }
-
-const portfolioCardClasses = [
-  "pf-card c-sq reveal d1",
-  "pf-card c-wide reveal d2",
-  "pf-card c-full reveal d1",
-  "pf-card c-third reveal d1",
-  "pf-card c-third reveal d2",
-  "pf-card c-third reveal d3",
-];

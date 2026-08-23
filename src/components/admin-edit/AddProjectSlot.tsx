@@ -6,11 +6,10 @@ import { Link } from "@/i18n/navigation";
 import { useEditMode } from "@/components/admin-edit/EditModeProvider";
 
 type AddProjectSlotProps = {
-  slot: string;
   reveal?: string;
 };
 
-export default function AddProjectSlot({ slot, reveal }: AddProjectSlotProps) {
+export default function AddProjectSlot({ reveal }: AddProjectSlotProps) {
   const { editMode, canEditContent } = useEditMode();
   const t = useTranslations("Home.portfolio");
 
@@ -22,7 +21,7 @@ export default function AddProjectSlot({ slot, reveal }: AddProjectSlotProps) {
   return (
     <Link
       href="/admin/content/projects/new"
-      className={["pf-card", slot, "reveal", "in", reveal, "admin-add-card"]
+      className={["pf-card", "reveal", "in", reveal, "admin-add-card"]
         .filter(Boolean)
         .join(" ")}
       aria-label={label}

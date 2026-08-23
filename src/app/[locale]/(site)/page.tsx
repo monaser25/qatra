@@ -40,14 +40,6 @@ const orangeUnderline = (chunks: ReactNode) => (
   <span className="uline or">{chunks}</span>
 );
 
-const featuredProjectSlots = [
-  { slotClass: "c-sq", aspectRatio: "1/1", dark: false, reveal: "d1" },
-  { slotClass: "c-wide", aspectRatio: "16/10", dark: false, reveal: "d2" },
-  { slotClass: "c-full", aspectRatio: "21/9", dark: true, reveal: "d1" },
-] as const;
-
-type FeaturedProjectSlot = (typeof featuredProjectSlots)[number];
-
 export async function generateMetadata(
   { params }: { params: Promise<{ locale: string }> },
 ): Promise<Metadata> {
@@ -69,7 +61,8 @@ export default async function Home({
   setRequestLocale(locale);
   const t = await getTranslations("Home");
   const tAdmin = await getTranslations("Admin.inlineEdit");
-  const featuredProjects = (await getPublishedProjects()).slice(0, 3);
+  const publishedProjects = await getPublishedProjects();
+  const featuredProjects = publishedProjects.slice(0, 3);
   const clientStories = await getPublishedCollections();
   const featuredServices = (await getPublishedServices()).slice(0, 4);
   const pricingPackages = localizedPricingPackages(
@@ -131,19 +124,33 @@ export default async function Home({
     ? marketing.marquee.map((m) => m.ar).join("\n")
     : i18nMarqueeItems.join("\n");
 
-  // ── Stats section (4 counters) ────────────────────────────────────────────
+  // ── Stats section ─────────────────────────────────────────────────────────
+  // Derived from what is actually published. These previously shipped as
+  // hardcoded "120+ projects / 60+ brands / 8+ years / 98% retention" for a
+  // studio with seven published projects - claims a visitor can disprove by
+  // opening /portfolio. An admin can still override each counter.
+  const industriesShipped = new Set(
+    publishedProjects
+      .map((project) => project.industry_en?.trim().toLocaleLowerCase())
+      .filter((industry): industry is string => Boolean(industry)),
+  ).size;
+  const shippingSince = publishedProjects
+    .map((project) => project.year)
+    .filter((year): year is number => typeof year === "number" && year > 0)
+    .reduce((earliest, year) => Math.min(earliest, year), new Date().getFullYear());
+
   const statDefaults = [
-    { value: "120", suffix: "+", labelKey: "stats.projects" as const },
-    { value: "60",  suffix: "+", labelKey: "stats.brands"   as const },
-    { value: "8",   suffix: "+", labelKey: "stats.years"    as const },
-    { value: "98",  suffix: "%", labelKey: "stats.retention" as const },
+    { value: String(publishedProjects.length), suffix: "", labelKey: "stats.projects" as const },
+    { value: String(industriesShipped),        suffix: "", labelKey: "stats.industries" as const },
+    // Bilingual EN/AR with a real RTL layout ships in every build, not as an add-on.
+    { value: "2",                              suffix: "", labelKey: "stats.languages" as const },
   ];
 
   // ── Hero meta (3 items, not animated) ────────────────────────────────────
   const heroMetaDefaults = [
-    { value: "120", suffix: "+",              labelKey: "hero.meta.projects"  as const },
-    { value: "98",  suffix: "%",              labelKey: "hero.meta.retention" as const },
-    { value: "8",   suffix: ` ${t("hero.meta.yearsSuffix")}`, labelKey: "hero.meta.craft" as const },
+    { value: String(publishedProjects.length), suffix: "", labelKey: "hero.meta.projects"  as const },
+    { value: "2",                              suffix: "", labelKey: "hero.meta.languages" as const },
+    { value: String(shippingSince),            suffix: "", labelKey: "hero.meta.since"     as const },
   ];
 
   const heroBadge = marketing.hero[`badge_${locale}` as "badge_en" | "badge_ar"] ?? t("hero.availability");
@@ -403,14 +410,13 @@ export default async function Home({
                 key={project.id}
                 locale={locale}
                 project={project}
-                slot={featuredProjectSlots[index]}
+                reveal={`d${index + 1}`}
               />
             ))}
-            {featuredProjectSlots.slice(featuredProjects.length).map((slot) => (
+            {Array.from({ length: 3 - featuredProjects.length }, (_, index) => (
               <AddProjectSlot
-                key={slot.slotClass}
-                slot={slot.slotClass}
-                reveal={slot.reveal}
+                key={`add-project-${index}`}
+                reveal={`d${featuredProjects.length + index + 1}`}
               />
             ))}
           </div>
@@ -683,11 +689,11 @@ function ServiceGlyph({ category }: Readonly<{ category: PublishedService["categ
 function FeaturedProjectCard({
   locale,
   project,
-  slot,
+  reveal,
 }: {
   locale: string;
   project: PublishedProject;
-  slot: FeaturedProjectSlot;
+  reveal: string;
 }) {
   const title = pickLocalized(locale, project.title_en, project.title_ar);
   const category =
@@ -704,7 +710,7 @@ function FeaturedProjectCard({
     : "";
 
   return (
-    <Link href={`/work/${project.slug}`} className={`pf-card ${slot.slotClass} reveal ${slot.reveal}`}>
+    <Link href={`/work/${project.slug}`} className={`pf-card reveal ${reveal}`}>
       <div className="pf-media">
         {project.cover ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -715,16 +721,13 @@ function FeaturedProjectCard({
               width: "100%",
               height: "100%",
               objectFit: "cover",
-              aspectRatio: slot.aspectRatio,
+              aspectRatio: "4/3",
               display: "block",
             }}
             loading="lazy"
           />
         ) : (
-          <div
-            className={`ph${slot.dark ? " dark-ph" : ""}`}
-            style={{ aspectRatio: slot.aspectRatio }}
-          >
+          <div className="ph" style={{ aspectRatio: "4/3" }}>
             <div className="ph-label">
               <b>{title}</b>
             </div>

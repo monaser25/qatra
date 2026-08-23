@@ -173,8 +173,8 @@ const ABOUT_INLINE_FIELDS = new Set([
   "hero_eyebrow_en", "hero_eyebrow_ar", "hero_title_en", "hero_title_ar",
   "hero_description_en", "hero_description_ar", "story_eyebrow_en", "story_eyebrow_ar",
   "story_title_en", "story_title_ar", "story_p1_en", "story_p1_ar", "story_p2_en",
-  "story_p2_ar", "team_size", "countries", "rating", "projects", "brands", "years",
-  "retention", "team_visible",
+  "story_p2_ar", "team_size", "countries", "rating", "projects", "industries",
+  "languages", "team_visible",
   "studio_image_url", "team_eyebrow_en", "team_eyebrow_ar", "team_title_en",
   "team_title_ar", "member_1_name", "member_1_role_en", "member_1_role_ar",
   "member_1_avatar_url", "member_1_linkedin_url", "member_2_name", "member_2_role_en",
@@ -195,9 +195,8 @@ const ABOUT_INTEGER_RANGES: Record<string, readonly [number, number]> = {
   team_size: [0, 1000],
   countries: [0, 250],
   projects: [0, 10_000_000],
-  brands: [0, 10_000_000],
-  years: [0, 500],
-  retention: [0, 100],
+  industries: [0, 1000],
+  languages: [0, 100],
 };
 
 export async function updateAboutInline(

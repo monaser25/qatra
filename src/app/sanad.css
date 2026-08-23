@@ -181,13 +181,10 @@ section{position:relative}
 .ph-icn{width:34px;height:34px;margin:0 auto 10px;opacity:.45}
 
 /* ===== portfolio cards ===== */
-.pf-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:22px;margin-top:46px}
-.pf-card{position:relative;border-radius:var(--r-lg);overflow:hidden;cursor:pointer;background:var(--navy);border:1px solid var(--line);box-shadow:var(--shadow-sm);transition:transform .5s var(--ease),box-shadow .5s var(--ease),opacity .4s,filter .4s}
+.pf-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:46px}
+.pf-card{position:relative;min-width:0;border-radius:var(--r-lg);overflow:hidden;cursor:pointer;background:var(--navy);border:1px solid var(--line);box-shadow:var(--shadow-sm);transition:transform .5s var(--ease),box-shadow .5s var(--ease),opacity .4s,filter .4s}
 @media (hover:hover) and (pointer:fine){.pf-card:hover{transform:scale(1.012);box-shadow:var(--shadow-lg)}}
-.pf-card.c-sq{grid-column:span 5}
-.pf-card.c-wide{grid-column:span 7}
-.pf-card.c-full{grid-column:span 12}
-.pf-card.c-third{grid-column:span 4}
+.pf-card:focus-visible{outline:3px solid var(--orange);outline-offset:4px}
 .pf-card.hide{display:none}
 .pf-media{position:relative;overflow:hidden}
 .pf-media .ph,.pf-media img{transition:transform .7s var(--ease)}
@@ -196,21 +193,19 @@ section{position:relative}
 @media (hover:hover) and (pointer:fine){.pf-card:hover .pf-overlay{opacity:1}}
 .pf-overlay .tags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;transform:translateY(14px);transition:transform .5s var(--ease) .05s}
 @media (hover:hover) and (pointer:fine){.pf-card:hover .pf-overlay .tags{transform:translateY(0)}}
-.pf-overlay .tag{font-size:.74rem;font-weight:700;color:#fff;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.22);padding:5px 12px;border-radius:var(--r-pill);backdrop-filter:blur(4px)}
-.pf-overlay h3{color:#fff;font-size:1.5rem;display:flex;align-items:center;justify-content:space-between;gap:16px;transform:translateY(14px);transition:transform .5s var(--ease) .1s}
+.pf-overlay .tag{font-size:.74rem;font-weight:700;color:#fff;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.22);padding:5px 12px;border-radius:var(--r-pill);overflow-wrap:anywhere;backdrop-filter:blur(4px)}
+.pf-overlay h3{min-width:0;overflow-wrap:anywhere;color:#fff;font-size:1.5rem;display:flex;align-items:center;justify-content:space-between;gap:16px;transform:translateY(14px);transition:transform .5s var(--ease) .1s}
 @media (hover:hover) and (pointer:fine){.pf-card:hover .pf-overlay h3{transform:translateY(0)}}
 .pf-overlay .arr{width:50px;height:50px;border-radius:50%;background:var(--orange);display:grid;place-items:center;color:#1c1205;flex:none}
-.pf-rest{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:24px 28px;display:flex;align-items:center;justify-content:space-between;gap:14px;background:linear-gradient(to top,rgba(19,32,60,.85),transparent);transition:opacity .4s}
+.pf-rest{position:absolute;inset-inline:0;inset-block-end:0;z-index:2;padding:24px 28px;display:flex;align-items:center;justify-content:space-between;gap:14px;background:linear-gradient(to top,rgba(19,32,60,.85),transparent);transition:opacity .4s}
 @media (hover:hover) and (pointer:fine){.pf-card:hover .pf-rest{opacity:0}}
 .pf-rest .pt{color:#fff;font-weight:700;font-size:1.12rem}
 .pf-rest .ct{font-size:.82rem;color:rgba(255,255,255,.7)}
+.pf-rest .pt,.pf-rest .ct{min-width:0;overflow-wrap:anywhere}
 .pf-cta{display:flex;justify-content:center;margin-top:46px}
 .admin-add-card{background:color-mix(in srgb,var(--orange) 7%,var(--white));border:1.5px dashed color-mix(in srgb,var(--orange) 70%,rgba(19,32,60,.22));box-shadow:none;color:var(--navy)}
 @media (hover:hover) and (pointer:fine){.admin-add-card:hover{transform:translateY(-4px);border-color:var(--orange);box-shadow:var(--shadow-sm)}}
-.admin-add-card.c-sq .pf-media{aspect-ratio:1/1}
-.admin-add-card.c-wide .pf-media{aspect-ratio:16/10}
-.admin-add-card.c-full .pf-media{aspect-ratio:21/9}
-.admin-add-card .pf-media{height:100%;display:grid;place-items:center;background:color-mix(in srgb,var(--orange) 9%,transparent)}
+.admin-add-card .pf-media{aspect-ratio:4/3;display:grid;place-items:center;background:color-mix(in srgb,var(--orange) 9%,transparent)}
 .admin-add-inner{width:100%;height:100%;min-height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:28px;text-align:center}
 .admin-add-plus{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--orange);color:#1c1205;font-size:1.8rem;font-weight:800;line-height:1}
 .admin-add-label{font-size:1rem;font-weight:900;color:var(--navy)}
@@ -221,6 +216,9 @@ section{position:relative}
 .filter-btn{padding:10px 20px;border-radius:var(--r-pill);border:1.5px solid var(--line);background:var(--white);color:var(--slate);font-weight:600;font-size:.92rem;cursor:pointer;font-family:inherit;transition:.3s var(--ease)}
 @media (hover:hover) and (pointer:fine){.filter-btn:hover{border-color:var(--navy);color:var(--ink)}}
 .filter-btn.active{background:var(--navy);border-color:var(--navy);color:#fff}
+
+@media(max-width:999px){.pf-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:639px){.pf-grid{grid-template-columns:minmax(0,1fr)}}
 
 /* ===== process ===== */
 .proc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:54px;position:relative}
@@ -773,7 +771,6 @@ section{position:relative}
   .nav-cta .btn{display:none}
 }
 @media(max-width:820px){
-  .pf-card.c-sq,.pf-card.c-wide,.pf-card.c-full,.pf-card.c-third{grid-column:span 12}
   .price-grid{grid-template-columns:1fr;gap:20px}
   .price-card.pop{transform:scale(1)}
   @media (hover:hover) and (pointer:fine){.price-card.pop:hover{transform:translateY(-8px)}}

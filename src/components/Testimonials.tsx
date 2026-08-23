@@ -93,7 +93,7 @@ function TestimonialCard({
 }) {
   return (
     <div className="tst-card">
-      <div className="tst-stars">{ratingStars(item.rating)}</div>
+      {item.rating === null ? null : <div className="tst-stars">{ratingStars(item.rating)}</div>}
       <p className="tst-quote">{item.quote}</p>
       <div className="tst-by">
         {item.avatarUrl ? (
@@ -117,6 +117,8 @@ function chunkTestimonials(items: TestimonialCarouselItem[]) {
   return chunks;
 }
 
-function ratingStars(rating: number | null) {
-  return "★".repeat(Math.max(1, Math.min(5, rating ?? 5)));
+function ratingStars(rating: number) {
+  // Never invent a score: a testimonial with no rating renders no stars at all
+  // rather than defaulting to five.
+  return "★".repeat(Math.max(1, Math.min(5, rating)));
 }

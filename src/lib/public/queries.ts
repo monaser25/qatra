@@ -112,7 +112,7 @@ export type PublishedProject = Pick<
   serviceCategories: ServiceCategory[];
   serviceTitles: Pick<
     ServiceRow,
-    "title_en" | "title_ar" | "category" | "steps_en" | "steps_ar"
+    "id" | "slug" | "title_en" | "title_ar" | "category" | "steps_en" | "steps_ar"
   >[];
   /** Cover image (is_cover=true row) or null if no media. */
   cover: PublishedCover;
@@ -525,7 +525,7 @@ async function withPublishedServiceLinks(
       .order("service_id", { ascending: true }),
     supabase
       .from("services")
-      .select("id,title_en,title_ar,category,steps_en,steps_ar,sort_order")
+      .select("id,slug,title_en,title_ar,category,steps_en,steps_ar,sort_order")
       .eq("state", "published")
       .order("sort_order", { ascending: true })
       .order("created_at", { ascending: false }),
@@ -575,6 +575,8 @@ async function withPublishedServiceLinks(
       ...project,
       serviceCategories: linkedServices.map((service) => service.category),
       serviceTitles: linkedServices.map((service) => ({
+        id: service.id,
+        slug: service.slug,
         title_en: service.title_en,
         title_ar: service.title_ar,
         category: service.category,
