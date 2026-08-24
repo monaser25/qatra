@@ -7,6 +7,8 @@ export type PricingCardContent = Readonly<{
   description: string;
   priceLabel: string;
   period: string;
+  deliveryDays: number | null;
+  revisions: number | null;
   features: string[];
   badge: string;
   featured: boolean;
@@ -33,6 +35,8 @@ export function localizedPricingPackages(
       pricingPackage.price_label_ar,
     ),
     period: pickLocalized(locale, pricingPackage.period_en, pricingPackage.period_ar),
+    deliveryDays: pricingPackage.delivery_days,
+    revisions: pricingPackage.revisions,
     features: pickLocalizedList(
       locale,
       pricingPackage.features_en,

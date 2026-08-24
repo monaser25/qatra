@@ -2,14 +2,37 @@ import { Link } from "@/i18n/navigation";
 import { InlineContentTools } from "@/components/admin-edit/InlineContentTools";
 import type { PricingCardContent } from "@/lib/public/pricing";
 
+export type PricingMetaPresenter = Readonly<{
+  deliveryLabel: string;
+  unlimitedRevisions: string;
+  noRevisions: string;
+  formatDelivery: (days: number) => string;
+  formatRevisions: (count: number) => string;
+}>;
+
+export type PricingCompareLabels = Readonly<{
+  title: string;
+  caption: string;
+  columnFeatures: string;
+  included: string;
+  notIncluded: string;
+}>;
+
 type Props = Readonly<{
   packages: PricingCardContent[];
   ctaLabel: string;
   featureLimit: number | null;
   scopeLabel: string;
+  meta?: PricingMetaPresenter;
 }>;
 
-export function PricingCards({ packages, ctaLabel, featureLimit, scopeLabel }: Props) {
+export function PricingCards({
+  ctaLabel,
+  featureLimit,
+  meta,
+  packages,
+  scopeLabel,
+}: Props) {
   return (
     <div className="price-grid">
       {packages.map((pricingPackage, index) => (
@@ -17,6 +40,7 @@ export function PricingCards({ packages, ctaLabel, featureLimit, scopeLabel }: P
           ctaLabel={ctaLabel}
           featureLimit={featureLimit}
           key={pricingPackage.id}
+          meta={meta}
           pricingPackage={pricingPackage}
           revealClass={`d${Math.min(index + 1, 3)}`}
           scopeLabel={scopeLabel}
@@ -29,12 +53,14 @@ export function PricingCards({ packages, ctaLabel, featureLimit, scopeLabel }: P
 function PricingCard({
   ctaLabel,
   featureLimit,
+  meta,
   pricingPackage,
   revealClass,
   scopeLabel,
 }: Readonly<{
   ctaLabel: string;
   featureLimit: number | null;
+  meta: PricingMetaPresenter | undefined;
   pricingPackage: PricingCardContent;
   revealClass: string;
   scopeLabel: string;
@@ -59,10 +85,20 @@ function PricingCard({
           <span className="per">{pricingPackage.period}</span>
         ) : null}
       </div>
+      {meta ? (
+        <PackageMeta
+          deliveryDays={pricingPackage.deliveryDays}
+          meta={meta}
+          revisions={pricingPackage.revisions}
+        />
+      ) : null}
       <ul className="price-feats">
         {visibleFeatures.map((feature, index) => (
           <li key={`${index}:${feature}`}>
-            <CheckIcon />
+            {/* .price-feats .ck is the circular badge, and .ck svg is what sizes
+                the glyph to 13px - the matrix wants the bare icon, the card
+                wants it wrapped. */}
+            <span className="ck"><CheckIcon /></span>
             {feature}
           </li>
         ))}
@@ -82,13 +118,141 @@ function PricingCard({
   );
 }
 
+function PackageMeta({
+  deliveryDays,
+  meta,
+  revisions,
+}: Readonly<{
+  deliveryDays: number | null;
+  meta: PricingMetaPresenter;
+  revisions: number | null;
+}>) {
+  const revisionText =
+    revisions === null
+      ? meta.unlimitedRevisions
+      : revisions === 0
+        ? meta.noRevisions
+        : meta.formatRevisions(revisions);
+
+  return (
+    <ul className="price-meta">
+      {deliveryDays !== null ? (
+        <li>
+          <span className="mi">
+            <ClockIcon />
+          </span>
+          <span>
+            {meta.deliveryLabel}: {meta.formatDelivery(deliveryDays)}
+          </span>
+        </li>
+      ) : null}
+      <li>
+        <span className="mi">
+          <RefreshIcon />
+        </span>
+        <span>{revisionText}</span>
+      </li>
+    </ul>
+  );
+}
+
+function buildFeatureRows(packages: PricingCardContent[]): string[] {
+  const seen = new Set<string>();
+  const rows: string[] = [];
+  for (const pricingPackage of packages) {
+    for (const feature of pricingPackage.features) {
+      if (!seen.has(feature)) {
+        seen.add(feature);
+        rows.push(feature);
+      }
+    }
+  }
+  return rows;
+}
+
+export function PricingMatrix({
+  labels,
+  packages,
+}: Readonly<{ labels: PricingCompareLabels; packages: PricingCardContent[] }>) {
+  const featureRows = buildFeatureRows(packages);
+
+  return (
+    <div className="price-compare">
+      <h2>{labels.title}</h2>
+      <div
+        aria-label={labels.caption}
+        className="price-matrix-scroll"
+        role="region"
+        tabIndex={0}
+      >
+        <table className="price-matrix">
+          <caption>{labels.caption}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{labels.columnFeatures}</th>
+              {packages.map((pricingPackage) => (
+                <th
+                  className={pricingPackage.featured ? "featured-col" : undefined}
+                  key={pricingPackage.id}
+                  scope="col"
+                >
+                  {pricingPackage.name}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {featureRows.map((feature) => (
+              <tr key={feature}>
+                <th scope="row">{feature}</th>
+                {packages.map((pricingPackage) => {
+                  const included = pricingPackage.features.includes(feature);
+                  return (
+                    <td
+                      className={pricingPackage.featured ? "featured-col" : undefined}
+                      key={pricingPackage.id}
+                    >
+                      <span aria-hidden="true" className={`mk ${included ? "yes" : "no"}`}>
+                        {included ? <CheckIcon /> : "—"}
+                      </span>
+                      <span className="sr-only">
+                        {included ? labels.included : labels.notIncluded}
+                      </span>
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
 function CheckIcon() {
   return (
-    <span className="ck">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
-        <path d="M5 12l5 5L20 7" />
-      </svg>
-    </span>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
+      <path d="M5 12l5 5L20 7" />
+    </svg>
+  );
+}
+
+function ClockIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
+      <circle cx="12" cy="12" r="8.25" />
+      <path d="M12 7.5V12l3 2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function RefreshIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
+      <path d="M20 12a8 8 0 1 1-8-8c2.6 0 4.9 1.2 6.4 3.1" strokeLinecap="round" />
+      <path d="M20 4v4h-4" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   );
 }
 

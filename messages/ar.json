@@ -694,6 +694,18 @@
     },
     "cta": "اطلب عرض سعر",
     "scopeLabel": "نطاق باقة الأسعار",
+    "delivery": "التسليم",
+    "dayCount": "{count, plural, =1 {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}",
+    "revisionsCount": "{count, plural, =1 {تعديل واحد} two {تعديلان} few {# تعديلات} many {# تعديلًا} other {# تعديل}}",
+    "revisionsUnlimited": "تعديلات غير محدودة",
+    "revisionsNone": "لا توجد تعديلات",
+    "compare": {
+      "title": "قارن بين الباقات",
+      "caption": "مقارنة الميزات جنبًا إلى جنب لكل باقة",
+      "columnFeatures": "الميزات",
+      "included": "متضمنة",
+      "notIncluded": "غير متضمنة"
+    },
     "ctaDesc": "تواصل معنا لمناقشة متطلبات مشروعك.",
     "empty": "كل مشروع يُدرس ويُسعَّر على حدة. احكِ لنا عمّا تبنيه وسيصلك عرض سعر ثابت.",
     "faq": {

@@ -298,8 +298,16 @@ section{position:relative}
 .testimonial-cta .btn{margin:18px auto 0}
 
 /* ===== pricing ===== */
-.price-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:50px;align-items:center}
-.price-card{background:var(--white);border:1px solid var(--line);border-radius:var(--r-lg);padding:40px 34px;transition:transform .4s var(--ease),box-shadow .4s var(--ease)}
+/* auto-fit, not a hardcoded 3: the studio now offers four bundles, and a
+   fixed 3-column grid dropped the fourth onto a row of its own with two
+   empty tracks beside it. auto-fit collapses empty tracks, so three
+   packages still lay out as three equal columns. */
+.price-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px;margin-top:50px;align-items:stretch}
+/* Tiers are meant to be read across, so they stretch to a common height and
+   the CTA is pinned to the bottom - otherwise a 3-feature tier and a
+   10-feature tier float at different heights and the row looks ragged. */
+.price-card{display:flex;flex-direction:column;background:var(--white);border:1px solid var(--line);border-radius:var(--r-lg);padding:40px 34px;transition:transform .4s var(--ease),box-shadow .4s var(--ease)}
+.price-card>.btn,.price-card>a:last-child{margin-block-start:auto}
 @media (hover:hover) and (pointer:fine){.price-card:hover{transform:translateY(-8px);box-shadow:var(--shadow)}}
 .price-card.pop{background:var(--orange);color:#3a2807;transform:scale(1.04);box-shadow:0 30px 60px -24px rgba(255,152,35,.7);position:relative;z-index:2}
 @media (hover:hover) and (pointer:fine){.price-card.pop:hover{transform:scale(1.04) translateY(-8px)}}
@@ -326,6 +334,46 @@ section{position:relative}
 @media (hover:hover) and (pointer:fine){.price-card.pop .btn-primary:hover{background:var(--ink)}}
 .price-note{text-align:center;margin-top:30px;font-size:.95rem;color:var(--slate)}
 .price-note a{color:var(--orange-text);font-weight:700}
+
+/* --- Pricing tier meta (delivery / revisions) + comparison matrix --- */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.price-meta{list-style:none;display:flex;flex-direction:column;gap:9px;margin:-6px 0 22px}
+.price-meta li{display:flex;align-items:center;gap:11px;font-size:.88rem;font-weight:600;color:var(--slate)}
+.price-meta .mi{width:26px;height:26px;border-radius:9px;background:var(--orange-soft);color:var(--orange-text);display:grid;place-items:center;flex:none}
+.price-meta .mi svg{width:14px;height:14px}
+.price-card.pop .price-meta li{color:#5a3f0c}
+.price-card.pop .price-meta .mi{background:rgba(28,18,5,.16);color:#1c1205}
+.price-compare{margin-top:72px}
+.price-compare h2{font-size:clamp(1.45rem,2.4vw,1.9rem);text-align:center}
+/* `contain:paint` is load-bearing, not an optimisation. The 11 sticky cells
+   in the first column leak their scrollable overflow past this container and
+   onto the document, so at 360px the whole page gained a horizontal
+   scrollbar (documentElement.scrollWidth 640 vs clientWidth 360) even though
+   overflow-x:auto was already set here. Paint containment stops the leak and
+   the column still sticks. */
+.price-matrix-scroll{margin-top:30px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--white);overflow-x:auto;contain:paint;-webkit-overflow-scrolling:touch;overscroll-behavior-inline:contain}
+.price-matrix-scroll:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+.price-matrix{width:100%;min-width:660px;border-collapse:separate;border-spacing:0}
+.price-matrix caption{padding:20px 22px 4px;font-size:.85rem;color:var(--slate);caption-side:top;text-align:start}
+.price-matrix th,.price-matrix td{padding:14px 16px;font-size:.93rem;line-height:1.45;border-block-end:1px solid var(--line);vertical-align:middle}
+.price-matrix thead th{font-size:.74rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--ink);background:var(--off);border-block-end:2px solid var(--line);white-space:nowrap}
+.price-matrix thead th:first-child{position:sticky;inset-inline-start:0;z-index:2}
+.price-matrix tbody th{font-weight:600;color:var(--ink);text-align:start;position:sticky;inset-inline-start:0;z-index:1;background:var(--white);min-width:190px;max-width:250px;border-inline-end:1px solid var(--line)}
+.price-matrix tbody tr:last-child th,.price-matrix tbody tr:last-child td{border-block-end:none}
+.price-matrix td{text-align:center;min-width:120px}
+.price-matrix .featured-col{background:color-mix(in srgb,var(--orange-soft) 45%,var(--white))}
+.price-matrix thead .featured-col{background:var(--orange-soft);color:var(--orange-text)}
+.price-matrix tbody td.featured-col{color:var(--ink)}
+.price-matrix .mk{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;flex:none}
+.price-matrix .mk.yes{background:var(--orange-soft);color:var(--orange-text)}
+.price-matrix .mk.yes svg{width:13px;height:13px}
+.price-matrix .mk.no{color:var(--slate);font-weight:800;font-size:1rem;line-height:1}
+@media(max-width:700px){
+  .price-compare{margin-top:56px}
+  .price-matrix th,.price-matrix td{padding:12px;font-size:.88rem}
+  .price-matrix tbody th{min-width:150px}
+  .price-matrix td{min-width:104px}
+}
 
 /* ===== forms ===== */
 .contact{background:var(--navy);overflow:hidden}
