@@ -17,6 +17,7 @@ export type ContentField = Readonly<{
     | "checkbox"
     | "datetime"
     | "json"
+    | "lines"
     | "number"
     | "select"
     | "tags"
@@ -157,13 +158,13 @@ const packageFields = [
   field("description_en", "english", "textarea", true, 3),
   field("price_label_en", "english", "text", true),
   field("period_en", "english", "text"),
-  field("features_en", "english", "tags", true),
+  field("features_en", "english", "lines", true, 7),
   field("badge_en", "english", "text"),
   field("name_ar", "arabic", "text"),
   field("description_ar", "arabic", "textarea", false, 3),
   field("price_label_ar", "arabic", "text"),
   field("period_ar", "arabic", "text"),
-  field("features_ar", "arabic", "tags"),
+  field("features_ar", "arabic", "lines", false, 7),
   field("badge_ar", "arabic", "text"),
   selectField("state", "details", "states", true),
   field("sort_order", "details", "number"),

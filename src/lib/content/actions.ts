@@ -577,8 +577,8 @@ function packagePayload(
     price_label_ar: nullableText(formData, "price_label_ar"),
     period_en: nullableText(formData, "period_en"),
     period_ar: nullableText(formData, "period_ar"),
-    features_en: requiredTags(formData, "features_en", fieldErrors),
-    features_ar: tagsField(formData, "features_ar"),
+    features_en: requiredLines(formData, "features_en", fieldErrors),
+    features_ar: linesField(formData, "features_ar"),
     badge_en: nullableText(formData, "badge_en"),
     badge_ar: nullableText(formData, "badge_ar"),
     cta_url: ctaUrlField(formData, fieldErrors),
@@ -1167,21 +1167,33 @@ function tagsField(formData: FormData, name: string) {
     .filter(Boolean);
 }
 
+// Package features are whole sentences, several of which contain commas
+// ("Primary logo, variants, app icon and favicon"). Splitting those on "," the
+// way tagsField does would silently shatter one feature into three every time
+// an admin opened the package and pressed Save, so features are one per line.
+function linesField(formData: FormData, name: string) {
+  return textField(formData, name)
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+}
+
+function requiredLines(
+  formData: FormData,
+  name: string,
+  fieldErrors: FieldErrors,
+) {
+  const lines = linesField(formData, name);
+  if (lines.length === 0) fieldErrors[name] = "required";
+  return lines;
+}
+
 function selectedIds(formData: FormData, name: string) {
   return formData
     .getAll(name)
     .filter((id): id is string => typeof id === "string" && id.length > 0);
 }
 
-function requiredTags(
-  formData: FormData,
-  name: string,
-  fieldErrors: FieldErrors,
-) {
-  const tags = tagsField(formData, name);
-  if (tags.length === 0) fieldErrors[name] = "required";
-  return tags;
-}
 
 function ctaUrlField(formData: FormData, fieldErrors: FieldErrors) {
   const ctaUrl = requiredText(formData, "cta_url", fieldErrors);

@@ -298,7 +298,10 @@ function FieldControl({
     fieldConfig.type === "url" ||
     fieldConfig.name.startsWith("theme_");
   const fieldDirection = isLtrField ? "ltr" : isArabicField ? "rtl" : locale === "ar" ? "rtl" : "ltr";
-  const isFullWidth = fieldConfig.type === "textarea" || fieldConfig.type === "json";
+  const isFullWidth =
+    fieldConfig.type === "textarea"
+    || fieldConfig.type === "json"
+    || fieldConfig.type === "lines";
 
   return (
     <div className={`admin-field${isFullWidth ? " admin-field-full" : ""}`} dir={fieldDirection}>
@@ -353,7 +356,7 @@ function renderFieldInput({
   t: Translator;
   values: FormRecord;
 }>) {
-  if (fieldConfig.type === "textarea" || fieldConfig.type === "json") {
+  if (fieldConfig.type === "textarea" || fieldConfig.type === "json" || fieldConfig.type === "lines") {
     return (
       <textarea
         defaultValue={fieldValue(values, fieldConfig)}
@@ -641,6 +644,10 @@ function fieldValue(values: FormRecord, fieldConfig: ContentField) {
   if (fieldConfig.type === "datetime") return datetimeLocalValue(storedValue);
   if (fieldConfig.type === "tags" && Array.isArray(storedValue)) {
     return storedValue.join(", ");
+  }
+  // One item per line - see linesField in src/lib/content/actions.ts.
+  if (fieldConfig.type === "lines" && Array.isArray(storedValue)) {
+    return storedValue.join("\n");
   }
   if (fieldConfig.type === "json" && typeof storedValue !== "string") {
     return JSON.stringify(storedValue, null, 2);
