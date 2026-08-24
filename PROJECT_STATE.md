@@ -2,7 +2,7 @@
 
 > **This file is the shared source of truth between the two orchestrators working this repo: Claude Code and OpenCode.**
 > Whoever is driving MUST keep this file current (state, PRs, migrations, next steps) so the other can resume cold.
-> Last updated: **2026-08-21** · main = **`078c419`** · deploy branch = **`opencode/qatra-rebrand-wip`** · hosted Supabase migrations last verified = **21**.
+> Last updated: **2026-08-24** · main = **`64c50cd`** · deploy branch = **`main`** · hosted Supabase migrations last verified = **22**.
 
 ---
 
@@ -12,7 +12,7 @@
 - **Git root = `web/`** (the parent folder is NOT a git repo). All commands/paths below are relative to `web/`.
 - **GitHub:** `monaser25/qatra` (private, renamed from `sanadproduction` 2026-07-31 — old URLs redirect), authed via `gh` (account `monaser25`).
 - **LIVE:** <https://qatra-ten.vercel.app> — Vercel project `qatra` (team `mohamed-nasers-projects`, id `prj_RNhfdtPU3IWtDiRr1goJTpm7kLvg`). Root dir = repo root; 4 env vars set (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `NEXT_PUBLIC_SITE_URL`).
-  - ⚠️ **Production currently deploys from `opencode/qatra-rebrand-wip`, NOT `main`** — that branch carries the Qatra rebrand + packages/collections/stories/AI-intake work that never went through a PR. `main` has the inline-editing PRs (#15/#16/#17). **These two lines still need reconciling into one branch.**
+  - ✅ **RESOLVED (2026-08-24): production deploys from `main` again.** The two lines were reconciled around PR #18; every production deploy since then carries `githubCommitRef: main`, most recently `64c50cd` (PR #23). `opencode/qatra-rebrand-wip` is historical — do not deploy from it.
   - ⚠️ **Free-tier Supabase auto-pauses after ~7 days idle** → the Vercel build then fails with `getaddrinfo ENOTFOUND …supabase.co` (SSG can't reach the DB). Fix = restore the project in the Supabase dashboard, then redeploy. Upgrading to Pro removes this.
   - **TODO (human, dashboard-only):** Supabase → Authentication → URL Configuration → set Site URL + Redirect URLs to `https://qatra-ten.vercel.app/**`, otherwise password-reset/email links point at `localhost`.
 
@@ -33,7 +33,7 @@
 
 ## 4. Where we are NOW (2026-07-31)
 - **`main` = `078c419`** (PR #17 merge). PRs #16 + #17 were merged 2026-07-31.
-- **Deploy branch = `opencode/qatra-rebrand-wip`** — the former uncommitted Qatra working tree, snapshotted to a branch and pushed. **This is what production serves**, and it has diverged from `main` (see §1). Reconciling the two is the top open task.
+- **Deploy branch = `main`.** Feature branch → PR → merge to `main` → Vercel deploys production. `opencode/qatra-rebrand-wip` is historical and is no longer served (reconciled around PR #18).
 - ✅ **Correction (verified 2026-07-31):** the three migrations below (`service_packages`, `qatra_dynamic_content`, `project_collections`) **ARE applied** to the hosted DB — `service_packages` and `project_collections` both exist and respond over REST. Earlier notes in this file said "not applied"; that is outdated. Do **not** re-apply them.
 - **Hosted Supabase** (`rxdfrzzebbetsnzbdsvi`): **21 migrations** applied (`20260628120001`–`20260705120000`). MCP access and the hosted ledger were verified on 2026-07-17.
 - **Buckets:** `project-media` (PUBLIC), `inquiry-files` (PRIVATE).
