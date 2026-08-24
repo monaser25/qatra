@@ -296,18 +296,52 @@ function assignRelatedProjects(
   const assignments = new Map<string, PublishedProject>();
   const usedProjectIds = new Set<string>();
 
-  for (const service of services) {
-    const matchingProjects = projects.filter((project) =>
-      project.serviceCategories.includes(service.category),
-    );
+  const assignFirstAvailable = (
+    service: PublishedService,
+    matchingProjects: PublishedProject[],
+    allowReuse = true,
+  ) => {
     const project = matchingProjects.find((candidate) =>
       !usedProjectIds.has(candidate.id),
-    ) ?? matchingProjects[0];
+    ) ?? (allowReuse ? matchingProjects[0] : undefined);
 
-    if (!project) continue;
+    if (!project) return;
 
     assignments.set(service.id, project);
     usedProjectIds.add(project.id);
+  };
+
+  // Prefer the actual project_services relationship over a shared category.
+  // Services are served scarcest-first: a service with a single linked project
+  // must claim it before a service with five candidates takes it, otherwise the
+  // same showcase ends up repeated down the page (Visual Identity has only
+  // Global Women Forum, while Websites Full Stack can pick from five).
+  const linkedProjectsByService = new Map(
+    services.map((service) => [
+      service.id,
+      projects.filter((project) =>
+        project.serviceTitles.some((linkedService) => linkedService.id === service.id),
+      ),
+    ]),
+  );
+  const scarcestFirst = [...services]
+    .filter((service) => (linkedProjectsByService.get(service.id) ?? []).length > 0)
+    .sort((first, second) =>
+      (linkedProjectsByService.get(first.id)?.length ?? 0)
+      - (linkedProjectsByService.get(second.id)?.length ?? 0));
+
+  for (const service of scarcestFirst) {
+    assignFirstAvailable(service, linkedProjectsByService.get(service.id) ?? []);
+  }
+
+  // Only use an unused category match to avoid cross-service showcase reuse.
+  for (const service of services) {
+    if (assignments.has(service.id)) continue;
+
+    const matchingProjects = projects.filter((project) =>
+      project.serviceCategories.includes(service.category),
+    );
+    assignFirstAvailable(service, matchingProjects, false);
   }
 
   return assignments;

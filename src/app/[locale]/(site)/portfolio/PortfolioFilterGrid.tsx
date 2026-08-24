@@ -61,13 +61,7 @@ export default function PortfolioFilterGrid({
 }
 
 function ProjectCard({ project }: { project: PortfolioProjectCard }) {
-  const aspectRatio = project.className.includes("c-full")
-    ? "21/9"
-    : project.className.includes("c-wide")
-      ? "16/10"
-      : project.className.includes("c-sq")
-        ? "1/1"
-        : "4/3";
+  const aspectRatio = "4/3";
   return (
     <>
       <div className="pf-media">

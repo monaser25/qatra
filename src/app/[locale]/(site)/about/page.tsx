@@ -4,6 +4,7 @@ import { Link } from "@/i18n/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Editable, EditableGroup, type EditableField } from "@/components/admin-edit/Editable";
 import { safeCounter } from "@/lib/public/counters";
+import { getPublishedProjects } from "@/lib/public/queries";
 import { getPublicMarketing } from "@/lib/public/settings";
 import { updateAboutInline } from "@/lib/settings/actions";
 import "./about.css";
@@ -38,12 +39,13 @@ export default async function AboutPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const [t, tAdmin, tEn, tAr, marketing] = await Promise.all([
+  const [t, tAdmin, tEn, tAr, marketing, publishedProjects] = await Promise.all([
     getTranslations("About"),
     getTranslations("Admin.inlineEdit"),
     getTranslations({ locale: "en", namespace: "About" }),
     getTranslations({ locale: "ar", namespace: "About" }),
     getPublicMarketing(),
+    getPublishedProjects(),
   ]);
   const about = marketing.about;
   const localizedAboutText = (key: string, fallback: string) =>
@@ -64,11 +66,41 @@ export default async function AboutPage({
   const storyP2 = localizedAboutText("story_p2", t("story.p2"));
   const teamTitle = about[`team_title_${locale}`];
   const teamVisible = about.team_visible === "true";
+  // Every counter here is derived from what is actually published, never invented.
+  // The previous fallbacks claimed 120+ projects, 60+ brands, 8+ years and 98%
+  // retention for a studio with seven published projects - numbers a prospective
+  // client can check and disprove in one click on /portfolio.
+  const industriesShipped = new Set(
+    publishedProjects
+      .map((project) => project.industry_en?.trim().toLocaleLowerCase())
+      .filter((industry): industry is string => Boolean(industry)),
+  ).size;
+  // Team size, countries served and an average client rating are facts only the
+  // studio can supply; there is no row for them yet. Render each one only when it
+  // has been configured rather than falling back to an invented figure.
+  const storyStats = [
+    { field: "team_size", value: about.team_size, label: t("story.stats.team") },
+    { field: "countries", value: about.countries, label: t("story.stats.countries") },
+    { field: "rating", value: about.rating, label: t("story.stats.rating") },
+  ].filter((stat): stat is { field: string; value: string; label: string } => Boolean(stat.value?.trim()));
+
   const aboutCounters = [
-    { ...safeCounter(about.projects, "+", "120", "+"), label: t("stats.projects"), field: "projects" },
-    { ...safeCounter(about.brands, "+", "60", "+"), label: t("stats.brands"), field: "brands" },
-    { ...safeCounter(about.years, "+", "8", "+"), label: t("stats.years"), field: "years" },
-    { ...safeCounter(about.retention, "%", "98", "%"), label: t("stats.retention"), field: "retention" },
+    {
+      ...safeCounter(about.projects, "", String(publishedProjects.length), ""),
+      label: t("stats.projects"),
+      field: "projects",
+    },
+    {
+      ...safeCounter(about.industries, "", String(industriesShipped), ""),
+      label: t("stats.industries"),
+      field: "industries",
+    },
+    {
+      // Bilingual EN/AR with a real RTL layout ships in every build, not as an add-on.
+      ...safeCounter(about.languages, "", "2", ""),
+      label: t("stats.languages"),
+      field: "languages",
+    },
   ] as const;
   const teamMembers = teamMemberKeys.map((memberKey, index) => {
     const fieldPrefix = `member_${index + 1}`;
@@ -152,11 +184,13 @@ export default async function AboutPage({
             <h2>{storyTitle}</h2>
             <p>{storyP1 || t.rich("story.p1", { accent: (chunks) => <em>{chunks}</em> })}</p>
             <p>{storyP2}</p>
-            <div className="about-stats">
-              <div className="as"><b>{about.team_size || "12"}</b><span>{t("story.stats.team")}</span></div>
-              <div className="as"><b>{about.countries || "14"}</b><span>{t("story.stats.countries")}</span></div>
-              <div className="as"><b>{about.rating || "4.9"}</b><span>{t("story.stats.rating")}</span></div>
-            </div>
+            {storyStats.length ? (
+              <div className="about-stats">
+                {storyStats.map((stat) => (
+                  <div className="as" key={stat.field}><b>{stat.value}</b><span>{stat.label}</span></div>
+                ))}
+              </div>
+            ) : null}
           </div>}
           />
           <div className="reveal d2">

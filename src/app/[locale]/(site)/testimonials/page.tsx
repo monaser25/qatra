@@ -51,7 +51,12 @@ export default async function TestimonialsPage({
   const metrics = [
     { value: publishedTestimonials.length.toString(), suffix: "", label: t("stats.dynamic.reviews") },
     { value: companies.length.toString(), suffix: "", label: t("stats.dynamic.companies") },
-    { value: averageRating.toFixed(1), suffix: "/5", label: t("stats.dynamic.rating") },
+    // Clients are not asked for a star rating, so `rating` is usually null. Showing
+    // the average anyway published a literal "0.0/5" on the page - drop the stat
+    // entirely unless at least one testimonial actually carries a rating.
+    ...(ratings.length
+      ? [{ value: averageRating.toFixed(1), suffix: "/5", label: t("stats.dynamic.rating") }]
+      : []),
     { value: publishedTestimonials.filter((testimonial) => testimonial.featured).length.toString(), suffix: "", label: t("stats.dynamic.featured") },
   ];
 

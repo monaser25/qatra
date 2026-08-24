@@ -40,14 +40,6 @@ const orangeUnderline = (chunks: ReactNode) => (
   <span className="uline or">{chunks}</span>
 );
 
-const featuredProjectSlots = [
-  { slotClass: "c-sq", aspectRatio: "1/1", dark: false, reveal: "d1" },
-  { slotClass: "c-wide", aspectRatio: "16/10", dark: false, reveal: "d2" },
-  { slotClass: "c-full", aspectRatio: "21/9", dark: true, reveal: "d1" },
-] as const;
-
-type FeaturedProjectSlot = (typeof featuredProjectSlots)[number];
-
 export async function generateMetadata(
   { params }: { params: Promise<{ locale: string }> },
 ): Promise<Metadata> {
@@ -69,7 +61,8 @@ export default async function Home({
   setRequestLocale(locale);
   const t = await getTranslations("Home");
   const tAdmin = await getTranslations("Admin.inlineEdit");
-  const featuredProjects = (await getPublishedProjects()).slice(0, 3);
+  const publishedProjects = await getPublishedProjects();
+  const featuredProjects = publishedProjects.slice(0, 3);
   const clientStories = await getPublishedCollections();
   const featuredServices = (await getPublishedServices()).slice(0, 4);
   const pricingPackages = localizedPricingPackages(
@@ -131,19 +124,26 @@ export default async function Home({
     ? marketing.marquee.map((m) => m.ar).join("\n")
     : i18nMarqueeItems.join("\n");
 
-  // ── Stats section (4 counters) ────────────────────────────────────────────
-  const statDefaults = [
-    { value: "120", suffix: "+", labelKey: "stats.projects" as const },
-    { value: "60",  suffix: "+", labelKey: "stats.brands"   as const },
-    { value: "8",   suffix: "+", labelKey: "stats.years"    as const },
-    { value: "98",  suffix: "%", labelKey: "stats.retention" as const },
-  ];
+  // ── Hero meta counters ────────────────────────────────────────────────────
+  // Derived from what is actually published. These previously shipped as
+  // hardcoded "120+ projects / 60+ brands / 8+ years / 98% retention" for a
+  // studio with seven published projects - claims a visitor can disprove by
+  // opening /portfolio. An admin can still override each counter.
+  //
+  // The homepage used to render this row AND a second stats band further down
+  // saying the same things ("7 Projects shipped" / "7 Projects Delivered").
+  // The band was removed; /about still carries its own, with its own copy.
+  const shippingSince = publishedProjects
+    .map((project) => project.year)
+    .filter((year): year is number => typeof year === "number" && year > 0)
+    .reduce((earliest, year) => Math.min(earliest, year), new Date().getFullYear());
+
 
   // ── Hero meta (3 items, not animated) ────────────────────────────────────
   const heroMetaDefaults = [
-    { value: "120", suffix: "+",              labelKey: "hero.meta.projects"  as const },
-    { value: "98",  suffix: "%",              labelKey: "hero.meta.retention" as const },
-    { value: "8",   suffix: ` ${t("hero.meta.yearsSuffix")}`, labelKey: "hero.meta.craft" as const },
+    { value: String(publishedProjects.length), suffix: "", labelKey: "hero.meta.projects"  as const },
+    { value: "2",                              suffix: "", labelKey: "hero.meta.languages" as const },
+    { value: String(shippingSince),            suffix: "", labelKey: "hero.meta.since"     as const },
   ];
 
   const heroBadge = marketing.hero[`badge_${locale}` as "badge_en" | "badge_ar"] ?? t("hero.availability");
@@ -215,8 +215,8 @@ export default async function Home({
           <div className="hero-visual reveal d2">
             <div className="blob b1"></div>
             <div className="blob b2"></div>
-            <span className="shape-dot" style={{ top: "6%", left: "18%" }}></span>
-            <span className="shape-dot" style={{ bottom: "10%", right: "24%", background: "#fff" }}></span>
+            <span className="shape-dot" style={{ insetBlockStart: "6%", insetInlineStart: "18%" }}></span>
+            <span className="shape-dot" style={{ insetBlockEnd: "10%", insetInlineEnd: "24%", background: "#fff" }}></span>
             <div className="hv-card hv-1">
               <span className="pi" style={{ background: "var(--navy)" }}>
                 <svg viewBox="0 0 24 24" width="18" fill="none" stroke="#fff" strokeWidth="2">
@@ -346,41 +346,6 @@ export default async function Home({
         </div>
       </section>
 
-      {/* ===== STATS ===== */}
-      <section className="stats pad" data-screen-label="Stats">
-        <div className="wrap">
-          <div className="stats-grid">
-            {statDefaults.map((def, i) => {
-              const s   = marketing.stats.stats[i];
-              const counter = safeCounter(s?.value, s?.suffix, def.value, def.suffix);
-              const val = counter.value;
-              const suf = counter.suffix;
-              const lbl = (locale === "ar" ? s?.label_ar : s?.label_en) || t(def.labelKey);
-              return (
-                <Editable
-                  key={i}
-                  capability="settings"
-                  label={lbl}
-                  fields={[
-                    { name: "value",    label: tAdmin("stat.value"),   value: val,              dir: "ltr" },
-                    { name: "suffix",   label: tAdmin("stat.suffix"),  value: suf,              dir: "ltr" },
-                    { name: "label_en", label: tAdmin("stat.labelEn"), value: s?.label_en ?? "", dir: "ltr" },
-                    { name: "label_ar", label: tAdmin("stat.labelAr"), value: s?.label_ar ?? "", dir: "rtl" },
-                  ]}
-                  onSave={saveHomeStat.bind(null, "stats", i)}
-                  render={
-                    <div className={`stat reveal d${i + 1}`}>
-                      <div className="num" data-count={val} data-suffix={suf}>{val}{suf}</div>
-                      <div className="lbl">{lbl}</div>
-                    </div>
-                  }
-                />
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
       {/* ===== PORTFOLIO ===== */}
       <section className="pad bg-white" id="work" data-screen-label="Featured Work">
         <div className="wrap">
@@ -403,14 +368,13 @@ export default async function Home({
                 key={project.id}
                 locale={locale}
                 project={project}
-                slot={featuredProjectSlots[index]}
+                reveal={`d${index + 1}`}
               />
             ))}
-            {featuredProjectSlots.slice(featuredProjects.length).map((slot) => (
+            {Array.from({ length: 3 - featuredProjects.length }, (_, index) => (
               <AddProjectSlot
-                key={slot.slotClass}
-                slot={slot.slotClass}
-                reveal={slot.reveal}
+                key={`add-project-${index}`}
+                reveal={`d${featuredProjects.length + index + 1}`}
               />
             ))}
           </div>
@@ -683,11 +647,11 @@ function ServiceGlyph({ category }: Readonly<{ category: PublishedService["categ
 function FeaturedProjectCard({
   locale,
   project,
-  slot,
+  reveal,
 }: {
   locale: string;
   project: PublishedProject;
-  slot: FeaturedProjectSlot;
+  reveal: string;
 }) {
   const title = pickLocalized(locale, project.title_en, project.title_ar);
   const category =
@@ -704,7 +668,7 @@ function FeaturedProjectCard({
     : "";
 
   return (
-    <Link href={`/work/${project.slug}`} className={`pf-card ${slot.slotClass} reveal ${slot.reveal}`}>
+    <Link href={`/work/${project.slug}`} className={`pf-card reveal ${reveal}`}>
       <div className="pf-media">
         {project.cover ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -715,16 +679,13 @@ function FeaturedProjectCard({
               width: "100%",
               height: "100%",
               objectFit: "cover",
-              aspectRatio: slot.aspectRatio,
+              aspectRatio: "4/3",
               display: "block",
             }}
             loading="lazy"
           />
         ) : (
-          <div
-            className={`ph${slot.dark ? " dark-ph" : ""}`}
-            style={{ aspectRatio: slot.aspectRatio }}
-          >
+          <div className="ph" style={{ aspectRatio: "4/3" }}>
             <div className="ph-label">
               <b>{title}</b>
             </div>
