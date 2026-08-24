@@ -215,8 +215,8 @@ export default async function Home({
           <div className="hero-visual reveal d2">
             <div className="blob b1"></div>
             <div className="blob b2"></div>
-            <span className="shape-dot" style={{ top: "6%", left: "18%" }}></span>
-            <span className="shape-dot" style={{ bottom: "10%", right: "24%", background: "#fff" }}></span>
+            <span className="shape-dot" style={{ insetBlockStart: "6%", insetInlineStart: "18%" }}></span>
+            <span className="shape-dot" style={{ insetBlockEnd: "10%", insetInlineEnd: "24%", background: "#fff" }}></span>
             <div className="hv-card hv-1">
               <span className="pi" style={{ background: "var(--navy)" }}>
                 <svg viewBox="0 0 24 24" width="18" fill="none" stroke="#fff" strokeWidth="2">

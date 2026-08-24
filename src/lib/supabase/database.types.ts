@@ -827,6 +827,7 @@ export type Database = {
           badge_en: string | null
           created_at: string
           cta_url: string
+          delivery_days: number | null
           description_ar: string | null
           description_en: string
           featured: boolean
@@ -839,6 +840,7 @@ export type Database = {
           period_en: string | null
           price_label_ar: string | null
           price_label_en: string
+          revisions: number | null
           sort_order: number
           state: Database["public"]["Enums"]["publish_state"]
           updated_at: string
@@ -848,6 +850,7 @@ export type Database = {
           badge_en?: string | null
           created_at?: string
           cta_url?: string
+          delivery_days?: number | null
           description_ar?: string | null
           description_en: string
           featured?: boolean
@@ -860,6 +863,7 @@ export type Database = {
           period_en?: string | null
           price_label_ar?: string | null
           price_label_en: string
+          revisions?: number | null
           sort_order?: number
           state?: Database["public"]["Enums"]["publish_state"]
           updated_at?: string
@@ -869,6 +873,7 @@ export type Database = {
           badge_en?: string | null
           created_at?: string
           cta_url?: string
+          delivery_days?: number | null
           description_ar?: string | null
           description_en?: string
           featured?: boolean
@@ -881,6 +886,7 @@ export type Database = {
           period_en?: string | null
           price_label_ar?: string | null
           price_label_en?: string
+          revisions?: number | null
           sort_order?: number
           state?: Database["public"]["Enums"]["publish_state"]
           updated_at?: string
