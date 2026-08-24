@@ -124,27 +124,20 @@ export default async function Home({
     ? marketing.marquee.map((m) => m.ar).join("\n")
     : i18nMarqueeItems.join("\n");
 
-  // ── Stats section ─────────────────────────────────────────────────────────
+  // ── Hero meta counters ────────────────────────────────────────────────────
   // Derived from what is actually published. These previously shipped as
   // hardcoded "120+ projects / 60+ brands / 8+ years / 98% retention" for a
   // studio with seven published projects - claims a visitor can disprove by
   // opening /portfolio. An admin can still override each counter.
-  const industriesShipped = new Set(
-    publishedProjects
-      .map((project) => project.industry_en?.trim().toLocaleLowerCase())
-      .filter((industry): industry is string => Boolean(industry)),
-  ).size;
+  //
+  // The homepage used to render this row AND a second stats band further down
+  // saying the same things ("7 Projects shipped" / "7 Projects Delivered").
+  // The band was removed; /about still carries its own, with its own copy.
   const shippingSince = publishedProjects
     .map((project) => project.year)
     .filter((year): year is number => typeof year === "number" && year > 0)
     .reduce((earliest, year) => Math.min(earliest, year), new Date().getFullYear());
 
-  const statDefaults = [
-    { value: String(publishedProjects.length), suffix: "", labelKey: "stats.projects" as const },
-    { value: String(industriesShipped),        suffix: "", labelKey: "stats.industries" as const },
-    // Bilingual EN/AR with a real RTL layout ships in every build, not as an add-on.
-    { value: "2",                              suffix: "", labelKey: "stats.languages" as const },
-  ];
 
   // ── Hero meta (3 items, not animated) ────────────────────────────────────
   const heroMetaDefaults = [
@@ -350,41 +343,6 @@ export default async function Home({
               ))}
             </div>
           ) : null}
-        </div>
-      </section>
-
-      {/* ===== STATS ===== */}
-      <section className="stats pad" data-screen-label="Stats">
-        <div className="wrap">
-          <div className="stats-grid">
-            {statDefaults.map((def, i) => {
-              const s   = marketing.stats.stats[i];
-              const counter = safeCounter(s?.value, s?.suffix, def.value, def.suffix);
-              const val = counter.value;
-              const suf = counter.suffix;
-              const lbl = (locale === "ar" ? s?.label_ar : s?.label_en) || t(def.labelKey);
-              return (
-                <Editable
-                  key={i}
-                  capability="settings"
-                  label={lbl}
-                  fields={[
-                    { name: "value",    label: tAdmin("stat.value"),   value: val,              dir: "ltr" },
-                    { name: "suffix",   label: tAdmin("stat.suffix"),  value: suf,              dir: "ltr" },
-                    { name: "label_en", label: tAdmin("stat.labelEn"), value: s?.label_en ?? "", dir: "ltr" },
-                    { name: "label_ar", label: tAdmin("stat.labelAr"), value: s?.label_ar ?? "", dir: "rtl" },
-                  ]}
-                  onSave={saveHomeStat.bind(null, "stats", i)}
-                  render={
-                    <div className={`stat reveal d${i + 1}`}>
-                      <div className="num" data-count={val} data-suffix={suf}>{val}{suf}</div>
-                      <div className="lbl">{lbl}</div>
-                    </div>
-                  }
-                />
-              );
-            })}
-          </div>
         </div>
       </section>
 

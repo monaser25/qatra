@@ -7,7 +7,10 @@ import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { BrandLogo } from "./BrandLogo";
 import DashboardNavLink from "./DashboardNavLink";
 
-export function SiteNav() {
+/** Which optional sections have published content, computed once in the site layout. */
+export type NavSections = Readonly<{ blog: boolean; pricing: boolean; stories: boolean }>;
+
+export function SiteNav({ sections }: { sections: NavSections }) {
   const locale = useLocale();
   const pathname = usePathname();
   const router = useRouter();
@@ -88,16 +91,27 @@ export function SiteNav() {
                   {t("links.process")}
                 </Link>
               </li>
-              <li>
-                <Link href="/pricing" className={pathname === "/pricing" ? "active" : ""}>
-                  {t("links.pricing")}
-                </Link>
-              </li>
-              <li>
-                <Link href="/blog" className={pathname === "/blog" ? "active" : ""}>
-                  {t("links.blog")}
-                </Link>
-              </li>
+              {sections.stories ? (
+                <li>
+                  <Link href="/stories" className={pathname === "/stories" ? "active" : ""}>
+                    {t("links.stories")}
+                  </Link>
+                </li>
+              ) : null}
+              {sections.pricing ? (
+                <li>
+                  <Link href="/pricing" className={pathname === "/pricing" ? "active" : ""}>
+                    {t("links.pricing")}
+                  </Link>
+                </li>
+              ) : null}
+              {sections.blog ? (
+                <li>
+                  <Link href="/blog" className={pathname === "/blog" ? "active" : ""}>
+                    {t("links.blog")}
+                  </Link>
+                </li>
+              ) : null}
             </ul>
           </nav>
           <div className="nav-cta">
@@ -146,8 +160,9 @@ export function SiteNav() {
         <Link href="/portfolio" onClick={closeDrawer}>{t("links.work")}</Link>
         <Link href="/about" onClick={closeDrawer}>{t("links.about")}</Link>
         <Link href="/process" onClick={closeDrawer}>{t("links.process")}</Link>
-        <Link href="/pricing" onClick={closeDrawer}>{t("links.pricing")}</Link>
-        <Link href="/blog" onClick={closeDrawer}>{t("links.blog")}</Link>
+        {sections.stories ? <Link href="/stories" onClick={closeDrawer}>{t("links.stories")}</Link> : null}
+        {sections.pricing ? <Link href="/pricing" onClick={closeDrawer}>{t("links.pricing")}</Link> : null}
+        {sections.blog ? <Link href="/blog" onClick={closeDrawer}>{t("links.blog")}</Link> : null}
         <Link href="/faq" onClick={closeDrawer}>{t("links.faq")}</Link>
         <Link href="/contact" onClick={closeDrawer}>{t("links.contact")}</Link>
         <DashboardNavLink />

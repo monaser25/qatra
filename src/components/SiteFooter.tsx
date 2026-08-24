@@ -3,12 +3,14 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { PublicContact } from "@/lib/public/settings";
 import { BrandLogo } from "./BrandLogo";
+import type { NavSections } from "./SiteNav";
 
 type SiteFooterProps = {
   contact?: PublicContact;
+  sections: NavSections;
 };
 
-export function SiteFooter({ contact }: SiteFooterProps) {
+export function SiteFooter({ contact, sections }: SiteFooterProps) {
   const t = useTranslations("Footer");
 
   const hasSocialSettings = contact && (
@@ -88,7 +90,8 @@ export function SiteFooter({ contact }: SiteFooterProps) {
               <li><Link href="/portfolio">{t("links.ourWork")}</Link></li>
               <li><Link href="/process">{t("links.process")}</Link></li>
               <li><Link href="/testimonials">{t("links.testimonials")}</Link></li>
-              <li><Link href="/blog">{t("links.blog")}</Link></li>
+              {sections.stories ? <li><Link href="/stories">{t("links.stories")}</Link></li> : null}
+              {sections.blog ? <li><Link href="/blog">{t("links.blog")}</Link></li> : null}
             </ul>
           </div>
           <div className="foot-col">
@@ -105,7 +108,7 @@ export function SiteFooter({ contact }: SiteFooterProps) {
             <h4>{t("columns.company")}</h4>
             <ul>
               <li><Link href="/contact">{t("links.bookCall")}</Link></li>
-              <li><Link href="/pricing">{t("links.pricing")}</Link></li>
+              {sections.pricing ? <li><Link href="/pricing">{t("links.pricing")}</Link></li> : null}
               <li><Link href="/faq">{t("links.faq")}</Link></li>
               <li><Link href="/privacy">{t("links.privacy")}</Link></li>
               <li><Link href="/terms">{t("links.terms")}</Link></li>
