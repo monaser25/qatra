@@ -4,6 +4,7 @@
     "brandName": "Qatra",
     "brandTagline": "وكالة إبداعية",
     "links": {
+      "home": "الرئيسية",
       "services": "الخدمات",
       "work": "الأعمال",
       "about": "من نحن",

@@ -495,39 +495,39 @@ export default async function Home({
         </div>
       </section>
 
-      {/* ===== PRICING PREVIEW ===== */}
-      <section className="pad bg-off" data-screen-label="Pricing">
-        <div className="wrap">
-          <InlineContentTools entity="packages" />
-          <div className="sec-head center reveal">
-            <span className="eyebrow">{t("pricing.eyebrow")}</span>
-            <h2>
-              {t.rich("pricing.title", {
-                accent: orangeItalic,
-              })}
-            </h2>
-          </div>
-          {pricingPackages.length > 0 ? (
+      {/* ===== PRICING PREVIEW =====
+          Only rendered once a package is actually published. The empty branch
+          spent 503px of mobile scroll announcing that the studio has not
+          finished pricing itself yet, and repeated the same "request a custom
+          quote" link twice - once in .content-empty and again in .price-note
+          directly below it. The nav hides its Pricing link on exactly this
+          condition, so the homepage now agrees with it. /pricing keeps its own
+          empty state and its InlineContentTools, so packages stay manageable. */}
+      {pricingPackages.length > 0 ? (
+        <section className="pad bg-off" data-screen-label="Pricing">
+          <div className="wrap">
+            <InlineContentTools entity="packages" />
+            <div className="sec-head center reveal">
+              <span className="eyebrow">{t("pricing.eyebrow")}</span>
+              <h2>
+                {t.rich("pricing.title", {
+                  accent: orangeItalic,
+                })}
+              </h2>
+            </div>
             <PricingCards
               ctaLabel={t("pricing.viewPlan")}
               featureLimit={3}
               packages={pricingPackages}
               scopeLabel={t("pricing.scopeLabel")}
             />
-          ) : (
-            <div className="content-empty reveal">
-              <p>{t("pricing.empty")}</p>
-              <Link className="btn btn-ghost btn-sm" href="/contact">
-                {t("pricing.custom.link")}
-              </Link>
-            </div>
-          )}
-          <p className="price-note reveal">
-            {t("pricing.custom.prefix")}{" "}
-            <Link href="/contact">{t("pricing.custom.link")}</Link>
-          </p>
-        </div>
-      </section>
+            <p className="price-note reveal">
+              {t("pricing.custom.prefix")}{" "}
+              <Link href="/contact">{t("pricing.custom.link")}</Link>
+            </p>
+          </div>
+        </section>
+      ) : null}
 
       {/* ===== FINAL CTA ===== */}
       <section className="contact pad" data-screen-label="CTA">

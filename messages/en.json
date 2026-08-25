@@ -4,6 +4,7 @@
     "brandName": "Qatra",
     "brandTagline": "Creative Agency",
     "links": {
+      "home": "Home",
       "services": "Services",
       "work": "Work",
       "about": "About",
