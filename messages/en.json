@@ -4,6 +4,7 @@
     "brandName": "Qatra",
     "brandTagline": "Creative Agency",
     "links": {
+      "home": "Home",
       "services": "Services",
       "work": "Work",
       "about": "About",
@@ -196,6 +197,7 @@
     "pricing": {
       "eyebrow": "Pricing packages",
       "title": "One partner, every <accent>touchpoint</accent>",
+      "carouselLabel": "Pricing packages carousel",
       "viewPlan": "View package",
       "scopeLabel": "Pricing package scope",
       "empty": "Our pricing packages are being curated. Start with a custom project brief.",
@@ -245,6 +247,7 @@
       "eyebrow": "Let's talk",
       "title": "Let's work <accent>together</accent>",
       "description": "Tell us about your brand and where you want to take it. We'll get back within one business day to book a call.",
+      "mobileCta": "Start your project",
       "channels": {
         "call": "Book a Call",
         "whatsapp": "WhatsApp",
@@ -694,6 +697,18 @@
     },
     "cta": "Request a proposal",
     "scopeLabel": "Pricing package scope",
+    "delivery": "Delivery",
+    "dayCount": "{count, plural, one {# day} other {# days}}",
+    "revisionsCount": "{count, plural, one {# revision} other {# revisions}}",
+    "revisionsUnlimited": "Unlimited revisions",
+    "revisionsNone": "No revisions included",
+    "compare": {
+      "title": "Compare packages",
+      "caption": "Side-by-side feature comparison of every package",
+      "columnFeatures": "Features",
+      "included": "Included",
+      "notIncluded": "Not included"
+    },
     "ctaDesc": "Contact us to discuss your project requirements.",
     "empty": "Every project is scoped and priced on its own. Tell us what you are building and you will get a fixed quote back.",
     "faq": {
@@ -1708,6 +1723,8 @@
         "tags_ar": "Tags (Arabic, comma-separated)",
         "slug": "Slug",
         "state": "State",
+        "delivery_days": "Delivery time in working days (leave blank for no fixed delivery, e.g. a monthly retainer)",
+        "revisions": "Included revision rounds (leave blank for UNLIMITED, enter 0 for none)",
         "sort_order": "Sort order",
         "published_at": "Published at",
         "client_name": "Client name",

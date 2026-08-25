@@ -71,6 +71,14 @@ export function SiteNav({ sections }: { sections: NavSections }) {
           </Link>
           <nav>
             <ul className="nav-links">
+              {/* The logo is the only other way home, and the mobile drawer does
+                  not contain it - so without this link there is no route back to
+                  the homepage from an open drawer at all. */}
+              <li>
+                <Link href="/" className={pathname === "/" ? "active" : ""}>
+                  {t("links.home")}
+                </Link>
+              </li>
               <li>
                 <Link href="/services" className={pathname === "/services" ? "active" : ""}>
                   {t("links.services")}
@@ -156,6 +164,7 @@ export function SiteNav({ sections }: { sections: NavSections }) {
         inert={!drawerOpen}
         onClick={closeDrawer}
       >
+        <Link href="/" onClick={closeDrawer}>{t("links.home")}</Link>
         <Link href="/services" onClick={closeDrawer}>{t("links.services")}</Link>
         <Link href="/portfolio" onClick={closeDrawer}>{t("links.work")}</Link>
         <Link href="/about" onClick={closeDrawer}>{t("links.about")}</Link>

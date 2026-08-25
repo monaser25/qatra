@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { FaqAccordion } from "@/components/FaqAccordion";
-import { PricingCards } from "@/components/PricingCards";
+import { PricingCards, PricingMatrix } from "@/components/PricingCards";
+import type { PricingCompareLabels, PricingMetaPresenter } from "@/components/PricingCards";
 import { InlineContentTools } from "@/components/admin-edit/InlineContentTools";
 import { buildAlternates } from "@/i18n/metadata";
 import { Link } from "@/i18n/navigation";
@@ -40,6 +41,21 @@ export default async function PricingPage({
     a: t(`faq.items.${item}.a`),
   }));
 
+  const pricingMeta: PricingMetaPresenter = {
+    deliveryLabel: t("delivery"),
+    unlimitedRevisions: t("revisionsUnlimited"),
+    noRevisions: t("revisionsNone"),
+    formatDelivery: (days) => t("dayCount", { count: days }),
+    formatRevisions: (count) => t("revisionsCount", { count }),
+  };
+  const compareLabels: PricingCompareLabels = {
+    title: t("compare.title"),
+    caption: t("compare.caption"),
+    columnFeatures: t("compare.columnFeatures"),
+    included: t("compare.included"),
+    notIncluded: t("compare.notIncluded"),
+  };
+
   return (
     <>
       <header className="page-hero" data-screen-label="Pricing Hero">
@@ -61,12 +77,16 @@ export default async function PricingPage({
         <div className="wrap">
           <InlineContentTools entity="packages" />
           {pricingPackages.length > 0 ? (
-            <PricingCards
-              ctaLabel={t("cta")}
-              featureLimit={null}
-              packages={pricingPackages}
-              scopeLabel={t("scopeLabel")}
-            />
+            <>
+              <PricingCards
+                ctaLabel={t("cta")}
+                featureLimit={null}
+                meta={pricingMeta}
+                packages={pricingPackages}
+                scopeLabel={t("scopeLabel")}
+              />
+              <PricingMatrix labels={compareLabels} packages={pricingPackages} />
+            </>
           ) : (
             <div className="content-empty">
               <p>{t("empty")}</p>

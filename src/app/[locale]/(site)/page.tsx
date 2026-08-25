@@ -64,7 +64,11 @@ export default async function Home({
   const publishedProjects = await getPublishedProjects();
   const featuredProjects = publishedProjects.slice(0, 3);
   const clientStories = await getPublishedCollections();
-  const featuredServices = (await getPublishedServices()).slice(0, 4);
+  // All six published services, not four. Four filled a single row of small
+  // cards with empty space under it on a wide screen, and hid a third of what
+  // the studio actually sells. Six lays out as 3x2 (see the cols-3 modifier
+  // below), which fills that space with real content rather than padding.
+  const featuredServices = (await getPublishedServices()).slice(0, 6);
   const pricingPackages = localizedPricingPackages(
     locale,
     await getPublishedPackages(),
@@ -331,7 +335,7 @@ export default async function Home({
             </Link>
           </div>
           {featuredServices.length ? (
-            <div className="svc-grid">
+            <div className="svc-grid cols-3">
               {featuredServices.map((service, index) => (
                 <HomeServiceCard
                   delay={index + 1}
@@ -495,39 +499,41 @@ export default async function Home({
         </div>
       </section>
 
-      {/* ===== PRICING PREVIEW ===== */}
-      <section className="pad bg-off" data-screen-label="Pricing">
-        <div className="wrap">
-          <InlineContentTools entity="packages" />
-          <div className="sec-head center reveal">
-            <span className="eyebrow">{t("pricing.eyebrow")}</span>
-            <h2>
-              {t.rich("pricing.title", {
-                accent: orangeItalic,
-              })}
-            </h2>
-          </div>
-          {pricingPackages.length > 0 ? (
+      {/* ===== PRICING PREVIEW =====
+          Only rendered once a package is actually published. The empty branch
+          spent 503px of mobile scroll announcing that the studio has not
+          finished pricing itself yet, and repeated the same "request a custom
+          quote" link twice - once in .content-empty and again in .price-note
+          directly below it. The nav hides its Pricing link on exactly this
+          condition, so the homepage now agrees with it. /pricing keeps its own
+          empty state and its InlineContentTools, so packages stay manageable. */}
+      {pricingPackages.length > 0 ? (
+        <section className="pad bg-off" data-screen-label="Pricing">
+          <div className="wrap">
+            <InlineContentTools entity="packages" />
+            <div className="sec-head center reveal">
+              <span className="eyebrow">{t("pricing.eyebrow")}</span>
+              <h2>
+                {t.rich("pricing.title", {
+                  accent: orangeItalic,
+                })}
+              </h2>
+            </div>
             <PricingCards
+              carouselLabel={t("pricing.carouselLabel")}
               ctaLabel={t("pricing.viewPlan")}
               featureLimit={3}
               packages={pricingPackages}
+              preview
               scopeLabel={t("pricing.scopeLabel")}
             />
-          ) : (
-            <div className="content-empty reveal">
-              <p>{t("pricing.empty")}</p>
-              <Link className="btn btn-ghost btn-sm" href="/contact">
-                {t("pricing.custom.link")}
-              </Link>
-            </div>
-          )}
-          <p className="price-note reveal">
-            {t("pricing.custom.prefix")}{" "}
-            <Link href="/contact">{t("pricing.custom.link")}</Link>
-          </p>
-        </div>
-      </section>
+            <p className="price-note reveal">
+              {t("pricing.custom.prefix")}{" "}
+              <Link href="/contact">{t("pricing.custom.link")}</Link>
+            </p>
+          </div>
+        </section>
+      ) : null}
 
       {/* ===== FINAL CTA ===== */}
       <section className="contact pad" data-screen-label="CTA">
@@ -563,8 +569,18 @@ export default async function Home({
                 {t("cta.channels.email")}
               </a>
             </div>
+            <Link href="/contact" className="btn btn-primary btn-arrow contact-mobile-cta">
+              {t("cta.mobileCta")}{" "}
+              <span className="circ">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
+                  <path d="M7 17L17 7M17 7H8M17 7v9" />
+                </svg>
+              </span>
+            </Link>
           </div>
-          <FullContactForm />
+          <div className="contact-form-slot">
+            <FullContactForm />
+          </div>
         </div>
       </section>
     </main>

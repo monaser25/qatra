@@ -1,4 +1,4 @@
-.hero{background:var(--navy);color:rgba(255,255,255,.72);padding:160px 0 90px;overflow:hidden}
+.hero{background:var(--navy);color:rgba(255,255,255,.72);padding-block:160px 90px;overflow:hidden}
 .hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:50px;align-items:center}
 .hero-tag{display:inline-flex;align-items:center;gap:10px;border:1px solid var(--line-2);padding-block:8px;padding-inline:12px 16px;border-radius:var(--r-pill);font-size:.85rem;font-weight:600;color:#fff;margin-bottom:26px}
 .hero-tag .dot{width:9px;height:9px;border-radius:50%;background:var(--orange);box-shadow:0 0 0 4px rgba(255,152,35,.22)}
@@ -36,6 +36,7 @@
    `width:min(100%,440px)` is definite, so the composition lays out again. */
 @media(max-width:1080px){.hero-grid{grid-template-columns:1fr;gap:30px}.hero-visual{width:min(100%,440px);margin-inline:auto}}
 @media(max-width:560px){.hero-cta .btn{width:100%;justify-content:center}}
+@media (min-width:1200px){.hero{min-height:88vh;display:flex;align-items:center;padding-block:120px 80px}.hero-grid{width:100%}}
 
 .client-story-grid{display:grid;gap:26px;margin-top:46px}
 .client-story-card{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(320px,.85fr);min-height:460px;background:var(--navy);border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--shadow-md);color:#fff}
@@ -43,7 +44,7 @@
 .client-story-card:nth-child(even) .client-story-media{order:2}
 .client-story-media{min-height:420px;overflow:hidden;background:var(--navy-2)}
 .client-story-media img{width:100%;height:100%;display:block;object-fit:cover;transition:transform .7s var(--ease)}
-.client-story-card:hover .client-story-media img{transform:scale(1.035)}
+@media (hover:hover) and (pointer:fine){.client-story-card:hover .client-story-media img{transform:scale(1.035)}}
 .client-story-placeholder{height:100%;min-height:420px;display:grid;place-items:center;background:radial-gradient(circle at 65% 25%,rgba(255,107,44,.8),transparent 23%),linear-gradient(145deg,#173a58,#071a2c)}
 .client-story-placeholder span{font-size:clamp(8rem,20vw,16rem);font-weight:900;line-height:1;color:rgba(255,255,255,.08)}
 .client-story-copy{display:flex;flex-direction:column;padding:clamp(28px,5vw,58px)}

@@ -178,6 +178,8 @@ export type PublishedPackage = Pick<
   | "cta_url"
   | "featured"
   | "sort_order"
+  | "delivery_days"
+  | "revisions"
 > & {
   linkedProjects: Pick<ProjectRow, "id" | "slug" | "title_en" | "title_ar">[];
   linkedServices: Pick<ServiceRow, "id" | "slug" | "title_en" | "title_ar">[];
@@ -453,7 +455,7 @@ export const getPublishedPackages = unstable_cache(
     const { data, error } = await supabase
       .from("service_packages")
       .select(
-        "id,name_en,name_ar,description_en,description_ar,price_label_en,price_label_ar,period_en,period_ar,features_en,features_ar,badge_en,badge_ar,cta_url,featured,sort_order",
+        "id,name_en,name_ar,description_en,description_ar,price_label_en,price_label_ar,period_en,period_ar,features_en,features_ar,badge_en,badge_ar,cta_url,featured,sort_order,delivery_days,revisions",
       )
       .eq("state", "published")
       .order("sort_order", { ascending: true })

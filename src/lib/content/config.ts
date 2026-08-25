@@ -167,6 +167,16 @@ const packageFields = [
   field("features_ar", "arabic", "lines", false, 7),
   field("badge_ar", "arabic", "text"),
   selectField("state", "details", "states", true),
+  // Both are nullable on purpose and NULL is meaningful, not "unset":
+  // blank revisions renders "Unlimited revisions" (not 0, which renders "no
+  // revisions included"), and blank delivery hides the delivery row entirely,
+  // which is what an ongoing monthly retainer wants. They were missing here
+  // while the columns, the queries and the public cards all existed, so the
+  // terms were unreachable from the admin - and a package created without
+  // them silently advertised unlimited revisions. The labels spell out what
+  // blank means so that default is a choice rather than an accident.
+  field("delivery_days", "details", "number"),
+  field("revisions", "details", "number"),
   field("sort_order", "details", "number"),
   field("featured", "details", "checkbox"),
   field("cta_url", "details", "text", true),
