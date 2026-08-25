@@ -39,10 +39,14 @@ export function PricingCards({
 }: Props) {
   const isCarousel = preview && packages.length > 1;
 
+  // No aria-roledescription here on purpose. It is announced verbatim, so the
+  // hardcoded English "carousel" sat next to an Arabic aria-label and handed a
+  // screen reader two languages in one announcement. Dropping it costs nothing:
+  // the strip is still a labelled, focusable region, described correctly from
+  // role + aria-label alone.
   return (
     <div
       aria-label={isCarousel ? carouselLabel : undefined}
-      aria-roledescription={isCarousel ? "carousel" : undefined}
       className={`price-grid${isCarousel ? " price-grid-preview" : ""}`}
       role={isCarousel ? "region" : undefined}
       tabIndex={isCarousel ? 0 : undefined}

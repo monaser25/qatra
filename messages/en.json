@@ -1723,6 +1723,8 @@
         "tags_ar": "Tags (Arabic, comma-separated)",
         "slug": "Slug",
         "state": "State",
+        "delivery_days": "Delivery time in working days (leave blank for no fixed delivery, e.g. a monthly retainer)",
+        "revisions": "Included revision rounds (leave blank for UNLIMITED, enter 0 for none)",
         "sort_order": "Sort order",
         "published_at": "Published at",
         "client_name": "Client name",

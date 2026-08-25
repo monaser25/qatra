@@ -32,10 +32,10 @@
 6. **Worker quota caveat:** agy `--task security/critical` (Claude) can hit quota and silently fall back to Gemini Flash → review EXTRA strictly (build-invisible bugs like i18n keys / runtime-only paths slip through).
 
 ## 4. Where we are NOW (2026-07-31)
-- **`main` = `078c419`** (PR #17 merge). PRs #16 + #17 were merged 2026-07-31.
+- **`main` = `64c50cd`** (PR #23 squash-merge, 2026-08-24). Earlier line: PRs #16 + #17 merged 2026-07-31, PR #17 merge was `078c419`.
 - **Deploy branch = `main`.** Feature branch → PR → merge to `main` → Vercel deploys production. `opencode/qatra-rebrand-wip` is historical and is no longer served (reconciled around PR #18).
 - ✅ **Correction (verified 2026-07-31):** the three migrations below (`service_packages`, `qatra_dynamic_content`, `project_collections`) **ARE applied** to the hosted DB — `service_packages` and `project_collections` both exist and respond over REST. Earlier notes in this file said "not applied"; that is outdated. Do **not** re-apply them.
-- **Hosted Supabase** (`rxdfrzzebbetsnzbdsvi`): **21 migrations** applied (`20260628120001`–`20260705120000`). MCP access and the hosted ledger were verified on 2026-07-17.
+- **Hosted Supabase** (`rxdfrzzebbetsnzbdsvi`): **22 migrations** applied (`20260628120001`–`20260824`, the latest being `20260824_package_delivery_terms`). MCP access and the hosted ledger were verified on 2026-07-17; the 22nd was applied 2026-08-24.
 - **Buckets:** `project-media` (PUBLIC), `inquiry-files` (PRIVATE).
 - **Public-read allowlist functions:** `get_public_site_settings()` → only `public_contact`; `get_public_marketing_settings()` → `public_hero`, `public_marquee`, `public_stats`, plus `public_about` after the pending Qatra migration.
 - **Content:** 6 published **services** seeded; **8 real projects** seeded 2026-08-21, **7 published** (`test-project` is gone — the table was empty before this seed); **blog_posts / testimonials = empty**.
