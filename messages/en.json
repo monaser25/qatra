@@ -246,6 +246,7 @@
       "eyebrow": "Let's talk",
       "title": "Let's work <accent>together</accent>",
       "description": "Tell us about your brand and where you want to take it. We'll get back within one business day to book a call.",
+      "mobileCta": "Start your project",
       "channels": {
         "call": "Book a Call",
         "whatsapp": "WhatsApp",

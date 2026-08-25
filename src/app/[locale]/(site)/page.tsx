@@ -563,8 +563,18 @@ export default async function Home({
                 {t("cta.channels.email")}
               </a>
             </div>
+            <Link href="/contact" className="btn btn-primary btn-arrow contact-mobile-cta">
+              {t("cta.mobileCta")}{" "}
+              <span className="circ">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
+                  <path d="M7 17L17 7M17 7H8M17 7v9" />
+                </svg>
+              </span>
+            </Link>
           </div>
-          <FullContactForm />
+          <div className="contact-form-slot">
+            <FullContactForm />
+          </div>
         </div>
       </section>
     </main>
