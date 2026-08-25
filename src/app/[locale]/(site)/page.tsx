@@ -64,7 +64,11 @@ export default async function Home({
   const publishedProjects = await getPublishedProjects();
   const featuredProjects = publishedProjects.slice(0, 3);
   const clientStories = await getPublishedCollections();
-  const featuredServices = (await getPublishedServices()).slice(0, 4);
+  // All six published services, not four. Four filled a single row of small
+  // cards with empty space under it on a wide screen, and hid a third of what
+  // the studio actually sells. Six lays out as 3x2 (see the cols-3 modifier
+  // below), which fills that space with real content rather than padding.
+  const featuredServices = (await getPublishedServices()).slice(0, 6);
   const pricingPackages = localizedPricingPackages(
     locale,
     await getPublishedPackages(),
@@ -331,7 +335,7 @@ export default async function Home({
             </Link>
           </div>
           {featuredServices.length ? (
-            <div className="svc-grid">
+            <div className="svc-grid cols-3">
               {featuredServices.map((service, index) => (
                 <HomeServiceCard
                   delay={index + 1}
