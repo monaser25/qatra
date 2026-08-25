@@ -1,14 +1,26 @@
 import type { Database } from "@/lib/supabase/database.types";
 
-export type ContentEntity =
-  | "projects"
-  | "collections"
-  | "services"
-  | "packages"
-  | "blog"
-  | "testimonials";
+export const CONTENT_ENTITIES = [
+  "projects",
+  "collections",
+  "services",
+  "packages",
+  "blog",
+  "testimonials",
+] as const;
+
+export type ContentEntity = (typeof CONTENT_ENTITIES)[number];
 export type PublishState = Database["public"]["Enums"]["publish_state"];
 export type ServiceCategory = Database["public"]["Enums"]["service_category"];
+
+export const PUBLIC_CONTENT_CACHE_TAGS = {
+  projects: "public-projects",
+  collections: "public-collections",
+  services: "public-services",
+  packages: "public-packages",
+  blog: "public-posts",
+  testimonials: "public-testimonials",
+} as const satisfies Record<ContentEntity, string>;
 
 export type ContentField = Readonly<{
   name: string;
@@ -220,15 +232,6 @@ const testimonialFields = [
   field("logo_url", "details", "url"),
   selectField("project_id", "details", "projects"),
 ] satisfies readonly ContentField[];
-
-export const CONTENT_ENTITIES = [
-  "projects",
-  "collections",
-  "services",
-  "packages",
-  "blog",
-  "testimonials",
-] as const;
 
 export const contentConfigs = {
   projects: {

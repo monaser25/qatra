@@ -90,9 +90,18 @@ function PricingCard({
       className={`price-card reveal ${revealClass}${pricingPackage.featured ? " pop" : ""}`}
     >
       <InlineContentTools entity="packages" itemId={pricingPackage.id} mode="item" />
-      {pricingPackage.badge ? (
-        <span className="price-badge">{pricingPackage.badge}</span>
-      ) : null}
+      {/* The slot renders on every card, badge or not. The badge used to sit
+          directly in the flow, so the one card that had it pushed its own
+          name, price and feature list ~47px below the other three - the tiers
+          are meant to be read across, and nothing lined up. Reserving the row
+          everywhere fixes it in every layout (grid, mobile carousel) without
+          absolute positioning that a scroll container with `contain:paint`
+          would clip. */}
+      <span className="price-badge-slot">
+        {pricingPackage.badge ? (
+          <span className="price-badge">{pricingPackage.badge}</span>
+        ) : null}
+      </span>
       <h3>{pricingPackage.name}</h3>
       <p className="desc">{pricingPackage.description}</p>
       <div className="price-amt">

@@ -1,11 +1,12 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 
 import { redirect } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import {
   PUBLISH_STATES,
+  PUBLIC_CONTENT_CACHE_TAGS,
   SERVICE_CATEGORIES,
   type ContentEntity,
   type PublishState,
@@ -324,6 +325,7 @@ export async function updateServiceInline(
     return { ok: false, error: "Admin.inlineEdit.error" };
   }
 
+  revalidateTag(PUBLIC_CONTENT_CACHE_TAGS.services, { expire: 0 });
   for (const locale of routing.locales) {
     revalidatePath(`/${locale}`);
     revalidatePath(`/${locale}/services`);
@@ -353,6 +355,7 @@ export async function updateTestimonialInline(
     return { ok: false, error: "Admin.inlineEdit.error" };
   }
 
+  revalidateTag(PUBLIC_CONTENT_CACHE_TAGS.testimonials, { expire: 0 });
   for (const locale of routing.locales) {
     revalidatePath(`/${locale}`);
     revalidatePath(`/${locale}/testimonials`);
@@ -774,6 +777,7 @@ function splitInlineList(rawValue: string) {
 }
 
 function revalidateProjectInlinePaths(slug: string) {
+  revalidateTag(PUBLIC_CONTENT_CACHE_TAGS.projects, { expire: 0 });
   for (const locale of routing.locales) {
     revalidatePath(`/${locale}/work/${slug}`);
     revalidatePath(`/${locale}/portfolio`);
@@ -1316,6 +1320,7 @@ function revalidateContentEntityPaths(entity: ContentEntity) {
     testimonials: ["/", "/testimonials"],
   };
 
+  revalidateTag(PUBLIC_CONTENT_CACHE_TAGS[entity], { expire: 0 });
   for (const locale of routing.locales) {
     for (const path of entityPaths[entity]) {
       revalidatePath(`/${locale}${path === "/" ? "" : path}`);
