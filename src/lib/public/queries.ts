@@ -2,6 +2,7 @@ import "server-only";
 
 import { unstable_cache } from "next/cache";
 
+import { PUBLIC_CONTENT_CACHE_TAGS } from "@/lib/content/config";
 import { createClient } from "@/lib/supabase/public";
 import type { Enums, Tables } from "@/lib/supabase/database.types";
 
@@ -284,7 +285,7 @@ export const getPublishedServices = unstable_cache(
     return data ?? [];
   },
   ["public-services"],
-  { revalidate: 600 },
+  { tags: [PUBLIC_CONTENT_CACHE_TAGS.services], revalidate: 600 },
 );
 
 export const getPublishedProjects = unstable_cache(
@@ -302,7 +303,7 @@ export const getPublishedProjects = unstable_cache(
     return withPublishedServiceLinks(projects ?? []);
   },
   ["public-projects"],
-  { revalidate: 600 },
+  { tags: [PUBLIC_CONTENT_CACHE_TAGS.projects], revalidate: 600 },
 );
 
 export const getPublishedCollections = unstable_cache(
@@ -343,7 +344,7 @@ export const getPublishedCollections = unstable_cache(
     }));
   },
   ["public-project-collections"],
-  { revalidate: 600 },
+  { tags: [PUBLIC_CONTENT_CACHE_TAGS.collections], revalidate: 600 },
 );
 
 export const getPublishedCollectionBySlug = unstable_cache(
@@ -352,7 +353,7 @@ export const getPublishedCollectionBySlug = unstable_cache(
     return collections.find((collection) => collection.slug === slug) ?? null;
   },
   ["public-project-collection-by-slug"],
-  { revalidate: 600 },
+  { tags: [PUBLIC_CONTENT_CACHE_TAGS.collections], revalidate: 600 },
 );
 
 export const getPublishedProjectBySlug = unstable_cache(
@@ -372,7 +373,7 @@ export const getPublishedProjectBySlug = unstable_cache(
     return projectWithLinks ?? null;
   },
   ["public-project-by-slug"],
-  { revalidate: 600 },
+  { tags: [PUBLIC_CONTENT_CACHE_TAGS.projects], revalidate: 600 },
 );
 
 export const getPublishedPosts = unstable_cache(
@@ -391,7 +392,7 @@ export const getPublishedPosts = unstable_cache(
     return data ?? [];
   },
   ["public-posts"],
-  { revalidate: 600 },
+  { tags: [PUBLIC_CONTENT_CACHE_TAGS.blog], revalidate: 600 },
 );
 
 export const getPublishedPostBySlug = unstable_cache(
@@ -410,7 +411,7 @@ export const getPublishedPostBySlug = unstable_cache(
     return data;
   },
   ["public-post-by-slug"],
-  { revalidate: 600 },
+  { tags: [PUBLIC_CONTENT_CACHE_TAGS.blog], revalidate: 600 },
 );
 
 export const getPublishedTestimonials = unstable_cache(
@@ -427,7 +428,7 @@ export const getPublishedTestimonials = unstable_cache(
     return data ?? [];
   },
   ["public-testimonials"],
-  { revalidate: 600 },
+  { tags: [PUBLIC_CONTENT_CACHE_TAGS.testimonials], revalidate: 600 },
 );
 
 export const getPublishedTestimonialByProjectId = unstable_cache(
@@ -446,7 +447,7 @@ export const getPublishedTestimonialByProjectId = unstable_cache(
     return data?.[0] ?? null;
   },
   ["public-testimonial-by-project-id"],
-  { revalidate: 600 },
+  { tags: [PUBLIC_CONTENT_CACHE_TAGS.testimonials], revalidate: 600 },
 );
 
 export const getPublishedPackages = unstable_cache(
@@ -466,7 +467,7 @@ export const getPublishedPackages = unstable_cache(
     return withPublishedPackageLinks(data);
   },
   ["public-service-packages"],
-  { revalidate: 600 },
+  { tags: [PUBLIC_CONTENT_CACHE_TAGS.packages], revalidate: 600 },
 );
 
 async function withPublishedPackageLinks(
@@ -660,7 +661,7 @@ export const getPublishedProjectSlugs = unstable_cache(
     }));
   },
   ["public-project-slugs"],
-  { revalidate: 600 },
+  { tags: [PUBLIC_CONTENT_CACHE_TAGS.projects], revalidate: 600 },
 );
 
 export const getPublishedCollectionSlugs = unstable_cache(
@@ -680,7 +681,7 @@ export const getPublishedCollectionSlugs = unstable_cache(
     }));
   },
   ["public-project-collection-slugs"],
-  { revalidate: 600 },
+  { tags: [PUBLIC_CONTENT_CACHE_TAGS.collections], revalidate: 600 },
 );
 
 export const getPublishedPostSlugs = unstable_cache(
@@ -698,7 +699,7 @@ export const getPublishedPostSlugs = unstable_cache(
     }));
   },
   ["public-blog-post-slugs"],
-  { revalidate: 600 },
+  { tags: [PUBLIC_CONTENT_CACHE_TAGS.blog], revalidate: 600 },
 );
 
 function isMissingPackagesTable(errorCode: string | undefined) {
