@@ -197,6 +197,7 @@
     "pricing": {
       "eyebrow": "Pricing packages",
       "title": "One partner, every <accent>touchpoint</accent>",
+      "carouselLabel": "Pricing packages carousel",
       "viewPlan": "View package",
       "scopeLabel": "Pricing package scope",
       "empty": "Our pricing packages are being curated. Start with a custom project brief.",

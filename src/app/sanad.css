@@ -349,6 +349,19 @@ section{position:relative}
 .price-note{text-align:center;margin-top:30px;font-size:.95rem;color:var(--slate)}
 .price-note a{color:var(--orange-text);font-weight:700}
 
+/* The homepage is a preview, so its packages become a native, snap-scrolling
+   strip below the desktop breakpoint. `start` follows the document direction:
+   the first Arabic card begins on the inline right, and swiping advances along
+   the same inline axis. Paint containment keeps this intentional inner
+   overflow from becoming document-level horizontal overflow. */
+@media(max-width:900px){
+  .price-grid-preview{display:flex;gap:16px;margin-block-start:34px;margin-inline:-18px;padding-block:10px;padding-inline:18px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-inline:contain;scroll-padding-inline:18px;scroll-snap-type:x mandatory;contain:paint;-webkit-overflow-scrolling:touch}
+  .price-grid-preview:focus-visible{outline:3px solid var(--orange-text);outline-offset:-3px}
+  .price-grid-preview .price-card{flex:0 0 88%;min-width:0;padding:28px 24px;scroll-snap-align:start;scroll-snap-stop:always}
+  .price-grid-preview .price-card.pop{transform:none}
+  @media (hover:hover) and (pointer:fine){.price-grid-preview .price-card.pop:hover{transform:translateY(-8px)}}
+}
+
 /* --- Pricing tier meta (delivery / revisions) + comparison matrix --- */
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .price-meta{list-style:none;display:flex;flex-direction:column;gap:9px;margin:-6px 0 22px}

@@ -516,9 +516,11 @@ export default async function Home({
               </h2>
             </div>
             <PricingCards
+              carouselLabel={t("pricing.carouselLabel")}
               ctaLabel={t("pricing.viewPlan")}
               featureLimit={3}
               packages={pricingPackages}
+              preview
               scopeLabel={t("pricing.scopeLabel")}
             />
             <p className="price-note reveal">

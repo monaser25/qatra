@@ -19,22 +19,34 @@ export type PricingCompareLabels = Readonly<{
 }>;
 
 type Props = Readonly<{
+  carouselLabel?: string;
   packages: PricingCardContent[];
   ctaLabel: string;
   featureLimit: number | null;
+  preview?: boolean;
   scopeLabel: string;
   meta?: PricingMetaPresenter;
 }>;
 
 export function PricingCards({
+  carouselLabel,
   ctaLabel,
   featureLimit,
   meta,
   packages,
+  preview = false,
   scopeLabel,
 }: Props) {
+  const isCarousel = preview && packages.length > 1;
+
   return (
-    <div className="price-grid">
+    <div
+      aria-label={isCarousel ? carouselLabel : undefined}
+      aria-roledescription={isCarousel ? "carousel" : undefined}
+      className={`price-grid${isCarousel ? " price-grid-preview" : ""}`}
+      role={isCarousel ? "region" : undefined}
+      tabIndex={isCarousel ? 0 : undefined}
+    >
       {packages.map((pricingPackage, index) => (
         <PricingCard
           ctaLabel={ctaLabel}
