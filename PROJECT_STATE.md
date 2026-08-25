@@ -2,7 +2,7 @@
 
 > **This file is the shared source of truth between the two orchestrators working this repo: Claude Code and OpenCode.**
 > Whoever is driving MUST keep this file current (state, PRs, migrations, next steps) so the other can resume cold.
-> Last updated: **2026-08-24** · main = **`64c50cd`** · deploy branch = **`main`** · hosted Supabase migrations last verified = **22**.
+> Last updated: **2026-08-25** · main = **`4225c75`** · deploy branch = **`main`** · hosted Supabase migrations last verified = **22**.
 
 ---
 
@@ -31,8 +31,10 @@
 5. **Orchestrator ↔ worker model (see global `~/.config/opencode/AGENTS.md`):** for a substantial bounded slice, delegate implementation to **agy** or **codex**; pick the model knob by difficulty; **re-run the gates yourself on the host**; review the diff vs the brief; **you commit (the worker never commits)**.
 6. **Worker quota caveat:** agy `--task security/critical` (Claude) can hit quota and silently fall back to Gemini Flash → review EXTRA strictly (build-invisible bugs like i18n keys / runtime-only paths slip through).
 
-## 4. Where we are NOW (2026-07-31)
-- **`main` = `64c50cd`** (PR #23 squash-merge, 2026-08-24). Earlier line: PRs #16 + #17 merged 2026-07-31, PR #17 merge was `078c419`.
+## 4. Where we are NOW (2026-08-25)
+- **`main` = `4225c75`** (PR #25 squash-merge, 2026-08-25), deployed to production the same day. Earlier line: `9d12e71` (PR #24), `64c50cd` (PR #23), PRs #16 + #17 merged 2026-07-31, PR #17 merge was `078c419`.
+- ⚠️ **The branch `docs/state-after-pr24` is superseded** — it carries one commit bumping this header to `9d12e71`, which is already two merges stale. Delete it rather than opening a PR for it.
+- ⚠️ **The whole site sits behind Vercel SSO** (`ssoProtection: all_except_custom_domains`, no custom domain bought yet), so `qatra-monaser.vercel.app` 302s to a Vercel login for anyone not signed in. Nothing is publicly reachable yet, and `curl` cannot be used to verify a deploy — check the prerendered HTML under `.next/server/app/**` instead.
 - **Deploy branch = `main`.** Feature branch → PR → merge to `main` → Vercel deploys production. `opencode/qatra-rebrand-wip` is historical and is no longer served (reconciled around PR #18).
 - ✅ **Correction (verified 2026-07-31):** the three migrations below (`service_packages`, `qatra_dynamic_content`, `project_collections`) **ARE applied** to the hosted DB — `service_packages` and `project_collections` both exist and respond over REST. Earlier notes in this file said "not applied"; that is outdated. Do **not** re-apply them.
 - **Hosted Supabase** (`rxdfrzzebbetsnzbdsvi`): **22 migrations** applied (`20260628120001`–`20260824`, the latest being `20260824_package_delivery_terms`). MCP access and the hosted ledger were verified on 2026-07-17; the 22nd was applied 2026-08-24.
@@ -42,7 +44,9 @@
   - Projects: `global-women-forum`, `gymbrain`, `abrag` (all three featured), `smart-job-portal`, `taco-box`, `flowledger`, `elktab-platform` — all published with full EN/AR copy. **`ready-rank` is still `draft`: it has no cover art**, and the publish gate rejects a project without one.
   - Seed lives at `supabase/seed/20260821_portfolio_projects.sql` (idempotent, `on conflict (slug) do update`).
   - **Publish gate** (`projectHasPublishableCover`, `src/lib/content/actions.ts`): needs a `project_media` row with `is_cover`, `type='image'`, **exactly 1600×1200**, and non-null `alt_en`. There is also a DB check constraint `projects_published_requires_timestamp` — setting `state='published'` **must** also set `published_at`.
-  - **Covers:** GWF and GymBrain use real screenshots composited into device frames (laptop frame = website, phone fan = mobile app, so the card itself signals the platform). The other five use generated brand key art. Source screenshots, composite HTML and rendered PNGs are in `../shots/`; generated art and the prompt sheet are in `../thumbnails-drop/`. Upload tooling: `../upload-media.mjs` + `../media-manifest.json` (idempotent; clears and re-inserts media per project).
+  - **Covers:** GWF and GymBrain use real screenshots composited into device frames (laptop frame = website, phone fan = mobile app, so the card itself signals the platform). The other five use generated brand key art. Source screenshots, composite HTML and rendered PNGs are in `../shots/`; generated art and the prompt sheet are in `../thumbnails-drop/`. Upload tooling: `../upload-media.mjs` + `../media-manifest.json`.
+  - ⚠️ **`upload-media.mjs` calls `clearMedia(projectId)` before re-inserting**, so it is idempotent ONLY against the manifest: any media row added by another route (the admin UI, a one-off script) is **deleted** the next time it runs. If you add media outside the manifest, add it to the manifest too, or the next run silently reverts you.
+  - **Abrag gallery (2026-08-25):** 7 real in-app screens — a 1600×700 back-office strip plus six 1200×1200 single screens (dashboard, bookings, calendar, apartments, reports, technicians). They replace the previous strip, which showed only the onboarding carousel and the login form, i.e. everything except the product. **The data in them is invented**: Abrag production is a live letting business, so the app was pointed at a throwaway local Supabase seeded with fabricated residents, bookings and money, and its real `.env` was restored afterwards. Captions and `alt` text therefore describe what each screen *does* and quote none of the figures visible in them — do not turn any number in those screenshots into a published metric.
 - ⚠️ **KNOWN BUG — case-study headings are café template copy.** `work/[slug]/page.tsx` renders `t("challenge.title")`, `t("objective.title")` and `t("solution.title")` (lines ~450/473/504) as the `<h2>` over DB-driven body text. Those keys still hold the original **Miso & Morning** demo copy — so *every* case study is headed "A beloved café that looked like everyone else". Bodies are correct and come from the DB; only the headings are static. Needs either neutral headings (the eyebrow already says "The challenge") or new per-project heading columns.
 
 ### Shipped so far (by PR)
@@ -64,6 +68,9 @@
 | #15 | In-context project editing on `/work/[slug]` plus an admin “View site” exit |
 | #16 | Inline **media** editing on `/work/[slug]`: cover change/remove/add + gallery delete/set-cover/add, cropped to design aspect ratios; `uploadProjectCover` (atomic cover swap + rollback) |
 | #17 | Home page: featured grid → real DB projects (mockups removed) + admin “＋ Add project” slot; marquee and all stats numbers backend-driven and inline-editable (migration `20260705120000` → `public_stats`) |
+| #23 | Real product screenshots, uniform 4:3 project grid, honest published numbers, no dead links |
+| #24 | Marketplace pricing tiers + comparison matrix; `delivery_days`/`revisions` wired into the admin; mobile homepage 9509→8738px (pricing carousel, CTA form → button below 900px); `--maxw` 1320→1560px above 1700px; Home link in nav **and** drawer |
+| #25 | `.price-badge-slot` on every card (the badged tier sat ~47px low); Gulf repricing; **admin cache bug** — every public read was an untagged `unstable_cache`, and `revalidatePath` does not evict those, so publishing took up to 20 minutes to show. Entity→tag map + `revalidateTag` beside every `revalidatePath` |
 
 ### Landed directly on the deploy branch (no PR — deploy-branch work)
 - **Media port (`6dc81f7`):** PR #16's inline media editing re-applied onto the Qatra branch, adapted to Qatra conventions — uses this branch's `isWideMedia()` (not the old `i % 3 === 2`) and the `4/3` + `1600×1200` cover preset from `media-rules.ts`. Also extracted `browserMediaDimensions` out of `ProjectMediaManager` into shared `src/lib/content/media-browser.ts` (no behaviour change).
@@ -91,8 +98,11 @@
 
 ## 5. What's next (roadmap)
 **Immediate open work:**
-- Review the current working-tree diff, approve/apply all three pending migrations in filename order, then rerun the full build against hosted Supabase.
-- Populate real projects, client stories, blog posts, testimonials and pricing-package rows through the admin after the pending migrations are applied.
+- **Remaining projects have thin or no media.** `haseeela` has a cover and nothing else; `ready-rank` is still `draft` with **zero** media, which is exactly why the publish gate rejects it. Abrag now has 7 real screens (2026-08-25); the same treatment is what the others need.
+- **`global-women-forum` is presented as delivered client work** (`client_name` set, `type_en = "Web Platform"`, `role_en = "Design and full-stack development"`) but is an AI-built speculative mockup shown to a prospect. The owner has parked this; it stays a standing honesty item, not a closed one.
+- **Testimonial attributions are company names, not people**, and GWF carries no metrics.
+- **Case-study headings are still café template copy** (see the KNOWN BUG above) — every case study is headed "A beloved café that looked like everyone else".
+- Populate client stories and blog posts, which are still empty tables.
 
 **Then Phase 5B integrations (key-gated — need creds in `web/.env.local` / Vercel env):**
 - **Analytics + cookie consent** (GA4 + MS Clarity + Vercel Analytics behind the existing cookie banner) — needs GA4/Clarity IDs.
