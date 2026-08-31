@@ -696,6 +696,7 @@
       "description": "نقاط انطلاق واضحة لكل مرحلة. هل تحتاج لشيء مخصص؟ يمكن تخصيص أي باقة — فقط أخبرنا."
     },
     "cta": "اطلب عرض سعر",
+    "viewPackage": "عرض الباقة",
     "scopeLabel": "نطاق باقة الأسعار",
     "delivery": "التسليم",
     "dayCount": "{count, plural, =1 {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}",
@@ -733,6 +734,24 @@
     "crumbs": {
       "home": "الرئيسية",
       "current": "الأسعار"
+    }
+  },
+  "Package": {
+    "metaTitle": "باقة {name} | Qatra",
+    "eyebrow": "باقة خدمات",
+    "details": "تفاصيل الباقة",
+    "included": "ما تتضمنه الباقة",
+    "services": "الخدمات المشمولة",
+    "projects": "أعمال ذات صلة",
+    "delivery": "التسليم",
+    "revisions": "التعديلات",
+    "dayCount": "{count, plural, =1 {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}",
+    "revisionsCount": "{count, plural, =1 {تعديل واحد} two {تعديلان} few {# تعديلات} many {# تعديلًا} other {# تعديل}}",
+    "revisionsUnlimited": "تعديلات غير محدودة",
+    "revisionsNone": "لا توجد تعديلات",
+    "crumbs": {
+      "home": "الرئيسية",
+      "pricing": "الأسعار"
     }
   },
   "Contact": {

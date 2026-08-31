@@ -841,6 +841,7 @@ export type Database = {
           price_label_ar: string | null
           price_label_en: string
           revisions: number | null
+          slug: string
           sort_order: number
           state: Database["public"]["Enums"]["publish_state"]
           updated_at: string
@@ -864,6 +865,7 @@ export type Database = {
           price_label_ar?: string | null
           price_label_en: string
           revisions?: number | null
+          slug: string
           sort_order?: number
           state?: Database["public"]["Enums"]["publish_state"]
           updated_at?: string
@@ -887,6 +889,7 @@ export type Database = {
           price_label_ar?: string | null
           price_label_en?: string
           revisions?: number | null
+          slug?: string
           sort_order?: number
           state?: Database["public"]["Enums"]["publish_state"]
           updated_at?: string

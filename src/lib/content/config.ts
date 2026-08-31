@@ -178,6 +178,7 @@ const packageFields = [
   field("period_ar", "arabic", "text"),
   field("features_ar", "arabic", "lines", false, 7),
   field("badge_ar", "arabic", "text"),
+  field("slug", "details", "text", true),
   selectField("state", "details", "states", true),
   // Both are nullable on purpose and NULL is meaningful, not "unset":
   // blank revisions renders "Unlimited revisions" (not 0, which renders "no
@@ -270,7 +271,7 @@ export const contentConfigs = {
     href: "/admin/content/packages",
     table: "service_packages",
     titleColumn: "name_en",
-    hasSlug: false,
+    hasSlug: true,
     hasSortOrder: true,
     fields: packageFields,
   },

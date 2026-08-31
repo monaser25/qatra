@@ -584,6 +584,7 @@ function packagePayload(
     features_ar: linesField(formData, "features_ar"),
     badge_en: nullableText(formData, "badge_en"),
     badge_ar: nullableText(formData, "badge_ar"),
+    slug: slugField(formData, fieldErrors),
     cta_url: ctaUrlField(formData, fieldErrors),
     featured: checkboxField(formData, "featured"),
     sort_order: integerWithDefault(formData, "sort_order", fieldErrors),
@@ -1330,6 +1331,9 @@ function revalidateContentEntityPaths(entity: ContentEntity) {
     }
     if (entity === "collections") {
       revalidatePath(`/${locale}/stories/[slug]`, "page");
+    }
+    if (entity === "packages") {
+      revalidatePath(`/${locale}/packages/[slug]`, "page");
     }
     if (entity === "blog") {
       revalidatePath(`/${locale}/blog/[slug]`, "page");

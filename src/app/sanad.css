@@ -326,7 +326,7 @@ section{position:relative}
    the CTA is pinned to the bottom - otherwise a 3-feature tier and a
    10-feature tier float at different heights and the row looks ragged. */
 .price-card{display:flex;flex-direction:column;background:var(--white);border:1px solid var(--line);border-radius:var(--r-lg);padding:40px 34px;transition:transform .4s var(--ease),box-shadow .4s var(--ease)}
-.price-card>.btn,.price-card>a:last-child{margin-block-start:auto}
+.price-card-actions{display:grid;gap:10px;margin-block-start:auto}
 @media (hover:hover) and (pointer:fine){.price-card:hover{transform:translateY(-8px);box-shadow:var(--shadow)}}
 .price-card.pop{background:var(--orange);color:#3a2807;transform:scale(1.04);box-shadow:0 30px 60px -24px rgba(255,152,35,.7);position:relative;z-index:2}
 @media (hover:hover) and (pointer:fine){.price-card.pop:hover{transform:scale(1.04) translateY(-8px)}}
@@ -358,7 +358,9 @@ section{position:relative}
 .price-card.pop .price-feats .ck{background:rgba(28,18,5,.16);color:#1c1205}
 .price-feats .ck svg{width:13px;height:13px}
 .price-feats li.off{opacity:.45}
-.price-card .btn{width:100%;justify-content:center}
+.price-card-actions .btn{width:100%;justify-content:center}
+.price-card-actions .package-detail-link{background:transparent;border-color:transparent;box-shadow:none;color:var(--orange-text)}
+@media (hover:hover) and (pointer:fine){.price-card-actions .package-detail-link:hover{background:var(--orange-soft);border-color:var(--orange-soft)}}
 .price-card.pop .btn-primary{background:var(--navy);color:#fff;box-shadow:0 14px 30px -12px rgba(19,32,60,.6)}
 @media (hover:hover) and (pointer:fine){.price-card.pop .btn-primary:hover{background:var(--ink)}}
 .price-note{text-align:center;margin-top:30px;font-size:.95rem;color:var(--slate)}

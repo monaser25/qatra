@@ -80,6 +80,7 @@ export default async function PricingPage({
             <>
               <PricingCards
                 ctaLabel={t("cta")}
+                detailLabel={t("viewPackage")}
                 featureLimit={null}
                 meta={pricingMeta}
                 packages={pricingPackages}
