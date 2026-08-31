@@ -1,0 +1,90 @@
+# Context
+
+The shared vocabulary of the Qatra admin. Terms here mean exactly what this file
+says they mean, in code, in UI copy, and in conversation.
+
+This is a glossary. It records what words mean, never how anything is built.
+
+## Content entity
+
+One of the six kinds of thing the studio publishes: **project**, **collection**,
+**service**, **package**, **blog post**, **testimonial**. Each has its own
+fields, but all six share the same publish states.
+
+## Publish state
+
+Which audience can see a content entity.
+
+- **Draft** — saved, visible only inside the admin. The state everything starts in.
+- **Published** — live on the public site, in both locales.
+- **Archived** — removed from the site and from the working list, but not deleted.
+
+## Publish
+
+An **action**, not a field. A person publishes a content entity; they do not
+"set its state to published". Publishing is deliberate, happens at one moment,
+and is the last thing that happens to a draft.
+
+The inverse is **unpublish**, which returns the entity to draft. Unpublishing is
+not archiving: an unpublished entity is still being worked on.
+
+## Publish gate
+
+A condition a content entity must satisfy before it can be published. A gate
+protects the public site from an entity that would render broken.
+
+Only two entities have gates:
+
+- A **project** needs a cover image and English alt text for it.
+- A **collection** needs at least one published project linked to it.
+
+An unmet gate is never a reason to reject a save. Drafts may be as incomplete as
+their author likes; a gate only stands between a draft and publication.
+
+## Warning
+
+Something the author should know before publishing, which does **not** block
+publication. Distinct from a gate. Missing Arabic content is a warning: the
+project will publish, and its Arabic page will be thin.
+
+## Wizard
+
+The guided, step-by-step path for creating a project or a collection. It exists
+so an author meets every gate in order instead of discovering it by rejection.
+
+## Step
+
+One screen of the wizard, covering a group of related decisions. Steps are
+**named after what the author is doing**, not after which database columns they
+fill.
+
+Every step is in one of three states, and the distinction between the last two
+is the whole point of the wizard:
+
+- **Complete** — nothing left on it.
+- **Blocking** — it holds an unmet gate. Publication waits on this.
+- **Open** — it has empty fields, none of which are gates. Normal and permanent;
+  most projects publish with open steps.
+
+An open step is never marked the same way as a blocking one. Only gates get the
+alarm colour, or the colour stops meaning anything.
+
+## Intake
+
+Filling a whole draft in one paste, from a brief prepared outside the admin,
+instead of answering the steps one at a time. Intake is an entrance to the
+wizard, not a replacement for it: after an intake the author still walks the
+steps, but reviewing rather than composing.
+
+## Abandoned draft
+
+A draft whose author left the wizard partway. It is not a failure state and is
+never cleaned up automatically — it is simply a draft that can be **continued**
+from wherever it stopped. Which step that is, is read from what the draft
+already contains.
+
+## Form
+
+The single-screen editor used to change a content entity that already exists.
+The form assumes the author knows what they are looking for. Every entity has
+one; the wizard is an alternative entrance, not a replacement.
