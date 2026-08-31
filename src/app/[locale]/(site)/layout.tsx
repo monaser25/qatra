@@ -1,6 +1,5 @@
 import { setRequestLocale } from "next-intl/server";
 
-import { CookieBanner } from "@/components/CookieBanner";
 import { EditModeProvider } from "@/components/admin-edit/EditModeProvider";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -54,7 +53,6 @@ export default async function SiteLayout({ children, params }: Props) {
         <SiteNav sections={sections} />
         {children}
         <SiteFooter contact={contact} sections={sections} />
-        <CookieBanner />
         <ScrollReveal />
       </EditModeProvider>
     </>
