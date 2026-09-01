@@ -1,0 +1,399 @@
+<title>Images Step Variants</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+
+<style>
+  :root{
+    --ground:#eceef2; --surface:#ffffff; --surface-2:#F6F7F9;
+    --ink:#101a30; --muted:#5b6678; --muted-2:#7a8499;
+    --line:rgba(19,32,60,.12); --line-strong:rgba(19,32,60,.22);
+    --gate:#A15900; --gate-fill:#FF9823; --gate-soft:#ffe9cc;
+    --done:#101a30; --done-on:#ffffff;
+    --bad:#a6231b; --bad-soft:#fde8e6;
+    --chrome:#13203c; --chrome-ink:#ffffff;
+    --shadow:0 18px 40px -22px rgba(19,32,60,.28);
+    --r:16px; --r-sm:10px; --r-pill:999px;
+    --font-lat:'Plus Jakarta Sans',system-ui,sans-serif;
+    --font-ar:'IBM Plex Sans Arabic','Plus Jakarta Sans',system-ui,sans-serif;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --ground:#0b1426; --surface:#13203c; --surface-2:#1b2c50;
+      --ink:#ffffff; --muted:#9aa5bd; --muted-2:#7c88a2;
+      --line:rgba(255,255,255,.14); --line-strong:rgba(255,255,255,.28);
+      --gate:#FFB259; --gate-soft:rgba(255,152,35,.16);
+      --done:#ffffff; --done-on:#13203c;
+      --bad:#ff9a90; --bad-soft:rgba(214,60,45,.18);
+      --chrome:#0b1426;
+      --shadow:0 20px 44px -24px rgba(0,0,0,.7);
+    }
+  }
+  :root[data-theme="dark"]{
+    --ground:#0b1426; --surface:#13203c; --surface-2:#1b2c50;
+    --ink:#ffffff; --muted:#9aa5bd; --muted-2:#7c88a2;
+    --line:rgba(255,255,255,.14); --line-strong:rgba(255,255,255,.28);
+    --gate:#FFB259; --gate-soft:rgba(255,152,35,.16);
+    --done:#ffffff; --done-on:#13203c;
+    --bad:#ff9a90; --bad-soft:rgba(214,60,45,.18);
+    --chrome:#0b1426;
+    --shadow:0 20px 44px -24px rgba(0,0,0,.7);
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--font-lat);background:var(--ground);color:var(--ink);line-height:1.6;
+       -webkit-font-smoothing:antialiased;padding:28px 20px 132px}
+  [dir="rtl"] .frame-body{font-family:var(--font-ar)}
+  .page{max-width:1040px;margin-inline:auto;display:flex;flex-direction:column;gap:20px}
+
+  .preamble{display:flex;flex-direction:column;gap:8px;padding-inline:4px}
+  .preamble h1{font-size:1.35rem;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+  .preamble p{color:var(--muted);font-size:.92rem;max-width:68ch}
+  .tag{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;font-size:.68rem;
+       font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--gate);
+       background:var(--gate-soft);padding:5px 11px;border-radius:var(--r-pill)}
+
+  .frame{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
+         overflow:hidden;box-shadow:var(--shadow);margin-inline:auto;width:100%;transition:width .18s}
+  .frame.narrow{width:390px}
+  .frame-top{background:var(--chrome);color:var(--chrome-ink);padding:11px 18px;display:flex;
+             align-items:center;gap:12px;font-size:.8rem;font-weight:600}
+  .dot-row{display:flex;gap:6px}
+  .dot{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.28)}
+  .crumb{opacity:.72;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .frame-body{padding:22px 20px 26px;display:grid;grid-template-columns:210px 1fr;gap:24px;min-height:420px}
+  .frame.narrow .frame-body{grid-template-columns:1fr;gap:18px}
+
+  /* --- decided step bar: checklist rail (issue 39) --- */
+  .rail{display:flex;flex-direction:column;gap:2px;border-inline-start:2px solid var(--line);align-self:start}
+  .rail .row{display:flex;align-items:center;gap:10px;padding:8px 11px;border-radius:var(--r-sm);
+             border-inline-start:3px solid transparent;margin-inline-start:-2px}
+  .rail .row.cur{background:var(--surface-2);border-inline-start-color:var(--gate-fill)}
+  .rail .g{flex:none;display:grid;place-items:center;width:23px;height:23px;border-radius:50%;
+           font-size:.7rem;font-weight:800;border:2px solid var(--line-strong);color:var(--muted)}
+  .rail .done .g{background:var(--done);border-color:var(--done);color:var(--done-on)}
+  .rail .gate .g{background:var(--gate-fill);border-color:var(--gate-fill);color:#3d2000}
+  .rail .nm{font-size:.87rem;font-weight:700;color:var(--muted);line-height:1.25}
+  .rail .done .nm,.rail .cur .nm{color:var(--ink)}
+  .frame.narrow .rail{flex-direction:row;overflow-x:auto;border-inline-start:0;border-block-end:2px solid var(--line);padding-block-end:8px}
+  .frame.narrow .rail .nm{display:none}
+
+  .pane{display:flex;flex-direction:column;gap:16px;min-width:0}
+  .pane h2{font-size:1.15rem;font-weight:800;letter-spacing:-.015em}
+  .sub{font-size:.86rem;color:var(--muted)}
+
+  /* ---- shared bits ---- */
+  .card{border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface-2);padding:14px}
+  .lbl{font-size:.76rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted-2);display:block;margin-block-end:6px}
+  select,input[type=text]{font:inherit;font-size:.88rem;width:100%;padding:8px 10px;border-radius:8px;
+    border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);font-family:inherit}
+  .btn{font:inherit;font-size:.84rem;font-weight:700;font-family:var(--font-lat);border:0;cursor:pointer;
+       padding:8px 14px;border-radius:var(--r-pill);background:var(--done);color:var(--done-on)}
+  .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line-strong)}
+  .btn.sm{font-size:.76rem;padding:5px 10px}
+  .row-btns{display:flex;gap:6px;flex-wrap:wrap}
+
+  .note{display:flex;gap:9px;align-items:flex-start;padding:10px 12px;border-radius:var(--r-sm);font-size:.83rem}
+  .note.gate{background:var(--gate-soft);color:var(--gate);font-weight:600}
+  .note.bad{background:var(--bad-soft);color:var(--bad);font-weight:600}
+  .note.ok{background:var(--surface-2);color:var(--muted);border:1px solid var(--line)}
+
+  .thumb{background:linear-gradient(135deg,var(--line) 0%,var(--line-strong) 100%);border-radius:8px;flex:none}
+
+  /* ---- drop zone (variants B, C) ---- */
+  .drop{border:2px dashed var(--line-strong);border-radius:var(--r-sm);background:var(--surface-2);
+        padding:26px 20px;display:flex;flex-direction:column;align-items:center;gap:9px;text-align:center}
+  .drop.gate{border-color:var(--gate-fill);background:var(--gate-soft)}
+  .drop .big{font-size:1rem;font-weight:800;color:var(--ink)}
+  .drop .dim{font-size:.82rem;color:var(--muted);font-variant-numeric:tabular-nums}
+  .cover-done{display:flex;gap:14px;align-items:flex-start}
+  .cover-done .thumb{width:132px;height:99px}
+  .frame.narrow .cover-done{flex-direction:column}
+  .frame.narrow .cover-done .thumb{width:100%;height:150px}
+
+  /* ---- item rows ---- */
+  .items{display:flex;flex-direction:column;gap:8px}
+  .item{display:flex;gap:11px;align-items:center;padding:9px;border:1px solid var(--line);
+        border-radius:var(--r-sm);background:var(--surface)}
+  .item .thumb{width:52px;height:39px}
+  .item .meta{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+  .item .nm{font-size:.85rem;font-weight:700}
+  .item .alt{font-size:.76rem;color:var(--muted-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .item .alt.missing{color:var(--gate);font-weight:600}
+  .badge{font-size:.68rem;font-weight:800;padding:2px 8px;border-radius:var(--r-pill);
+         background:var(--done);color:var(--done-on);letter-spacing:.04em}
+  .badge.slot{background:var(--line);color:var(--muted)}
+
+  .fieldrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .frame.narrow .fieldrow{grid-template-columns:1fr}
+
+  .foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-block-start:4px;border-block-start:1px solid var(--line);margin-block-start:2px;padding-block-start:14px}
+  .gatepill{display:inline-flex;align-items:center;gap:7px;font-size:.76rem;font-weight:700;
+            padding:4px 11px;border-radius:var(--r-pill);background:var(--gate-soft);color:var(--gate)}
+
+  /* ---- switcher ---- */
+  .switcher{position:fixed;inset-block-end:18px;inset-inline-start:50%;transform:translateX(-50%);
+    direction:ltr;display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;
+    background:#0b1426;color:#fff;border:1px solid rgba(255,255,255,.18);padding:7px 8px;
+    border-radius:var(--r-pill);box-shadow:0 16px 40px -16px rgba(0,0,0,.65);max-width:calc(100vw - 32px);z-index:50}
+  .switcher button{font-family:var(--font-lat);font-size:.78rem;font-weight:700;background:rgba(255,255,255,.10);
+    color:#fff;border:0;padding:7px 12px;border-radius:var(--r-pill);cursor:pointer}
+  .switcher button:hover{background:rgba(255,255,255,.2)}
+  .switcher button:focus-visible{outline:2px solid #FF9823;outline-offset:2px}
+  .switcher .arrow{width:30px;padding-inline:0}
+  .switcher .label{font-size:.78rem;font-weight:700;padding-inline:10px;min-width:176px;text-align:center}
+  .switcher .sep{width:1px;align-self:stretch;background:rgba(255,255,255,.2);margin-inline:3px}
+  .switcher button[aria-pressed="true"]{background:#FF9823;color:#3d2000}
+
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="page">
+  <div class="preamble">
+    <span class="tag">Prototype · issue 41</span>
+    <h1>How much of the media manager belongs in a step</h1>
+    <p>
+      The cover is the <strong>only</strong> thing here that blocks publishing — and today it is one of four
+      equal options in a dropdown, with its alt text hidden behind an "Edit meta" button. Both halves of the
+      gate are buried in chrome that treats them as ordinary. Flip variant, scenario, width and language below.
+    </p>
+  </div>
+
+  <div class="frame" id="frame">
+    <div class="frame-top">
+      <div class="dot-row"><i class="dot"></i><i class="dot"></i><i class="dot"></i></div>
+      <span>Qatra admin</span>
+      <span class="crumb" id="crumb"></span>
+    </div>
+    <div class="frame-body" id="body" dir="ltr">
+      <div class="rail" id="rail"></div>
+      <div class="pane" id="pane"></div>
+    </div>
+  </div>
+</div>
+
+<div class="switcher">
+  <button class="arrow" id="prev" aria-label="Previous variant">←</button>
+  <span class="label" id="vlabel"></span>
+  <button class="arrow" id="next" aria-label="Next variant">→</button>
+  <i class="sep"></i>
+  <button id="scen"></button>
+  <i class="sep"></i>
+  <button id="width" aria-pressed="false">Desktop</button>
+  <button id="dir" aria-pressed="false">English</button>
+</div>
+
+<script>
+const T = {
+  en:{
+    crumb:"Content › Projects › Atlas rebrand › Images",
+    steps:["What it is","The story","Images","Arabic","Review"],
+    h:"Images", dir:"English", width:["Desktop","Phone"],
+    coverTitle:"Cover image", coverNeed:"Exactly 1600 × 1200",
+    coverAsk:"Drop the cover image here", coverWhy:"This is the one image the project cannot publish without.",
+    altEn:"Alt text (English)", altAr:"Alt text (Arabic)",
+    altPlace:"Describe the image for someone who can't see it",
+    altMissing:"Alt text needed", noAlt:"No alt text",
+    more:"More images", moreHelp:"Optional. Shown in the project's gallery, in this order.",
+    addMore:"Add an image", slot:"Slot", file:"File", upload:"Upload",
+    slots:{cover:"Cover — 1600 × 1200",square:"Square — 1200 × 1200",wide:"Wide — 1600 × 700",video:"Video — 1920 × 1080"},
+    wrong:"That image is 1920 × 1080. The cover must be exactly 1600 × 1200.",
+    verified:"1600 × 1200 — correct size",
+    onPhone:"Uploading a cover needs a computer — the size has to be exact. The rest of this project can be written here.",
+    gatesLeft:n=>n+" left to publish", ready:"Nothing left to publish",
+    galleryEmpty:"No other images yet. A project can publish with the cover alone.",
+    back:"Back", nextb:"Next", setCover:"Make cover", editMeta:"Edit meta", del:"Delete",
+    up:"↑", down:"↓", coverBadge:"COVER", count:n=>n+" images"
+  },
+  ar:{
+    crumb:"المحتوى ‹ المشاريع ‹ أطلس ‹ الصور",
+    steps:["عن إيه المشروع","الحكاية","الصور","العربي","المراجعة"],
+    h:"الصور", dir:"العربية", width:["كمبيوتر","موبايل"],
+    coverTitle:"صورة الغلاف", coverNeed:"١٦٠٠ × ١٢٠٠ بالظبط",
+    coverAsk:"اسحب صورة الغلاف هنا", coverWhy:"دي الصورة الوحيدة اللي المشروع مينفعش يتنشر من غيرها.",
+    altEn:"نص بديل (إنجليزي)", altAr:"نص بديل (عربي)",
+    altPlace:"اوصف الصورة لحد مش شايفها",
+    altMissing:"محتاج نص بديل", noAlt:"مفيش نص بديل",
+    more:"صور إضافية", moreHelp:"اختيارية. بتظهر في جاليري المشروع بالترتيب ده.",
+    addMore:"ضيف صورة", slot:"النوع", file:"الملف", upload:"ارفع",
+    slots:{cover:"غلاف — ١٦٠٠ × ١٢٠٠",square:"مربعة — ١٢٠٠ × ١٢٠٠",wide:"عريضة — ١٦٠٠ × ٧٠٠",video:"فيديو — ١٩٢٠ × ١٠٨٠"},
+    wrong:"الصورة دي ١٩٢٠ × ١٠٨٠. الغلاف لازم يكون ١٦٠٠ × ١٢٠٠ بالظبط.",
+    verified:"١٦٠٠ × ١٢٠٠ — المقاس مظبوط",
+    onPhone:"رفع الغلاف محتاج كمبيوتر — المقاس لازم يكون مضبوط. باقي المشروع تقدر تكتبه من هنا.",
+    gatesLeft:n=>"فاضل "+n+" عشان تنشر", ready:"مفيش حاجة ناقصة للنشر",
+    galleryEmpty:"مفيش صور تانية لسه. المشروع ينفع يتنشر بالغلاف لوحده.",
+    back:"السابق", nextb:"التالي", setCover:"خليها الغلاف", editMeta:"تعديل", del:"حذف",
+    up:"↑", down:"↓", coverBadge:"غلاف", count:n=>n+" صور"
+  }
+};
+
+// scenarios: cover = null | {alt:bool} ; gallery count ; error
+const SCEN = [
+  {key:"Empty",       cover:null,           gallery:0, err:false},
+  {key:"Wrong size",  cover:null,           gallery:0, err:true },
+  {key:"Cover, no alt",cover:{alt:false},   gallery:0, err:false},
+  {key:"Full",        cover:{alt:true},     gallery:4, err:false}
+];
+const VAR = [
+  {k:"A",n:"Manager as-is"},
+  {k:"B",n:"Cover first, gallery below"},
+  {k:"C",n:"Cover only"}
+];
+
+let vi=0, si=0, lang="en", narrow=false;
+
+function gatesLeft(sc){
+  if(!sc.cover) return 1;
+  if(!sc.cover.alt) return 1;
+  return 0;
+}
+
+function rail(t,sc){
+  const st=["done","done","cur","open","open"];
+  const gate = gatesLeft(sc)>0;
+  return '<div class="rail">'+t.steps.map((n,i)=>{
+    let c = st[i]==="done"?"done":"";
+    if(i===2){ c = gate ? "gate cur" : "done cur"; }
+    const g = st[i]==="done"||(i===2&&!gate) ? "✓" : (i===2&&gate ? "!" : String(i+1));
+    return '<div class="row '+c+'"><span class="g">'+g+'</span><span class="nm">'+n+'</span></div>';
+  }).join('')+'</div>';
+}
+
+function foot(t,sc){
+  const n=gatesLeft(sc);
+  return '<div class="foot"><button class="btn ghost">'+t.back+'</button>'
+    +'<button class="btn">'+t.nextb+'</button>'
+    +(n? '<span class="gatepill">'+t.gatesLeft(n)+'</span>'
+       : '<span class="note ok" style="padding:4px 11px">'+t.ready+'</span>')+'</div>';
+}
+
+function galleryItems(t,count,fromIndex){
+  let h='<div class="items">';
+  for(let i=0;i<count;i++){
+    h+='<div class="item"><div class="thumb"></div><div class="meta">'
+      +'<span class="nm">image-'+(i+fromIndex)+'.jpg</span>'
+      +'<span class="alt">A wall of the finished identity system</span></div>'
+      +'<span class="badge slot">'+(i%2?'WIDE':'SQUARE')+'</span>'
+      +'<div class="row-btns"><button class="btn ghost sm">'+t.up+'</button>'
+      +'<button class="btn ghost sm">'+t.down+'</button>'
+      +'<button class="btn ghost sm">'+t.del+'</button></div></div>';
+  }
+  return h+'</div>';
+}
+
+/* ---------- A: the manager exactly as it is today ---------- */
+function A(t,sc){
+  let h='<h2>'+t.h+'</h2>';
+  h+='<div class="card"><span class="lbl">'+t.slot+'</span>'
+   + '<select><option>'+t.slots.cover+'</option><option>'+t.slots.square+'</option>'
+   + '<option>'+t.slots.wide+'</option><option>'+t.slots.video+'</option></select>'
+   + '<div style="height:10px"></div><span class="lbl">'+t.file+'</span>'
+   + '<input type="text" placeholder="atlas-cover.jpg" readonly>';
+  if(sc.err) h+='<div style="height:10px"></div><div class="note bad">'+t.wrong+'</div>';
+  h+='<div style="height:12px"></div><button class="btn">'+t.upload+'</button></div>';
+
+  const total=(sc.cover?1:0)+sc.gallery;
+  if(!total){ h+='<p class="sub">'+t.galleryEmpty+'</p>'; }
+  else{
+    h+='<div class="card"><strong style="font-size:.9rem">'+t.count(total)+'</strong>'
+     + '<div style="height:10px"></div><div class="items">';
+    if(sc.cover){
+      h+='<div class="item"><div class="thumb"></div><div class="meta">'
+        +'<span class="nm">atlas-cover.jpg</span>'
+        +'<span class="alt'+(sc.cover.alt?'':' missing')+'">'
+        +(sc.cover.alt?'The Atlas identity on a storefront':t.noAlt)+'</span></div>'
+        +'<span class="badge">'+t.coverBadge+'</span>'
+        +'<div class="row-btns"><button class="btn ghost sm">'+t.editMeta+'</button>'
+        +'<button class="btn ghost sm">'+t.del+'</button></div></div>';
+    }
+    h+='</div>'+(sc.gallery?galleryItems(t,sc.gallery,2):'')+'</div>';
+  }
+  return h+foot(t,sc);
+}
+
+/* ---------- B: cover gets its own zone, gallery below ---------- */
+function B(t,sc){
+  let h='<h2>'+t.h+'</h2>';
+  h+='<div><span class="lbl">'+t.coverTitle+'</span>';
+  if(!sc.cover){
+    h+='<div class="drop gate"><span class="big">'+t.coverAsk+'</span>'
+     + '<span class="dim">'+t.coverNeed+'</span>'
+     + '<span class="sub" style="max-width:44ch">'+t.coverWhy+'</span>'
+     + (narrow?'<div class="note gate" style="margin-block-start:6px">'+t.onPhone+'</div>':'')
+     + '</div>';
+    if(sc.err) h+='<div style="height:10px"></div><div class="note bad">'+t.wrong+'</div>';
+  }else{
+    h+='<div class="card"><div class="cover-done"><div class="thumb"></div>'
+     + '<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:9px">'
+     + '<div class="note ok" style="padding:5px 10px">'+t.verified+'</div>'
+     + '<div class="fieldrow"><div><span class="lbl">'+t.altEn+'</span>'
+     + '<input type="text" placeholder="'+t.altPlace+'" value="'
+     + (sc.cover.alt?'The Atlas identity on a storefront':'')+'"></div>'
+     + '<div><span class="lbl">'+t.altAr+'</span><input type="text" placeholder="'+t.altPlace+'"></div></div>'
+     + (sc.cover.alt?'':'<div class="note gate">'+t.altMissing+'</div>')
+     + '</div></div></div>';
+  }
+  h+='</div>';
+
+  h+='<div><span class="lbl">'+t.more+'</span><p class="sub" style="margin-block-end:9px">'+t.moreHelp+'</p>';
+  h+= sc.gallery ? galleryItems(t,sc.gallery,2)
+                 : '<div class="note ok">'+t.galleryEmpty+'</div>';
+  h+='<div style="height:10px"></div><button class="btn ghost sm">'+t.addMore+'</button></div>';
+  return h+foot(t,sc);
+}
+
+/* ---------- C: the step is the cover, nothing else ---------- */
+function C(t,sc){
+  let h='<h2>'+t.coverTitle+'</h2><p class="sub">'+t.coverWhy+'</p>';
+  if(!sc.cover){
+    h+='<div class="drop gate" style="padding:44px 20px"><span class="big">'+t.coverAsk+'</span>'
+     + '<span class="dim">'+t.coverNeed+'</span>'
+     + (narrow?'<div class="note gate" style="margin-block-start:10px">'+t.onPhone+'</div>':'')
+     + '</div>';
+    if(sc.err) h+='<div class="note bad">'+t.wrong+'</div>';
+  }else{
+    h+='<div class="cover-done"><div class="thumb" style="width:100%;height:210px"></div></div>'
+     + '<div class="note ok">'+t.verified+'</div>'
+     + '<div class="fieldrow"><div><span class="lbl">'+t.altEn+'</span>'
+     + '<input type="text" placeholder="'+t.altPlace+'" value="'
+     + (sc.cover.alt?'The Atlas identity on a storefront':'')+'"></div>'
+     + '<div><span class="lbl">'+t.altAr+'</span><input type="text" placeholder="'+t.altPlace+'"></div></div>'
+     + (sc.cover.alt?'':'<div class="note gate">'+t.altMissing+'</div>');
+  }
+  h+='<div class="note ok" style="margin-block-start:6px">'+t.galleryEmpty+'</div>';
+  return h+foot(t,sc);
+}
+
+function draw(){
+  const t=T[lang], sc=SCEN[si], v=VAR[vi];
+  document.getElementById("body").setAttribute("dir",lang==="ar"?"rtl":"ltr");
+  document.getElementById("frame").className="frame"+(narrow?" narrow":"");
+  document.getElementById("crumb").textContent=t.crumb;
+  document.getElementById("rail").outerHTML=rail(t,sc);
+  document.getElementById("pane").innerHTML = v.k==="A"?A(t,sc):v.k==="B"?B(t,sc):C(t,sc);
+  document.getElementById("vlabel").textContent=v.k+" · "+v.n;
+  document.getElementById("scen").textContent=sc.key;
+  document.getElementById("dir").textContent=t.dir;
+  document.getElementById("dir").setAttribute("aria-pressed",lang==="ar");
+  document.getElementById("width").textContent=narrow?t.width[1]:t.width[0];
+  document.getElementById("width").setAttribute("aria-pressed",narrow);
+}
+function redraw(){
+  // rail is replaced via outerHTML, so rebuild the whole body shell each time
+  const body=document.getElementById("body");
+  body.innerHTML='<div class="rail" id="rail"></div><div class="pane" id="pane"></div>';
+  draw();
+}
+document.getElementById("prev").onclick=()=>{vi=(vi+VAR.length-1)%VAR.length;redraw()};
+document.getElementById("next").onclick=()=>{vi=(vi+1)%VAR.length;redraw()};
+document.getElementById("scen").onclick=()=>{si=(si+1)%SCEN.length;redraw()};
+document.getElementById("dir").onclick=()=>{lang=lang==="en"?"ar":"en";redraw()};
+document.getElementById("width").onclick=()=>{narrow=!narrow;redraw()};
+addEventListener("keydown",e=>{
+  const tag=(e.target.tagName||"").toLowerCase();
+  if(tag==="input"||tag==="textarea"||tag==="select"||e.target.isContentEditable) return;
+  if(e.key==="ArrowLeft"){vi=(vi+VAR.length-1)%VAR.length;redraw()}
+  if(e.key==="ArrowRight"){vi=(vi+1)%VAR.length;redraw()}
+});
+redraw();
+</script>
