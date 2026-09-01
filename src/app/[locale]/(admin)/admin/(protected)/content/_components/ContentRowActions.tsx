@@ -11,7 +11,6 @@ import {
 import type { ContentEntity } from "@/lib/content/config";
 
 type Labels = Readonly<{
-  edit: string;
   archive: string;
   restore: string;
   delete: string;
@@ -23,7 +22,8 @@ type Labels = Readonly<{
 
 type Props = Readonly<{
   canDelete: boolean;
-  editHref: string;
+  primaryActionLabel: string;
+  primaryActionHref: string;
   entity: ContentEntity;
   id: string;
   isArchived: boolean;
@@ -34,7 +34,8 @@ type Props = Readonly<{
 
 export function ContentRowActions({
   canDelete,
-  editHref,
+  primaryActionLabel,
+  primaryActionHref,
   entity,
   id,
   isArchived,
@@ -88,8 +89,8 @@ export function ContentRowActions({
 
   return (
     <div className="content-row-actions">
-      <Link className="btn btn-ghost btn-sm" href={editHref}>
-        {labels.edit}
+      <Link className="btn btn-ghost btn-sm" href={primaryActionHref}>
+        {primaryActionLabel}
       </Link>
 
       {isArchived ? (

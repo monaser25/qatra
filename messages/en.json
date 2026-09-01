@@ -1706,6 +1706,7 @@
       "common": {
         "new": "New",
         "edit": "Edit",
+        "continue": "Continue",
         "create": "Create",
         "save": "Save changes",
         "saving": "Saving...",

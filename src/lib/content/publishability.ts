@@ -42,6 +42,7 @@ type WizardStepState = { step: WizardStepId; state: StepState };
 
 type Publishability = {
   steps: readonly WizardStepState[];
+  resumeStep: WizardStepId;
   gates: readonly PublishIssue[];
   warnings: readonly PublishIssue[];
   canPublish: boolean;
@@ -61,8 +62,10 @@ export function evaluatePublishability(input: PublishabilityInput): Publishabili
     step: id,
     state: stepState(id, fields, input.fields, gates),
   }));
+  const resumeStep = steps.find(({ state }) => state !== "complete")?.step
+    ?? steps[steps.length - 1]!.step;
 
-  return { steps, gates, warnings, canPublish: gates.length === 0 };
+  return { steps, resumeStep, gates, warnings, canPublish: gates.length === 0 };
 }
 
 function projectGates(media: readonly ProjectMediaRow[]): PublishIssue[] {

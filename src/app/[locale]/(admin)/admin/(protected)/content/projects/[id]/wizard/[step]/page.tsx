@@ -63,6 +63,7 @@ export default async function ProjectWizardPage({ params }: Props) {
     <ProjectWizardShell
       currentStep={rawStep}
       locale={locale}
+      projectId={id}
       steps={projectStepStates}
     >
       <ProjectWizardFields

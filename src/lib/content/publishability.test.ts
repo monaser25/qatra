@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import { evaluatePublishability } from "@/lib/content/publishability";
+import type { Database } from "@/lib/supabase/database.types";
+
+type ProjectFields = Partial<Database["public"]["Tables"]["projects"]["Row"]>;
 
 const completeProjectFields = {
   title_en: "Northstar",
@@ -78,7 +81,7 @@ function cover(overrides = {}) {
 }
 
 function project(
-  fields = completeProjectFields,
+  fields: ProjectFields = completeProjectFields,
   media: ReadonlyArray<{
     type: "image";
     is_cover: boolean;
@@ -108,6 +111,30 @@ function stateFor(
 }
 
 describe("evaluatePublishability", () => {
+  it("resumes a title-and-slug-only project at its incomplete basics step", () => {
+    const evaluation = project({
+      title_en: "Northstar",
+      slug: "northstar",
+    }, []);
+
+    expect(evaluation.resumeStep).toBe("basics");
+  });
+
+  it("resumes at the first incomplete step instead of skipping a later filled step", () => {
+    const evaluation = project({
+      ...completeProjectFields,
+      goal_en: null,
+    });
+
+    expect(evaluation.resumeStep).toBe("story");
+  });
+
+  it("resumes a complete project at the final review step", () => {
+    const evaluation = project();
+
+    expect(evaluation.resumeStep).toBe("review");
+  });
+
   it("blocks a project without media because it has no publishable cover", () => {
     const evaluation = project(completeProjectFields, []);
 

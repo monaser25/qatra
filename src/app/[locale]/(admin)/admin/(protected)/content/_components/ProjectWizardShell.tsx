@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { getTranslations } from "next-intl/server";
 
+import { Link } from "@/i18n/navigation";
 import { contentConfigs, type ContentField } from "@/lib/content/config";
 import {
   PROJECT_WIZARD_STEPS,
@@ -18,6 +19,7 @@ type Props = Readonly<{
   children: ReactNode;
   currentStep: ProjectWizardStepId;
   locale: "en" | "ar";
+  projectId?: string;
   steps: readonly ProjectWizardStepState[];
 }>;
 
@@ -45,6 +47,7 @@ export async function ProjectWizardShell({
   children,
   currentStep,
   locale,
+  projectId,
   steps,
 }: Props) {
   const t = await getTranslations({ locale, namespace: "Admin.content.wizard" });
@@ -59,14 +62,12 @@ export async function ProjectWizardShell({
       </header>
       <div className="project-wizard-layout">
         <ol className="project-wizard-rail">
-          {steps.map(({ state, step }, index) => (
-            <li
-              aria-current={step === currentStep ? "step" : undefined}
-              className={`project-wizard-rail-row is-${state}${
-                step === currentStep ? " is-current" : ""
-              }`}
-              key={step}
-            >
+          {steps.map(({ state, step }, index) => {
+            const isCurrentStep = step === currentStep;
+            const rowClassName = `project-wizard-rail-row is-${state}${
+              isCurrentStep ? " is-current" : ""
+            }`;
+            const stepCopy = <>
               <span className="project-wizard-glyph" aria-hidden="true">
                 {stepGlyph(state, index)}
               </span>
@@ -80,8 +81,25 @@ export async function ProjectWizardShell({
                 </span>
                 <span>{t(`steps.${step}.hint`)}</span>
               </span>
-            </li>
-          ))}
+            </>;
+
+            return (
+              <li
+                aria-current={isCurrentStep ? "step" : undefined}
+                className={isCurrentStep || !projectId ? rowClassName : undefined}
+                key={step}
+              >
+                {isCurrentStep || !projectId ? stepCopy : (
+                  <Link
+                    className={rowClassName}
+                    href={`/admin/content/projects/${projectId}/wizard/${step}`}
+                  >
+                    {stepCopy}
+                  </Link>
+                )}
+              </li>
+            );
+          })}
         </ol>
         <div className="project-wizard-panel">{children}</div>
       </div>

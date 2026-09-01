@@ -18,7 +18,6 @@ export async function ContentTable({ entity, locale, rows }: Props) {
   const config = contentConfigs[entity];
   const { capabilities } = await getCurrentProfileWithCapabilities();
   const rowLabels = {
-    edit: t("content.common.edit"),
     archive: t("content.common.archive"),
     restore: t("content.common.restore"),
     delete: t("content.common.deleteRow"),
@@ -54,33 +53,46 @@ export async function ContentTable({ entity, locale, rows }: Props) {
               </td>
             </tr>
           ) : (
-            rows.map((row) => (
-              <tr key={row.id} className={row.state === "archived" ? "is-archived" : undefined}>
-                <td>
-                  <strong>{row.title}</strong>
-                </td>
-                <td>
-                  <span className={`admin-badge content-state-${row.state}`}>
-                    {t(`content.state.${row.state}`)}
-                  </span>
-                </td>
-                {config.hasSlug && <td>{row.slug}</td>}
-                <td>{row.sortOrder ?? "—"}</td>
-                <td>{formatDate(row.updatedAt, locale)}</td>
-                <td>
-                  <ContentRowActions
-                    canDelete={capabilities.isAdmin}
-                    editHref={`${config.href}/${row.id}`}
-                    entity={entity}
-                    id={row.id}
-                    isArchived={row.state === "archived"}
-                    labels={rowLabels}
-                    locale={locale}
-                    title={row.title}
-                  />
-                </td>
-              </tr>
-            ))
+            rows.map((row) => {
+              const isDraftProject = entity === "projects" && row.state === "draft";
+
+              return (
+                <tr key={row.id} className={row.state === "archived" ? "is-archived" : undefined}>
+                  <td>
+                    <strong>{row.title}</strong>
+                  </td>
+                  <td>
+                    <span className={`admin-badge content-state-${row.state}`}>
+                      {t(`content.state.${row.state}`)}
+                    </span>
+                  </td>
+                  {config.hasSlug && <td>{row.slug}</td>}
+                  <td>{row.sortOrder ?? "—"}</td>
+                  <td>{formatDate(row.updatedAt, locale)}</td>
+                  <td>
+                    <ContentRowActions
+                      canDelete={capabilities.isAdmin}
+                      primaryActionHref={
+                        isDraftProject
+                          ? `${config.href}/${row.id}/wizard`
+                          : `${config.href}/${row.id}`
+                      }
+                      primaryActionLabel={
+                        isDraftProject
+                          ? t("content.common.continue")
+                          : t("content.common.edit")
+                      }
+                      entity={entity}
+                      id={row.id}
+                      isArchived={row.state === "archived"}
+                      labels={rowLabels}
+                      locale={locale}
+                      title={row.title}
+                    />
+                  </td>
+                </tr>
+              );
+            })
           )}
         </tbody>
       </table>
