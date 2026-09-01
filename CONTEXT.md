@@ -100,6 +100,16 @@ finished. This is a promise the admin makes, not a detail of how it is built: a
 draft is never unsaved work, and nothing in the wizard may be built in a way
 that makes that untrue.
 
+## Preview
+
+Seeing a draft rendered as the public page, exactly as a visitor would meet it,
+before deciding to publish. A preview is **the real page**, never a likeness of
+it drawn elsewhere in the admin: a likeness is believed, then drifts, and a
+preview that misrepresents is worse than none.
+
+Only drafts are previewable. Archived content is not — archiving is a deliberate
+removal, not work in progress.
+
 ## Form
 
 The single-screen editor used to change a content entity that already exists.
