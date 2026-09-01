@@ -1,6 +1,8 @@
 import {
   COLLECTION_WIZARD_STEPS,
   PROJECT_WIZARD_STEPS,
+  type CollectionWizardStepId,
+  type ProjectWizardStepId,
   type WizardStepId,
 } from "@/lib/content/wizard-steps";
 import {
@@ -37,17 +39,37 @@ type PublishabilityInput =
     };
 
 type StepState = "complete" | "blocking" | "open";
-type PublishIssue = { step: WizardStepId; messageKey: string; count?: number };
-type WizardStepState = { step: WizardStepId; state: StepState };
+type PublishIssue<Step extends WizardStepId = WizardStepId> = {
+  step: Step;
+  messageKey: string;
+  count?: number;
+};
+type WizardStepState<Step extends WizardStepId = WizardStepId> = {
+  step: Step;
+  state: StepState;
+};
 
-type Publishability = {
-  steps: readonly WizardStepState[];
-  resumeStep: WizardStepId;
-  gates: readonly PublishIssue[];
-  warnings: readonly PublishIssue[];
+type Publishability<Step extends WizardStepId = WizardStepId> = {
+  steps: readonly WizardStepState<Step>[];
+  resumeStep: Step;
+  gates: readonly PublishIssue<Step>[];
+  warnings: readonly PublishIssue<Step>[];
   canPublish: boolean;
 };
 
+// A project is never evaluated into a collection's steps, or the reverse, so the
+// entity decides which step ids can come back. Without these overloads every
+// caller ends up asserting that for itself, which is the same claim made in more
+// places and checked in none of them.
+export function evaluatePublishability(
+  input: Extract<PublishabilityInput, { entity: "projects" }>,
+): Publishability<ProjectWizardStepId>;
+export function evaluatePublishability(
+  input: Extract<PublishabilityInput, { entity: "collections" }>,
+): Publishability<CollectionWizardStepId>;
+export function evaluatePublishability(
+  input: PublishabilityInput,
+): Publishability;
 export function evaluatePublishability(input: PublishabilityInput): Publishability {
   const gates = input.entity === "projects"
     ? projectGates(input.media)

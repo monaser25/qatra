@@ -14,7 +14,6 @@ import { ProjectWizardFields } from "../../../../_components/ProjectWizardFields
 import {
   ProjectWizardShell,
   projectFieldsForStep,
-  type ProjectWizardStepState,
 } from "../../../../_components/ProjectWizardShell";
 
 type Locale = (typeof routing.locales)[number];
@@ -56,15 +55,13 @@ export default async function ProjectWizardPage({ params }: Props) {
     fields: project,
     media,
   });
-  const projectStepStates =
-    publishability.steps as readonly ProjectWizardStepState[];
 
   return (
     <ProjectWizardShell
       currentStep={rawStep}
       locale={locale}
       projectId={id}
-      steps={projectStepStates}
+      steps={publishability.steps}
     >
       <ProjectWizardFields
         fields={stepRendersFields(rawStep) ? projectFieldsForStep(rawStep) : []}
