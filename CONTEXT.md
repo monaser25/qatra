@@ -45,6 +45,13 @@ Only two entities have gates:
 An unmet gate is never a reason to reject a save. Drafts may be as incomplete as
 their author likes; a gate only stands between a draft and publication.
 
+A gate judges a draft **and its surroundings**, not the draft alone. A
+collection's gate depends on the publish state of projects that are not part of
+it, so a gate can stop being satisfied without its author touching anything.
+This is why the server, never the screen, is the authority on whether something
+may be published: what the author sees is an accurate report of a moment that
+has already passed.
+
 ## Warning
 
 Something the author should know before publishing, which does **not** block
