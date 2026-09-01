@@ -1,0 +1,364 @@
+<title>Review Step Variants</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+
+<style>
+  :root{
+    --ground:#eceef2; --surface:#ffffff; --surface-2:#F6F7F9;
+    --ink:#101a30; --muted:#5b6678; --muted-2:#7a8499;
+    --line:rgba(19,32,60,.12); --line-strong:rgba(19,32,60,.22);
+    --gate:#A15900; --gate-fill:#FF9823; --gate-soft:#ffe9cc;
+    --warn:#4a5878; --warn-soft:rgba(19,32,60,.06);
+    --done:#101a30; --done-on:#ffffff;
+    --chrome:#13203c; --chrome-ink:#ffffff;
+    --shadow:0 18px 40px -22px rgba(19,32,60,.28);
+    --r:16px; --r-sm:10px; --r-pill:999px;
+    --font-lat:'Plus Jakarta Sans',system-ui,sans-serif;
+    --font-ar:'IBM Plex Sans Arabic','Plus Jakarta Sans',system-ui,sans-serif;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --ground:#0b1426; --surface:#13203c; --surface-2:#1b2c50;
+      --ink:#ffffff; --muted:#9aa5bd; --muted-2:#7c88a2;
+      --line:rgba(255,255,255,.14); --line-strong:rgba(255,255,255,.28);
+      --gate:#FFB259; --gate-soft:rgba(255,152,35,.16);
+      --warn:#b9c4da; --warn-soft:rgba(255,255,255,.06);
+      --done:#ffffff; --done-on:#13203c; --chrome:#0b1426;
+      --shadow:0 20px 44px -24px rgba(0,0,0,.7);
+    }
+  }
+  :root[data-theme="dark"]{
+    --ground:#0b1426; --surface:#13203c; --surface-2:#1b2c50;
+    --ink:#ffffff; --muted:#9aa5bd; --muted-2:#7c88a2;
+    --line:rgba(255,255,255,.14); --line-strong:rgba(255,255,255,.28);
+    --gate:#FFB259; --gate-soft:rgba(255,152,35,.16);
+    --warn:#b9c4da; --warn-soft:rgba(255,255,255,.06);
+    --done:#ffffff; --done-on:#13203c; --chrome:#0b1426;
+    --shadow:0 20px 44px -24px rgba(0,0,0,.7);
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--font-lat);background:var(--ground);color:var(--ink);line-height:1.6;
+       -webkit-font-smoothing:antialiased;padding:28px 20px 132px}
+  [dir="rtl"] .frame-body{font-family:var(--font-ar)}
+  .page{max-width:1080px;margin-inline:auto;display:flex;flex-direction:column;gap:20px}
+  .preamble{display:flex;flex-direction:column;gap:8px;padding-inline:4px}
+  .preamble h1{font-size:1.35rem;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+  .preamble p{color:var(--muted);font-size:.92rem;max-width:70ch}
+  .tag{display:inline-flex;align-self:flex-start;font-size:.68rem;font-weight:700;letter-spacing:.14em;
+       text-transform:uppercase;color:var(--gate);background:var(--gate-soft);padding:5px 11px;border-radius:var(--r-pill)}
+
+  .frame{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
+         overflow:hidden;box-shadow:var(--shadow)}
+  .frame-top{background:var(--chrome);color:var(--chrome-ink);padding:11px 18px;display:flex;
+             align-items:center;gap:12px;font-size:.8rem;font-weight:600}
+  .dot-row{display:flex;gap:6px}.dot{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.28)}
+  .crumb{opacity:.72;font-weight:500}
+  .frame-body{padding:22px 20px 26px;display:grid;grid-template-columns:186px 1fr;gap:24px;min-height:520px}
+
+  .rail{display:flex;flex-direction:column;gap:2px;border-inline-start:2px solid var(--line);align-self:start}
+  .rail .row{display:flex;align-items:center;gap:10px;padding:8px 11px;border-radius:var(--r-sm);
+             border-inline-start:3px solid transparent;margin-inline-start:-2px}
+  .rail .row.cur{background:var(--surface-2);border-inline-start-color:var(--gate-fill)}
+  .rail .g{flex:none;display:grid;place-items:center;width:23px;height:23px;border-radius:50%;
+           font-size:.7rem;font-weight:800;border:2px solid var(--line-strong);color:var(--muted)}
+  .rail .done .g{background:var(--done);border-color:var(--done);color:var(--done-on)}
+  .rail .gate .g{background:var(--gate-fill);border-color:var(--gate-fill);color:#3d2000}
+  .rail .nm{font-size:.86rem;font-weight:700;color:var(--muted)}
+  .rail .done .nm,.rail .cur .nm{color:var(--ink)}
+
+  .pane{display:flex;flex-direction:column;gap:16px;min-width:0}
+  .pane h2{font-size:1.2rem;font-weight:800;letter-spacing:-.015em}
+  .sub{font-size:.86rem;color:var(--muted);max-width:64ch}
+  .lbl{font-size:.72rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted-2)}
+
+  /* the two lists — the shape everything shares */
+  .verdict{display:flex;flex-direction:column;gap:9px}
+  .vrow{display:flex;gap:11px;align-items:flex-start;padding:11px 13px;border-radius:var(--r-sm)}
+  .vrow.block{background:var(--gate-soft)}
+  .vrow.warn{background:var(--warn-soft);border:1px solid var(--line)}
+  .vmark{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;
+         font-size:.72rem;font-weight:800}
+  .block .vmark{background:var(--gate-fill);color:#3d2000}
+  .warn  .vmark{background:transparent;border:2px solid var(--line-strong);color:var(--muted)}
+  .vtxt{display:flex;flex-direction:column;gap:1px;min-width:0}
+  .vtitle{font-size:.88rem;font-weight:700}
+  .block .vtitle{color:var(--gate)}
+  .warn .vtitle{color:var(--ink)}
+  .vwhere{font-size:.76rem;color:var(--muted-2)}
+  .vgo{margin-inline-start:auto;flex:none}
+
+  .btn{font:inherit;font-family:var(--font-lat);font-size:.82rem;font-weight:700;border:0;cursor:pointer;
+       padding:8px 14px;border-radius:var(--r-pill);background:var(--done);color:var(--done-on)}
+  .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line-strong)}
+  .btn.sm{font-size:.74rem;padding:4px 10px}
+  .btn.pub{background:var(--gate-fill);color:#3d2000;font-size:.92rem;padding:11px 22px}
+
+  .note{padding:10px 12px;border-radius:var(--r-sm);font-size:.83rem}
+  .note.ok{background:var(--surface-2);color:var(--muted);border:1px solid var(--line)}
+
+  /* A — summary */
+  .summ{display:flex;flex-direction:column;gap:2px}
+  .sgrp{border:1px solid var(--line);border-radius:var(--r-sm);overflow:hidden;margin-block-end:9px}
+  .shead{display:flex;align-items:center;gap:10px;padding:10px 13px;background:var(--surface-2)}
+  .shead .g{flex:none;display:grid;place-items:center;width:21px;height:21px;border-radius:50%;
+            font-size:.68rem;font-weight:800;background:var(--done);color:var(--done-on)}
+  .shead.gate .g{background:var(--gate-fill);color:#3d2000}
+  .shead .t{font-size:.87rem;font-weight:800;flex:1}
+  .sbody{padding:11px 13px;display:grid;grid-template-columns:1fr 1fr;gap:9px 18px}
+  .pair{display:flex;flex-direction:column;gap:1px;min-width:0}
+  .pair .k{font-size:.7rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted-2)}
+  .pair .v{font-size:.84rem;overflow:hidden;text-overflow:ellipsis}
+  .pair .v.empty{color:var(--muted-2);font-style:italic}
+
+  /* B — preview */
+  .prevwrap{display:grid;grid-template-columns:1fr 268px;gap:16px;align-items:start}
+  .browser{border:1px solid var(--line-strong);border-radius:var(--r-sm);overflow:hidden;background:var(--surface)}
+  .btop{background:var(--surface-2);padding:7px 10px;display:flex;align-items:center;gap:8px;border-block-end:1px solid var(--line)}
+  .burl{flex:1;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-pill);
+        padding:3px 11px;font-size:.7rem;color:var(--muted-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tabs{display:flex;gap:4px}
+  .tabs button{font-family:var(--font-lat);font-size:.7rem;font-weight:700;border:1px solid var(--line);
+    background:var(--surface);color:var(--muted);padding:3px 10px;border-radius:var(--r-pill);cursor:pointer}
+  .tabs button[aria-pressed="true"]{background:var(--done);color:var(--done-on);border-color:var(--done)}
+  .site{padding:0 0 16px;font-size:.8rem}
+  .hero{background:var(--chrome);color:#fff;padding:22px 18px;display:flex;flex-direction:column;gap:5px}
+  .hero .ey{font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gate-fill);font-weight:700}
+  .hero .ti{font-size:1.3rem;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+  .hero .st{font-size:.78rem;opacity:.78}
+  .cover{height:118px;background:linear-gradient(135deg,var(--line) 0%,var(--line-strong) 100%)}
+  .cover.miss{background:var(--gate-soft);display:grid;place-items:center;color:var(--gate);font-weight:700;font-size:.78rem;text-align:center;padding:12px}
+  .sect{padding:14px 18px 0;display:flex;flex-direction:column;gap:4px}
+  .sect h4{font-size:.76rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted-2)}
+  .sect p{font-size:.8rem;color:var(--ink)}
+  .sect p.empty{color:var(--gate);font-style:italic}
+  .gal{padding:14px 18px 0;display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  .gal i{height:52px;border-radius:6px;background:linear-gradient(135deg,var(--line) 0%,var(--line-strong) 100%);display:block}
+  .side{display:flex;flex-direction:column;gap:10px}
+
+  .foot{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-block-start:1px solid var(--line);
+        padding-block-start:16px;margin-block-start:auto}
+  .foot .hintline{font-size:.8rem;color:var(--muted)}
+
+  .switcher{position:fixed;inset-block-end:18px;inset-inline-start:50%;transform:translateX(-50%);
+    direction:ltr;display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;
+    background:#0b1426;color:#fff;border:1px solid rgba(255,255,255,.18);padding:7px 8px;
+    border-radius:var(--r-pill);box-shadow:0 16px 40px -16px rgba(0,0,0,.65);max-width:calc(100vw - 32px);z-index:50}
+  .switcher button{font-family:var(--font-lat);font-size:.78rem;font-weight:700;background:rgba(255,255,255,.10);
+    color:#fff;border:0;padding:7px 12px;border-radius:var(--r-pill);cursor:pointer}
+  .switcher button:hover{background:rgba(255,255,255,.2)}
+  .switcher button:focus-visible{outline:2px solid #FF9823;outline-offset:2px}
+  .switcher .arrow{width:30px;padding-inline:0}
+  .switcher .label{font-size:.78rem;font-weight:700;padding-inline:10px;min-width:180px;text-align:center}
+  .switcher .sep{width:1px;align-self:stretch;background:rgba(255,255,255,.2);margin-inline:3px}
+  .switcher button[aria-pressed="true"]{background:#FF9823;color:#3d2000}
+
+  @media (max-width:820px){.frame-body{grid-template-columns:1fr}.prevwrap{grid-template-columns:1fr}.sbody{grid-template-columns:1fr}}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="page">
+  <div class="preamble">
+    <span class="tag">Prototype · issue 45</span>
+    <h1>The last screen before publishing</h1>
+    <p>
+      One evaluator hands this screen two lists: <strong>gates</strong>, which block, and <strong>warnings</strong>,
+      which do not. The hard part is making a warning read as information rather than failure while it sits beside
+      something that genuinely stops you. Both locales publish at once, so “is the Arabic thin?” is a question
+      asked here or nowhere.
+    </p>
+  </div>
+
+  <div class="frame">
+    <div class="frame-top">
+      <div class="dot-row"><i class="dot"></i><i class="dot"></i><i class="dot"></i></div>
+      <span>Qatra admin</span><span class="crumb" id="crumb"></span>
+    </div>
+    <div class="frame-body" id="body" dir="ltr">
+      <div id="railSlot"></div>
+      <div class="pane" id="pane"></div>
+    </div>
+  </div>
+</div>
+
+<div class="switcher">
+  <button class="arrow" id="prev" aria-label="Previous variant">←</button>
+  <span class="label" id="vlabel"></span>
+  <button class="arrow" id="next" aria-label="Next variant">→</button>
+  <i class="sep"></i>
+  <button id="scen"></button>
+  <i class="sep"></i>
+  <button id="dir" aria-pressed="false">English</button>
+</div>
+
+<script>
+const T={
+ en:{crumb:"Content › Projects › Taco Box › Review", dir:"English",
+  steps:["What it is","The story","Images","Arabic","Review"],
+  h:"Ready to publish?",
+  subBlocked:"Two things still need doing before this can go live.",
+  subWarn:"Nothing is stopping you. A couple of things are worth knowing first.",
+  subClean:"Everything is in place.",
+  blocking:"Stops publishing", worthKnowing:"Worth knowing", nothing:"Nothing outstanding",
+  go:"Take me there", publish:"Publish", back:"Back",
+  gates:{cover:["Cover image missing","Images"],alt:["Cover has no English alt text","Images"]},
+  warns:{ar:["The Arabic page will be thin","Arabic — 4 of 9 fields empty"],
+         galt:["2 gallery images have no alt text","Images"],
+         seo:["No SEO description","Falls back to the project summary"]},
+  view:"What visitors will see", en:"English", ar:"العربية",
+  missingCover:"No cover image yet",
+  fields:{title:"Title",client:"Client",year:"Year",slug:"Link",goal:"Goal",problem:"Problem",
+          solution:"Solution",result:"Result",cover:"Cover",gallery:"Gallery",altEn:"Alt (EN)",altAr:"Alt (AR)",
+          seoT:"SEO title",seoD:"SEO description"},
+  empty:"empty", imgs:n=>n+" images",
+  hintBlocked:"Publishing will take you to the first thing that needs doing.",
+  hintClean:"This goes live in both languages at once."},
+ ar:{crumb:"المحتوى ‹ المشاريع ‹ تاكو بوكس ‹ المراجعة", dir:"العربية",
+  steps:["عن إيه المشروع","الحكاية","الصور","العربي","المراجعة"],
+  h:"جاهز للنشر؟",
+  subBlocked:"فاضل حاجتين قبل ما ينزل.",
+  subWarn:"مفيش حاجة مانعاك. في حاجتين تعرفهم الأول.",
+  subClean:"كل حاجة في مكانها.",
+  blocking:"بيمنع النشر", worthKnowing:"تعرفها الأول", nothing:"مفيش حاجة ناقصة",
+  go:"وديني هناك", publish:"انشر", back:"السابق",
+  gates:{cover:["صورة الغلاف ناقصة","الصور"],alt:["الغلاف مالوش نص بديل إنجليزي","الصور"]},
+  warns:{ar:["الصفحة العربية هتطلع ناقصة","العربي — ٤ خانات من ٩ فاضية"],
+         galt:["صورتين في الجاليري من غير نص بديل","الصور"],
+         seo:["مفيش وصف SEO","هياخد وصف المشروع بدالها"]},
+  view:"اللي الزوار هيشوفوه", en:"English", ar:"العربية",
+  missingCover:"مفيش صورة غلاف لسه",
+  fields:{title:"العنوان",client:"العميل",year:"السنة",slug:"الرابط",goal:"الهدف",problem:"المشكلة",
+          solution:"الحل",result:"النتيجة",cover:"الغلاف",gallery:"الجاليري",altEn:"نص بديل (EN)",altAr:"نص بديل (AR)",
+          seoT:"عنوان SEO",seoD:"وصف SEO"},
+  empty:"فاضية", imgs:n=>n+" صور",
+  hintBlocked:"لما تدوس نشر هيوديك لأول حاجة ناقصة.",
+  hintClean:"بينزل بالعربي والإنجليزي مع بعض."}
+};
+
+const SCEN=[
+ {key:"Blocked",       gates:["cover","alt"], warns:["ar","galt"], cover:false, arThin:true,  gal:4},
+ {key:"Warnings only", gates:[],              warns:["ar","galt","seo"], cover:true, arThin:true, gal:4},
+ {key:"Clean",         gates:[],              warns:[],           cover:true,  arThin:false, gal:4}
+];
+const VAR=[{k:"A",n:"Summary of entries"},{k:"B",n:"Preview of the page"},{k:"C",n:"Just the verdict"}];
+let vi=0,si=0,lang="en",prevLang="en";
+
+function rail(t,sc){
+  const blocked=sc.gates.length>0;
+  return '<div class="rail">'+t.steps.map((n,i)=>{
+    if(i===2&&blocked) return '<div class="row gate"><span class="g">!</span><span class="nm">'+n+'</span></div>';
+    if(i===4) return '<div class="row cur '+(blocked?'':'done')+'"><span class="g">'+(blocked?'5':'✓')+'</span><span class="nm">'+n+'</span></div>';
+    return '<div class="row done"><span class="g">✓</span><span class="nm">'+n+'</span></div>';
+  }).join('')+'</div>';
+}
+
+function verdict(t,sc,compact){
+  let h='';
+  if(sc.gates.length){
+    h+='<div><span class="lbl">'+t.blocking+'</span><div class="verdict" style="margin-block-start:7px">';
+    sc.gates.forEach(k=>{const[a,b]=t.gates[k];
+      h+='<div class="vrow block"><span class="vmark">!</span><span class="vtxt">'
+        +'<span class="vtitle">'+a+'</span><span class="vwhere">'+b+'</span></span>'
+        +'<button class="btn ghost sm vgo">'+t.go+'</button></div>';});
+    h+='</div></div>';
+  }
+  if(sc.warns.length){
+    h+='<div><span class="lbl">'+t.worthKnowing+'</span><div class="verdict" style="margin-block-start:7px">';
+    sc.warns.forEach(k=>{const[a,b]=t.warns[k];
+      h+='<div class="vrow warn"><span class="vmark">i</span><span class="vtxt">'
+        +'<span class="vtitle">'+a+'</span><span class="vwhere">'+b+'</span></span>'
+        +'<button class="btn ghost sm vgo">'+t.go+'</button></div>';});
+    h+='</div></div>';
+  }
+  if(!sc.gates.length&&!sc.warns.length&&!compact) h+='<div class="note ok">'+t.nothing+'</div>';
+  return h;
+}
+
+function foot(t,sc){
+  return '<div class="foot"><button class="btn ghost">'+t.back+'</button>'
+    +'<button class="btn pub">'+t.publish+'</button>'
+    +'<span class="hintline">'+(sc.gates.length?t.hintBlocked:t.hintClean)+'</span></div>';
+}
+
+function sub(t,sc){ return sc.gates.length?t.subBlocked:(sc.warns.length?t.subWarn:t.subClean); }
+
+/* A — everything that was entered, grouped by step */
+function A(t,sc){
+  const f=t.fields;
+  const g=(cls,mark,title,rows)=>'<div class="sgrp"><div class="shead '+cls+'"><span class="g">'+mark+'</span>'
+    +'<span class="t">'+title+'</span></div><div class="sbody">'+rows+'</div></div>';
+  const p=(k,v,empty)=>'<div class="pair"><span class="k">'+k+'</span><span class="v'+(empty?' empty':'')+'">'+v+'</span></div>';
+  let h='<h2>'+t.h+'</h2><p class="sub">'+sub(t,sc)+'</p>'+verdict(t,sc,true);
+  h+='<div class="summ">';
+  h+=g('','✓',t.steps[0], p(f.title,"Taco Box")+p(f.client,"Taco Box")+p(f.year,"2026")+p(f.slug,"/work/taco-box"));
+  h+=g('','✓',t.steps[1], p(f.goal,"Make ordering feel as quick as the food")
+      +p(f.problem,"A paper menu and a phone line")+p(f.solution,"One-thumb ordering, live tracking")
+      +p(f.result,"Orders up, calls down"));
+  h+=g(sc.gates.length?'gate':'', sc.gates.length?'!':'✓', t.steps[2],
+      p(f.cover, sc.cover?"1600 × 1200":t.empty, !sc.cover)
+      +p(f.altEn, sc.gates.includes("alt")?t.empty:"A Taco Box meal on a counter", sc.gates.includes("alt"))
+      +p(f.gallery,t.imgs(sc.gal))+p(f.altAr,t.empty,true));
+  h+=g('','✓',t.steps[3], p(f.title,"تاكو بوكس")
+      +p(f.goal, sc.arThin?t.empty:"نخلي الطلب سريع زي الأكل", sc.arThin)
+      +p(f.problem,t.empty,true)+p(f.solution,t.empty,true));
+  h+='</div>';
+  return h+foot(t,sc);
+}
+
+/* B — a look at the public page, verdict beside it */
+function B(t,sc){
+  let h='<h2>'+t.h+'</h2><p class="sub">'+sub(t,sc)+'</p>';
+  const ar=prevLang==="ar";
+  h+='<div class="prevwrap"><div><div class="browser"><div class="btop">'
+    +'<span class="burl">qatra.studio/'+prevLang+'/work/taco-box</span>'
+    +'<div class="tabs"><button aria-pressed="'+(!ar)+'" data-pl="en">'+t.en+'</button>'
+    +'<button aria-pressed="'+ar+'" data-pl="ar">'+t.ar+'</button></div></div>'
+    +'<div class="site" dir="'+(ar?"rtl":"ltr")+'"'+(ar?' style="font-family:var(--font-ar)"':'')+'>';
+  h+='<div class="hero"><span class="ey">'+(ar?"مشروع":"Project")+'</span>'
+    +'<span class="ti">'+(ar?"تاكو بوكس":"Taco Box")+'</span>'
+    +'<span class="st">'+(ar?"٢٠٢٦":"2026")+'</span></div>';
+  h+= sc.cover?'<div class="cover"></div>':'<div class="cover miss">'+t.missingCover+'</div>';
+  const thin = ar && sc.arThin;
+  h+='<div class="sect"><h4>'+t.fields.goal+'</h4><p'+(thin?' class="empty"':'')+'>'
+    +(thin?(ar?"— فاضية —":"— empty —"):(ar?"نخلي الطلب سريع زي الأكل":"Make ordering feel as quick as the food"))+'</p></div>';
+  h+='<div class="sect"><h4>'+t.fields.problem+'</h4><p'+(thin?' class="empty"':'')+'>'
+    +(thin?(ar?"— فاضية —":"— empty —"):(ar?"منيو ورق وتليفون":"A paper menu and a phone line"))+'</p></div>';
+  h+='<div class="gal">'+Array.from({length:sc.gal},()=>'<i></i>').join('')+'</div>';
+  h+='</div></div></div><div class="side">'+verdict(t,sc,false)+'</div></div>';
+  return h+foot(t,sc);
+}
+
+/* C — the two lists and the button, nothing else */
+function C(t,sc){
+  let h='<h2>'+t.h+'</h2><p class="sub">'+sub(t,sc)+'</p>';
+  h+=verdict(t,sc,false);
+  return h+foot(t,sc);
+}
+
+function draw(){
+  const t=T[lang],sc=SCEN[si],v=VAR[vi];
+  const body=document.getElementById("body");
+  body.setAttribute("dir",lang==="ar"?"rtl":"ltr");
+  body.innerHTML='<div id="railSlot"></div><div class="pane" id="pane"></div>';
+  document.getElementById("railSlot").outerHTML=rail(t,sc);
+  document.getElementById("pane").innerHTML=v.k==="A"?A(t,sc):v.k==="B"?B(t,sc):C(t,sc);
+  document.getElementById("crumb").textContent=t.crumb;
+  document.getElementById("vlabel").textContent=v.k+" · "+v.n;
+  document.getElementById("scen").textContent=sc.key;
+  document.getElementById("dir").textContent=t.dir;
+  document.getElementById("dir").setAttribute("aria-pressed",lang==="ar");
+  document.querySelectorAll("[data-pl]").forEach(b=>b.onclick=()=>{prevLang=b.dataset.pl;draw()});
+}
+document.getElementById("prev").onclick=()=>{vi=(vi+VAR.length-1)%VAR.length;draw()};
+document.getElementById("next").onclick=()=>{vi=(vi+1)%VAR.length;draw()};
+document.getElementById("scen").onclick=()=>{si=(si+1)%SCEN.length;draw()};
+document.getElementById("dir").onclick=()=>{lang=lang==="en"?"ar":"en";draw()};
+addEventListener("keydown",e=>{
+  const tag=(e.target.tagName||"").toLowerCase();
+  if(tag==="input"||tag==="textarea"||e.target.isContentEditable) return;
+  if(e.key==="ArrowLeft"){vi=(vi+VAR.length-1)%VAR.length;draw()}
+  if(e.key==="ArrowRight"){vi=(vi+1)%VAR.length;draw()}
+});
+draw();
+</script>
