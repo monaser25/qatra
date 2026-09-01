@@ -1622,6 +1622,19 @@
       }
     },
     "content": {
+      "publish": {
+        "gates": {
+          "projectCoverRequired": "أضف صورة غلاف بالمقاسات الصحيحة مع نص بديل بالإنجليزية قبل النشر.",
+          "collectionProjectsRequired": "اختر مشروعًا واحدًا على الأقل لهذه القصة قبل النشر.",
+          "collectionPublishedProjectRequired": "تحتاج هذه القصة إلى مشروع منشور واحد على الأقل قبل النشر."
+        },
+        "warnings": {
+          "arabicTitleEmpty": "العنوان العربي فارغ.",
+          "arabicStoryIncomplete": "المحتوى العربي غير مكتمل.",
+          "galleryAltMissing": "{count, plural, zero {لا توجد صور معرض بلا نص بديل إنجليزي} one {صورة واحدة في المعرض بلا نص بديل إنجليزي} two {صورتان في المعرض بلا نص بديل إنجليزي} few {# صور في المعرض بلا نص بديل إنجليزي} many {# صورة في المعرض بلا نص بديل إنجليزي} other {# صورة في المعرض بلا نص بديل إنجليزي}}",
+          "seoDescriptionMissing": "الوصف التعريفي بالإنجليزية فارغ."
+        }
+      },
       "entities": {
         "projects": "المشاريع",
         "collections": "قصص العملاء المتكاملة",
