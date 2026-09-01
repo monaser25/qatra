@@ -1635,6 +1635,37 @@
           "seoDescriptionMissing": "The English SEO description is empty."
         }
       },
+      "wizard": {
+        "states": {
+          "complete": "Complete",
+          "blocking": "Blocking publication",
+          "open": "Not finished"
+        },
+        "heading": "Build your project",
+        "next": "Next",
+        "steps": {
+          "basics": {
+            "name": "What it is",
+            "hint": "Name the project and define its essentials."
+          },
+          "story": {
+            "name": "The story",
+            "hint": "Shape the challenge, approach and result."
+          },
+          "images": {
+            "name": "Images",
+            "hint": "Add the cover and project gallery."
+          },
+          "arabic": {
+            "name": "Arabic",
+            "hint": "Add the Arabic version when it is ready."
+          },
+          "review": {
+            "name": "Review & publish",
+            "hint": "Check the draft before publishing."
+          }
+        }
+      },
       "entities": {
         "projects": "Projects",
         "collections": "Client stories",

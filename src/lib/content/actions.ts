@@ -26,6 +26,13 @@ export type ContentActionState = Readonly<{
   fieldErrors: FieldErrors;
 }>;
 
+export type ProjectDraftActionState = Readonly<{
+  status: "idle" | "error" | "success";
+  messageKey: string | null;
+  fieldErrors: FieldErrors;
+  projectId: string | null;
+}>;
+
 type ProjectsInsert = Database["public"]["Tables"]["projects"]["Insert"];
 type ProjectsUpdate = Database["public"]["Tables"]["projects"]["Update"];
 type CollectionsInsert = Database["public"]["Tables"]["project_collections"]["Insert"];
@@ -91,6 +98,36 @@ const initialContentActionState: ContentActionState = {
   messageKey: null,
   fieldErrors: {},
 };
+
+export async function createProjectDraft(
+  _prevState: ProjectDraftActionState,
+  formData: FormData,
+): Promise<ProjectDraftActionState> {
+  const authorization = await contentAuthorization();
+  if (!authorization.canManageContent) {
+    return projectDraftError("content.errors.notAuthorized");
+  }
+
+  const fieldErrors: FieldErrors = {};
+  const title = requiredText(formData, "title_en", fieldErrors);
+  const slug = slugField(formData, fieldErrors);
+  if (hasErrors(fieldErrors)) return projectDraftValidationError(fieldErrors);
+
+  const supabase = await createClient();
+  const { data: createdProject, error } = await supabase
+    .from("projects")
+    .insert({ slug, title_en: title })
+    .select("id")
+    .single();
+  if (error) return projectDraftDatabaseError(error);
+
+  return {
+    status: "success",
+    messageKey: null,
+    fieldErrors: {},
+    projectId: createdProject.id,
+  };
+}
 
 export async function createContentEntity(
   entity: ContentEntity,
@@ -1297,6 +1334,35 @@ function actionError(messageKey: string): ContentActionState {
     messageKey,
     fieldErrors: {},
   };
+}
+
+function projectDraftError(messageKey: string): ProjectDraftActionState {
+  return { status: "error", messageKey, fieldErrors: {}, projectId: null };
+}
+
+function projectDraftValidationError(
+  fieldErrors: FieldErrors,
+): ProjectDraftActionState {
+  return {
+    status: "error",
+    messageKey: "content.errors.validation",
+    fieldErrors,
+    projectId: null,
+  };
+}
+
+function projectDraftDatabaseError(
+  error: { code?: string },
+): ProjectDraftActionState {
+  if (error.code === "23505") {
+    return {
+      status: "error",
+      messageKey: null,
+      fieldErrors: { slug: "slugTaken" },
+      projectId: null,
+    };
+  }
+  return projectDraftError("content.errors.database");
 }
 
 function databaseError(error: { code?: string }): ContentActionState {

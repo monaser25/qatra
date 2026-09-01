@@ -1,6 +1,15 @@
-import { routing } from "@/i18n/routing";
+import { setRequestLocale } from "next-intl/server";
 
-import { NewContentFormPage } from "../../_components/ContentFormPage";
+import { redirect } from "@/i18n/navigation";
+import { routing } from "@/i18n/routing";
+import { getCurrentProfileWithCapabilities } from "@/lib/auth/capabilities";
+
+import { ProjectDraftForm } from "../../_components/ProjectWizardFields";
+import {
+  PRE_DRAFT_PROJECT_STEPS,
+  PROJECT_DRAFT_FIELDS,
+  ProjectWizardShell,
+} from "../../_components/ProjectWizardShell";
 
 type Locale = (typeof routing.locales)[number];
 
@@ -12,5 +21,22 @@ export const dynamic = "force-dynamic";
 
 export default async function NewProjectPage({ params }: Props) {
   const { locale: rawLocale } = await params;
-  return <NewContentFormPage entity="projects" locale={rawLocale as Locale} />;
+  const locale = rawLocale as Locale;
+
+  setRequestLocale(locale);
+  const { capabilities } = await getCurrentProfileWithCapabilities();
+  if (!capabilities.canManageContent) {
+    redirect({ href: "/admin", locale });
+    return null;
+  }
+
+  return (
+    <ProjectWizardShell
+      currentStep="basics"
+      locale={locale}
+      steps={PRE_DRAFT_PROJECT_STEPS}
+    >
+      <ProjectDraftForm fields={PROJECT_DRAFT_FIELDS} locale={locale} />
+    </ProjectWizardShell>
+  );
 }
