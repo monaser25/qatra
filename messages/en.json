@@ -1649,6 +1649,42 @@
           "notSaved": "Not saved"
         },
         "finishLater": "Finish later",
+        "images": {
+          "heading": "Images",
+          "intro": "Set the publication cover first, then build the project gallery below.",
+          "cover": {
+            "eyebrow": "Required to publish",
+            "title": "Cover image",
+            "requiredSize": "Exactly {width} × {height}px",
+            "reason": "This is the one image the project cannot publish without. Its English alt text completes the same requirement.",
+            "chooseInstruction": "Choose the cover image",
+            "emptyHelp": "The required size is shown above so you can prepare the right file before uploading.",
+            "chooseFile": "Cover file",
+            "formats": "PNG, JPEG or WebP · Maximum 50 MB",
+            "previewAlt": "Current cover preview",
+            "selectedPreviewAlt": "Selected cover preview",
+            "verified": "Cover size verified: {width} × {height}px.",
+            "sizeUnverified": "This cover's size could not be verified. Replace it with an image that is exactly {width} × {height}px.",
+            "computerOnly": "Uploading a cover needs a computer because its size must be exact. You can keep writing the rest of the project on your phone.",
+            "replace": "Replace cover",
+            "deleteConfirm": "Delete the cover? The project will be blocked from publishing until you add another.",
+            "altRequired": "Add English alt text to complete this publication requirement.",
+            "altHelp": "English alt text is required to publish.",
+            "saveAlt": "Save alt text",
+            "upload": "Upload cover",
+            "uploading": "Uploading cover…"
+          },
+          "gallery": {
+            "eyebrow": "Optional",
+            "title": "More images",
+            "help": "Shown in the project's gallery, in this order. Add square images, wide images or video.",
+            "count": "Gallery items: {count}",
+            "empty": "No other images or video yet. A project can publish with the cover alone.",
+            "add": "Add to gallery",
+            "upload": "Upload to gallery",
+            "deleteConfirm": "Delete this gallery item? This cannot be undone."
+          }
+        },
         "steps": {
           "basics": {
             "name": "What it is",

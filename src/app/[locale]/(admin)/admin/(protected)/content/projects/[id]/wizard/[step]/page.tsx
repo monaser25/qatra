@@ -11,6 +11,7 @@ import {
 } from "@/lib/content/wizard-steps";
 
 import { ProjectWizardFields } from "../../../../_components/ProjectWizardFields";
+import { ProjectWizardMediaStep } from "../../../../_components/ProjectWizardMediaStep";
 import {
   ProjectWizardShell,
   projectFieldsForStep,
@@ -59,17 +60,23 @@ export default async function ProjectWizardPage({ params }: Props) {
   return (
     <ProjectWizardShell
       currentStep={rawStep}
+      initialFields={project}
+      initialMedia={media}
       locale={locale}
       projectId={id}
       steps={publishability.steps}
     >
-      <ProjectWizardFields
-        fields={stepRendersFields(rawStep) ? projectFieldsForStep(rawStep) : []}
-        legend={t(`steps.${rawStep}.name`)}
-        locale={locale}
-        projectId={id}
-        values={project}
-      />
+      {rawStep === "images" ? (
+        <ProjectWizardMediaStep locale={locale} projectId={id} />
+      ) : (
+        <ProjectWizardFields
+          fields={stepRendersFields(rawStep) ? projectFieldsForStep(rawStep) : []}
+          legend={t(`steps.${rawStep}.name`)}
+          locale={locale}
+          projectId={id}
+          values={project}
+        />
+      )}
     </ProjectWizardShell>
   );
 }
