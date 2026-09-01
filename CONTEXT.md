@@ -83,6 +83,12 @@ never cleaned up automatically — it is simply a draft that can be **continued*
 from wherever it stopped. Which step that is, is read from what the draft
 already contains.
 
+**Continuing returns everything the author had written**, including a sentence
+they were halfway through when they walked away — not only the steps they
+finished. This is a promise the admin makes, not a detail of how it is built: a
+draft is never unsaved work, and nothing in the wizard may be built in a way
+that makes that untrue.
+
 ## Form
 
 The single-screen editor used to change a content entity that already exists.
