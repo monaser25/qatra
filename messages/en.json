@@ -1649,6 +1649,31 @@
           "notSaved": "Not saved"
         },
         "finishLater": "Finish later",
+        "review": {
+          "heading": "Ready to publish?",
+          "blockedIntro": "There is still something to do before this project can go live.",
+          "warningsIntro": "Nothing is stopping you. A few things are worth knowing first.",
+          "cleanIntro": "Everything is in place.",
+          "blockingHeading": "What blocks publishing",
+          "warningsHeading": "What is worth knowing",
+          "nothingOutstanding": "Nothing is outstanding.",
+          "fixedIn": "Fix in {step}",
+          "goToStep": "Take me there",
+          "seoHeading": "Search listing",
+          "back": "Back",
+          "publish": "Publish project",
+          "publishing": "Publishing…",
+          "blockedHint": "Publishing takes you to the first thing that needs doing.",
+          "readyHint": "This publishes both languages at once."
+        },
+        "confirmation": {
+          "eyebrow": "Published",
+          "heading": "{title} is live.",
+          "body": "The project is now available to visitors in both languages.",
+          "viewLive": "View live project",
+          "edit": "Edit project",
+          "startAnother": "Start another project"
+        },
         "images": {
           "heading": "Images",
           "intro": "Set the publication cover first, then build the project gallery below.",

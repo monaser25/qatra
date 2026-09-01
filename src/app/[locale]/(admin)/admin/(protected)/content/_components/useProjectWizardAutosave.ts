@@ -15,6 +15,7 @@ export function useProjectWizardAutosave(projectId: string) {
   const statusRef = useRef<SaveStatus>("saved");
   const dirtyFieldsRef = useRef(new Map<string, string>());
   const savingRef = useRef(false);
+  const activeSaveRef = useRef<Promise<boolean> | null>(null);
   const mountedRef = useRef(false);
   const timerRef = useRef<number | null>(null);
   const flushRef = useRef<() => void>(() => undefined);
@@ -49,7 +50,10 @@ export function useProjectWizardAutosave(projectId: string) {
     savingRef.current = true;
     setSaveStatus("saving");
 
-    const saved = await saveWithRetries(projectId, batch);
+    const activeSave = saveWithRetries(projectId, batch);
+    activeSaveRef.current = activeSave;
+    const saved = await activeSave;
+    activeSaveRef.current = null;
     savingRef.current = false;
 
     if (saved) {
@@ -86,6 +90,21 @@ export function useProjectWizardAutosave(projectId: string) {
       timerRef.current === null,
     [],
   );
+
+  const saveBeforeLeaving = useCallback(async () => {
+    clearScheduledSave();
+
+    while (activeSaveRef.current || dirtyFieldsRef.current.size > 0) {
+      if (activeSaveRef.current) {
+        await activeSaveRef.current;
+      } else {
+        await saveQueuedFields();
+      }
+      if (statusRef.current === "unsaved") return false;
+    }
+
+    return isSafeToLeave();
+  }, [clearScheduledSave, isSafeToLeave, saveQueuedFields]);
 
   const markFieldDirty = useCallback(
     (name: string, nextValue: string) => {
@@ -143,6 +162,7 @@ export function useProjectWizardAutosave(projectId: string) {
   return {
     isSafeToLeave,
     queueTextFieldChange,
+    saveBeforeLeaving,
     saveDiscreteFieldChange,
     status,
   };

@@ -804,6 +804,274 @@ a.project-wizard-rail-row:focus-visible {
   margin: 0;
 }
 
+.project-review {
+  display: grid;
+  gap: 22px;
+}
+
+.project-review-header {
+  display: grid;
+  gap: 7px;
+}
+
+.project-review-header h2 {
+  font-size: 1.45rem;
+  margin: 0;
+}
+
+.project-review-header p,
+.project-review-publish-hint {
+  color: var(--slate);
+  margin: 0;
+}
+
+.project-review-group {
+  display: grid;
+  gap: 9px;
+}
+
+.project-review-group h3 {
+  color: var(--slate);
+  font-size: .76rem;
+  letter-spacing: .08em;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.project-review-list {
+  display: grid;
+  gap: 9px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.project-review-issue {
+  align-items: flex-start;
+  border-radius: var(--r-sm);
+  display: flex;
+  gap: 12px;
+  padding-block: 12px;
+  padding-inline: 14px;
+  text-decoration: none;
+}
+
+.project-review-issue.is-gate {
+  background: var(--orange-soft);
+  border: 2px solid transparent;
+}
+
+.project-review-issue.is-warning {
+  background: var(--white);
+  border: 1.5px solid rgba(19, 32, 60, .24);
+}
+
+.project-review-issue:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.project-review-issue-mark {
+  align-items: center;
+  border-radius: 50%;
+  display: inline-flex;
+  flex: none;
+  font-size: .75rem;
+  font-weight: 800;
+  block-size: 24px;
+  justify-content: center;
+  inline-size: 24px;
+}
+
+.project-review-issue.is-gate .project-review-issue-mark {
+  background: var(--orange);
+  color: #3d2000;
+}
+
+.project-review-issue.is-warning .project-review-issue-mark {
+  background: transparent;
+  border: 2px solid rgba(19, 32, 60, .36);
+  color: var(--slate);
+}
+
+.project-review-issue-copy {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+
+.project-review-issue-copy strong {
+  color: var(--ink);
+  font-size: .9rem;
+}
+
+.project-review-issue.is-gate .project-review-issue-copy strong {
+  color: var(--orange-text);
+}
+
+.project-review-issue-copy span {
+  color: var(--slate);
+  font-size: .8rem;
+}
+
+.project-review-issue-action {
+  border: 1px solid rgba(19, 32, 60, .3);
+  border-radius: var(--r-pill);
+  color: var(--ink);
+  flex: none;
+  font-size: .76rem;
+  font-weight: 800;
+  padding-block: 5px;
+  padding-inline: 10px;
+}
+
+.project-review-clear {
+  background: var(--off);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  color: var(--slate);
+  margin: 0;
+  padding-block: 11px;
+  padding-inline: 13px;
+}
+
+.project-review-footer {
+  align-items: center;
+  border-block-start: 1px solid var(--line);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding-block-start: 18px;
+}
+
+.project-review-publish-hint {
+  flex: 1 1 220px;
+  font-size: .82rem;
+}
+
+.project-review-actions,
+.project-publish-confirmation-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.project-review-publish,
+.project-publish-confirmation-live {
+  background: var(--ink);
+  color: var(--white);
+  justify-content: center;
+}
+
+.project-review-publish:hover,
+.project-publish-confirmation-live:hover {
+  background: var(--navy-2);
+}
+
+.project-review a:focus-visible,
+.project-review button:focus-visible,
+.project-publish-confirmation a:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.project-cover-zone:has(#project-cover-title:target) {
+  border-color: var(--orange);
+  box-shadow: 0 0 0 3px var(--orange-soft), var(--shadow-sm);
+}
+
+.project-gallery-zone:has(#project-gallery-title:target) {
+  border-radius: var(--r-sm);
+  outline: 2px solid var(--ink);
+  outline-offset: 8px;
+}
+
+#project-cover-title:target,
+#project-gallery-title:target,
+.project-wizard-panel :is(input, textarea, select):target {
+  scroll-margin-block-start: 24px;
+}
+
+.project-wizard-panel :is(input, textarea, select):target {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 3px rgba(19, 32, 60, .14);
+  outline: none;
+}
+
+.project-publish-confirmation {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-inline: auto;
+  max-inline-size: 760px;
+  padding-block: clamp(44px, 8vw, 82px);
+  text-align: center;
+}
+
+.project-publish-confirmation-mark {
+  align-items: center;
+  background: var(--ink);
+  border-radius: 50%;
+  color: var(--white);
+  display: inline-flex;
+  font-size: 1.4rem;
+  font-weight: 800;
+  block-size: 56px;
+  justify-content: center;
+  inline-size: 56px;
+}
+
+.project-publish-confirmation-eyebrow {
+  color: var(--slate);
+  font-size: .78rem;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.project-publish-confirmation h1 {
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  margin: 0;
+  max-inline-size: 18ch;
+  text-wrap: balance;
+}
+
+.project-publish-confirmation > p {
+  color: var(--slate);
+  margin: 0;
+  max-inline-size: 52ch;
+}
+
+.project-publish-confirmation-actions {
+  justify-content: center;
+  margin-block-start: 12px;
+}
+
+@media (max-width: 620px) {
+  .project-review-issue {
+    flex-wrap: wrap;
+  }
+
+  .project-review-issue-action {
+    margin-inline-start: 36px;
+  }
+
+  .project-review-footer,
+  .project-review-actions,
+  .project-publish-confirmation-actions {
+    align-items: stretch;
+    flex-direction: column;
+    inline-size: 100%;
+  }
+
+  .project-review-actions .btn,
+  .project-publish-confirmation-actions .btn {
+    justify-content: center;
+  }
+}
+
 .project-media-step {
   display: grid;
   gap: 28px;

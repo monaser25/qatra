@@ -10,6 +10,7 @@ describe("composeProjectWizardPatch", () => {
       year: "2026",
       tags_en: "brand, launch\nArabic",
       result_metrics: '{"conversion":"25%"}',
+      seo_description_en: "  A useful search description.  ",
     });
 
     expect(patchOutcome).toEqual({
@@ -20,6 +21,7 @@ describe("composeProjectWizardPatch", () => {
         year: 2026,
         tags_en: ["brand", "launch", "Arabic"],
         result_metrics: { conversion: "25%" },
+        seo_description_en: "A useful search description.",
       },
     });
   });

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { evaluatePublishability } from "@/lib/content/publishability";
+import { projectPublishIssueHref } from "@/lib/content/project-publish-navigation";
 import type { Database } from "@/lib/supabase/database.types";
 
 type ProjectFields = Partial<Database["public"]["Tables"]["projects"]["Row"]>;
@@ -260,5 +261,29 @@ describe("evaluatePublishability", () => {
     expect(evaluation.warnings).toEqual([]);
     expect(evaluation.steps.every((step) => step.state === "complete")).toBe(true);
     expect(evaluation.canPublish).toBe(true);
+  });
+});
+
+describe("projectPublishIssueHref", () => {
+  it("marks the combined cover requirement when publishing is blocked", () => {
+    expect(
+      projectPublishIssueHref("project-1", {
+        step: "images",
+        messageKey: "content.publish.gates.projectCoverRequired",
+      }),
+    ).toBe(
+      "/admin/content/projects/project-1/wizard/images#project-cover-title",
+    );
+  });
+
+  it("links a review warning to its autosaved field", () => {
+    expect(
+      projectPublishIssueHref("project-1", {
+        step: "review",
+        messageKey: "content.publish.warnings.seoDescriptionMissing",
+      }),
+    ).toBe(
+      "/admin/content/projects/project-1/wizard/review#content-seo_description_en",
+    );
   });
 });

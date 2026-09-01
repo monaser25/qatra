@@ -12,6 +12,7 @@ import {
 
 import { ProjectWizardFields } from "../../../../_components/ProjectWizardFields";
 import { ProjectWizardMediaStep } from "../../../../_components/ProjectWizardMediaStep";
+import { ProjectWizardReview } from "../../../../_components/ProjectWizardReview";
 import {
   ProjectWizardShell,
   projectFieldsForStep,
@@ -66,7 +67,16 @@ export default async function ProjectWizardPage({ params }: Props) {
       projectId={id}
       steps={publishability.steps}
     >
-      {rawStep === "images" ? (
+      {rawStep === "review" ? (
+        <ProjectWizardReview
+          fields={projectFieldsForStep("review")}
+          gates={publishability.gates}
+          locale={locale}
+          projectId={id}
+          values={project}
+          warnings={publishability.warnings}
+        />
+      ) : rawStep === "images" ? (
         <ProjectWizardMediaStep locale={locale} projectId={id} />
       ) : (
         <ProjectWizardFields

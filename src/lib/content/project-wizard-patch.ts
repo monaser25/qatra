@@ -36,6 +36,10 @@ const PROJECT_WIZARD_COLUMNS = [
   "solution_ar",
   "result_summary_ar",
   "tags_ar",
+  "seo_title_en",
+  "seo_description_en",
+  "seo_title_ar",
+  "seo_description_ar",
 ] as const satisfies readonly ProjectWizardColumnCandidate[];
 
 export type ProjectWizardColumn = (typeof PROJECT_WIZARD_COLUMNS)[number];

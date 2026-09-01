@@ -18,6 +18,8 @@ import {
   composeProjectWizardPatch,
   type ProjectWizardPatch,
 } from "@/lib/content/project-wizard-patch";
+import { projectPublishIssueHref } from "@/lib/content/project-publish-navigation";
+import { evaluatePublishability } from "@/lib/content/publishability";
 import type { Database, Json } from "@/lib/supabase/database.types";
 import { createClient } from "@/lib/supabase/server";
 
@@ -384,6 +386,93 @@ export async function updateProjectWizardDraft(
   }
 
   return { ok: true };
+}
+
+export async function publishProjectFromWizard(
+  projectId: string,
+  locale: Locale,
+): Promise<void> {
+  const authorization = await contentAuthorization();
+  if (!authorization.canManageContent) {
+    redirect({ href: "/admin", locale });
+  }
+
+  const supabase = await createClient();
+  const snapshot = await projectPublishingSnapshot(projectId, supabase);
+  const project = snapshot.project;
+  if (!project) {
+    redirect({ href: "/admin/content/projects", locale });
+    return;
+  }
+  if (project.state === "published") {
+    redirect({
+      href: `/admin/content/projects/${projectId}/wizard/published`,
+      locale,
+    });
+    return;
+  }
+  if (project.state !== "draft") {
+    redirect({ href: "/admin/content/projects", locale });
+    return;
+  }
+
+  const publishability = evaluatePublishability({
+    entity: "projects",
+    fields: project,
+    media: snapshot.media,
+  });
+  const firstGate = publishability.gates[0];
+  if (firstGate) {
+    redirect({
+      href: projectPublishIssueHref(projectId, firstGate),
+      locale,
+    });
+  }
+
+  if (!(await setProjectPublished(projectId, supabase))) {
+    redirect({
+      href: `/admin/content/projects/${projectId}/wizard/review`,
+      locale,
+    });
+  }
+
+  revalidateContentEntityPaths("projects");
+  redirect({
+    href: `/admin/content/projects/${projectId}/wizard/published`,
+    locale,
+  });
+}
+
+async function projectPublishingSnapshot(
+  projectId: string,
+  supabase: SupabaseServerClient,
+) {
+  const [projectResult, mediaResult] = await Promise.all([
+    supabase.from("projects").select("*").eq("id", projectId).maybeSingle(),
+    supabase
+      .from("project_media")
+      .select("type,is_cover,width,height,alt_en")
+      .eq("project_id", projectId),
+  ]);
+  if (projectResult.error) throw projectResult.error;
+  if (mediaResult.error) throw mediaResult.error;
+  return { project: projectResult.data, media: mediaResult.data ?? [] };
+}
+
+async function setProjectPublished(
+  projectId: string,
+  supabase: SupabaseServerClient,
+) {
+  const publishedAt = new Date().toISOString();
+  const { data: publishedProject, error } = await supabase
+    .from("projects")
+    .update({ state: "published", published_at: publishedAt })
+    .eq("id", projectId)
+    .eq("state", "draft")
+    .select("id")
+    .maybeSingle();
+  if (error) throw error;
+  return Boolean(publishedProject);
 }
 
 export async function updateServiceInline(
