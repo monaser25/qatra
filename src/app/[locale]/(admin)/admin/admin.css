@@ -746,6 +746,50 @@
   min-width: 0;
 }
 
+.project-wizard-fields {
+  display: grid;
+  gap: 22px;
+}
+
+.project-wizard-footer {
+  align-items: center;
+  border-top: 1px solid var(--line);
+  display: flex;
+  gap: 14px;
+  justify-content: flex-end;
+  padding-top: 18px;
+}
+
+.project-wizard-save-status {
+  align-items: center;
+  color: var(--slate-2);
+  display: inline-flex;
+  font-size: .86rem;
+  font-weight: 700;
+  gap: 8px;
+}
+
+.project-wizard-save-dot {
+  background: currentColor;
+  border-radius: 50%;
+  height: 8px;
+  width: 8px;
+}
+
+.project-wizard-save-status.is-saved {
+  color: #1c8454;
+}
+
+.project-wizard-save-status.is-unsaved {
+  color: #a33424;
+}
+
+.project-wizard-footer .btn:disabled {
+  cursor: not-allowed;
+  opacity: .5;
+  transform: none;
+}
+
 .project-wizard-empty-title {
   font-size: 1.4rem;
   margin: 0;

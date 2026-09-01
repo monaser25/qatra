@@ -1643,6 +1643,12 @@
         },
         "heading": "Build your project",
         "next": "Next",
+        "saveStates": {
+          "saving": "Saving…",
+          "saved": "Saved",
+          "notSaved": "Not saved"
+        },
+        "finishLater": "Finish later",
         "steps": {
           "basics": {
             "name": "What it is",

@@ -14,6 +14,10 @@ import {
 } from "@/lib/content/config";
 import { getCurrentProfileWithCapabilities } from "@/lib/auth/capabilities";
 import { PROJECT_MEDIA_PRESETS } from "@/lib/content/media-rules";
+import {
+  composeProjectWizardPatch,
+  type ProjectWizardPatch,
+} from "@/lib/content/project-wizard-patch";
 import type { Database, Json } from "@/lib/supabase/database.types";
 import { createClient } from "@/lib/supabase/server";
 
@@ -53,6 +57,8 @@ type ProjectInlinePayloadResult =
 
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const PROJECT_MEDIA_BUCKET = "project-media";
+const PROJECT_WIZARD_SAVE_ERROR =
+  "Admin.content.wizard.saveStates.notSaved";
 const PROJECT_INLINE_COLUMNS = [
   "title_en",
   "title_ar",
@@ -336,6 +342,46 @@ export async function updateProjectInline(
   }
 
   revalidateProjectInlinePaths(slug);
+
+  return { ok: true };
+}
+
+export async function updateProjectWizardDraft(
+  projectId: string,
+  partial: ProjectWizardPatch,
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  const { capabilities } = await getCurrentProfileWithCapabilities();
+  if (!capabilities.canManageContent || !projectId) {
+    return { ok: false, error: PROJECT_WIZARD_SAVE_ERROR };
+  }
+
+  const payloadResult = composeProjectWizardPatch(partial);
+  if (!payloadResult.ok) {
+    return { ok: false, error: PROJECT_WIZARD_SAVE_ERROR };
+  }
+
+  if (Object.keys(payloadResult.payload).length === 0) {
+    return { ok: true };
+  }
+
+  const supabase = await createClient();
+  const { data: updatedProject, error } = await supabase
+    .from("projects")
+    .update(payloadResult.payload)
+    .eq("id", projectId)
+    .eq("state", "draft")
+    .select("id")
+    .maybeSingle();
+  if (error || !updatedProject) {
+    if (error) {
+      console.error(
+        "[updateProjectWizardDraft] DB error:",
+        error.code,
+        error.message,
+      );
+    }
+    return { ok: false, error: PROJECT_WIZARD_SAVE_ERROR };
+  }
 
   return { ok: true };
 }

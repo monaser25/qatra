@@ -65,18 +65,13 @@ export default async function ProjectWizardPage({ params }: Props) {
       locale={locale}
       steps={projectStepStates}
     >
-      {stepRendersFields(rawStep) ? (
-        <ProjectWizardFields
-          fields={projectFieldsForStep(rawStep)}
-          legend={t(`steps.${rawStep}.name`)}
-          locale={locale}
-          values={project}
-        />
-      ) : (
-        <h2 className="project-wizard-empty-title">
-          {t(`steps.${rawStep}.name`)}
-        </h2>
-      )}
+      <ProjectWizardFields
+        fields={stepRendersFields(rawStep) ? projectFieldsForStep(rawStep) : []}
+        legend={t(`steps.${rawStep}.name`)}
+        locale={locale}
+        projectId={id}
+        values={project}
+      />
     </ProjectWizardShell>
   );
 }

@@ -1,6 +1,11 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import {
+  useActionState,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import { useTranslations } from "next-intl";
 
 import { useRouter } from "@/i18n/navigation";
@@ -18,11 +23,13 @@ import {
   stringValue,
   type FormRecord,
 } from "./ContentFields";
+import { useProjectWizardAutosave } from "./useProjectWizardAutosave";
 
 type FieldsProps = Readonly<{
   fields: readonly ContentField[];
   legend: string;
   locale: "en" | "ar";
+  projectId: string;
   values: FormRecord;
 }>;
 
@@ -44,7 +51,6 @@ const idleProjectDraftState: ProjectDraftActionState = {
   fieldErrors: {},
   projectId: null,
 };
-
 export function ProjectDraftForm({ fields, locale }: DraftProps) {
   const t = useTranslations("Admin");
   const router = useRouter();
@@ -115,35 +121,94 @@ export function ProjectWizardFields({
   fields,
   legend,
   locale,
+  projectId,
   values,
 }: FieldsProps) {
   const t = useTranslations("Admin");
+  const wizardT = useTranslations("Admin.content.wizard");
+  const router = useRouter();
   const initialSlug = stringValue(values.slug);
   const [slug, setSlug] = useState(initialSlug);
   const [slugEdited, setSlugEdited] = useState(Boolean(initialSlug));
+  const {
+    isSafeToLeave,
+    queueTextFieldChange,
+    saveDiscreteFieldChange,
+    status,
+  } = useProjectWizardAutosave(projectId);
+  const immediateFields = useMemo(
+    () =>
+      new Set(
+        fields
+          .filter(
+            (fieldConfig) =>
+              fieldConfig.type === "checkbox" || fieldConfig.type === "select",
+          )
+          .map((fieldConfig) => fieldConfig.name),
+      ),
+    [fields],
+  );
 
   function updateTitle(nextTitle: string) {
     if (!slugEdited) setSlug(slugify(nextTitle));
   }
 
   return (
-    <div dir={locale === "ar" ? "rtl" : "ltr"}>
-      <FieldSection
-        fields={fields}
-        legend={legend}
-        locale={locale}
-        onSlugChange={(nextSlug) => {
-          setSlugEdited(true);
-          setSlug(nextSlug);
-        }}
-        onTitleChange={updateTitle}
-        projectOptions={emptyOptions}
-        serviceOptions={emptyOptions}
-        slug={slug}
-        state={idleContentState}
-        t={t}
-        values={values}
-      />
+    <div
+      className="project-wizard-fields"
+      dir={locale === "ar" ? "rtl" : "ltr"}
+    >
+      {fields.length ? (
+        <FieldSection
+          fields={fields}
+          legend={legend}
+          locale={locale}
+          onFieldChange={(name, nextValue) => {
+            if (immediateFields.has(name)) {
+              saveDiscreteFieldChange(name, nextValue);
+            } else {
+              queueTextFieldChange(name, nextValue);
+            }
+          }}
+          onSlugChange={(nextSlug) => {
+            setSlugEdited(true);
+            setSlug(nextSlug);
+          }}
+          onTitleChange={updateTitle}
+          projectOptions={emptyOptions}
+          serviceOptions={emptyOptions}
+          slug={slug}
+          state={idleContentState}
+          t={t}
+          values={values}
+        />
+      ) : (
+        <h2 className="project-wizard-empty-title">{legend}</h2>
+      )}
+      <footer className="project-wizard-footer">
+        <span
+          aria-live="polite"
+          className={`project-wizard-save-status is-${status}`}
+          role={status === "unsaved" ? "alert" : "status"}
+        >
+          <span aria-hidden="true" className="project-wizard-save-dot" />
+          {wizardT(
+            status === "unsaved"
+              ? "saveStates.notSaved"
+              : `saveStates.${status}`,
+          )}
+        </span>
+        <button
+          className="btn btn-ghost btn-sm"
+          disabled={status !== "saved"}
+          onClick={() => {
+            if (isSafeToLeave()) router.push("/admin/content/projects");
+          }}
+          type="button"
+        >
+          {wizardT("finishLater")}
+        </button>
+      </footer>
     </div>
   );
 }

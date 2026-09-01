@@ -1643,6 +1643,12 @@
         },
         "heading": "أنشئ مشروعك",
         "next": "التالي",
+        "saveStates": {
+          "saving": "جارٍ الحفظ…",
+          "saved": "تم الحفظ",
+          "notSaved": "لم يتم الحفظ"
+        },
+        "finishLater": "أكمل لاحقًا",
         "steps": {
           "basics": {
             "name": "عن المشروع",
