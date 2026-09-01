@@ -28,6 +28,10 @@ and is the last thing that happens to a draft.
 The inverse is **unpublish**, which returns the entity to draft. Unpublishing is
 not archiving: an unpublished entity is still being worked on.
 
+**Restoring** brings an archived entity back — always to draft, never to
+whatever it was before. Leaving the archive returns work to the desk, not to the
+public site; putting it back there is a separate, deliberate act.
+
 ## Publish gate
 
 A condition a content entity must satisfy before it can be published. A gate
