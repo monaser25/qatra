@@ -1,0 +1,326 @@
+<title>Project Picker Variants</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+
+<style>
+  :root{
+    --ground:#eceef2; --surface:#ffffff; --surface-2:#F6F7F9;
+    --ink:#101a30; --muted:#5b6678; --muted-2:#7a8499;
+    --line:rgba(19,32,60,.12); --line-strong:rgba(19,32,60,.22);
+    --gate:#A15900; --gate-fill:#FF9823; --gate-soft:#ffe9cc;
+    --done:#101a30; --done-on:#ffffff;
+    --chrome:#13203c; --chrome-ink:#ffffff;
+    --shadow:0 18px 40px -22px rgba(19,32,60,.28);
+    --r:16px; --r-sm:10px; --r-pill:999px;
+    --font-lat:'Plus Jakarta Sans',system-ui,sans-serif;
+    --font-ar:'IBM Plex Sans Arabic','Plus Jakarta Sans',system-ui,sans-serif;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --ground:#0b1426; --surface:#13203c; --surface-2:#1b2c50;
+      --ink:#ffffff; --muted:#9aa5bd; --muted-2:#7c88a2;
+      --line:rgba(255,255,255,.14); --line-strong:rgba(255,255,255,.28);
+      --gate:#FFB259; --gate-soft:rgba(255,152,35,.16);
+      --done:#ffffff; --done-on:#13203c; --chrome:#0b1426;
+      --shadow:0 20px 44px -24px rgba(0,0,0,.7);
+    }
+  }
+  :root[data-theme="dark"]{
+    --ground:#0b1426; --surface:#13203c; --surface-2:#1b2c50;
+    --ink:#ffffff; --muted:#9aa5bd; --muted-2:#7c88a2;
+    --line:rgba(255,255,255,.14); --line-strong:rgba(255,255,255,.28);
+    --gate:#FFB259; --gate-soft:rgba(255,152,35,.16);
+    --done:#ffffff; --done-on:#13203c; --chrome:#0b1426;
+    --shadow:0 20px 44px -24px rgba(0,0,0,.7);
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--font-lat);background:var(--ground);color:var(--ink);line-height:1.6;
+       -webkit-font-smoothing:antialiased;padding:28px 20px 132px}
+  [dir="rtl"] .frame-body{font-family:var(--font-ar)}
+  .page{max-width:1060px;margin-inline:auto;display:flex;flex-direction:column;gap:20px}
+  .preamble{display:flex;flex-direction:column;gap:8px;padding-inline:4px}
+  .preamble h1{font-size:1.35rem;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+  .preamble p{color:var(--muted);font-size:.92rem;max-width:68ch}
+  .tag{display:inline-flex;align-self:flex-start;font-size:.68rem;font-weight:700;letter-spacing:.14em;
+       text-transform:uppercase;color:var(--gate);background:var(--gate-soft);padding:5px 11px;border-radius:var(--r-pill)}
+
+  .frame{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
+         overflow:hidden;box-shadow:var(--shadow)}
+  .frame-top{background:var(--chrome);color:var(--chrome-ink);padding:11px 18px;display:flex;
+             align-items:center;gap:12px;font-size:.8rem;font-weight:600}
+  .dot-row{display:flex;gap:6px}
+  .dot{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.28)}
+  .crumb{opacity:.72;font-weight:500}
+  .frame-body{padding:22px 20px 26px;display:grid;grid-template-columns:196px 1fr;gap:24px;min-height:470px}
+
+  .rail{display:flex;flex-direction:column;gap:2px;border-inline-start:2px solid var(--line);align-self:start}
+  .rail .row{display:flex;align-items:center;gap:10px;padding:8px 11px;border-radius:var(--r-sm);
+             border-inline-start:3px solid transparent;margin-inline-start:-2px}
+  .rail .row.cur{background:var(--surface-2);border-inline-start-color:var(--gate-fill)}
+  .rail .g{flex:none;display:grid;place-items:center;width:23px;height:23px;border-radius:50%;
+           font-size:.7rem;font-weight:800;border:2px solid var(--line-strong);color:var(--muted)}
+  .rail .done .g{background:var(--done);border-color:var(--done);color:var(--done-on)}
+  .rail .gate .g{background:var(--gate-fill);border-color:var(--gate-fill);color:#3d2000}
+  .rail .nm{font-size:.87rem;font-weight:700;color:var(--muted);line-height:1.25}
+  .rail .done .nm,.rail .cur .nm{color:var(--ink)}
+
+  .pane{display:flex;flex-direction:column;gap:14px;min-width:0}
+  .pane h2{font-size:1.15rem;font-weight:800;letter-spacing:-.015em}
+  .sub{font-size:.86rem;color:var(--muted);max-width:62ch}
+  .lbl{font-size:.74rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted-2)}
+
+  .note{padding:10px 12px;border-radius:var(--r-sm);font-size:.83rem}
+  .note.gate{background:var(--gate-soft);color:var(--gate);font-weight:600}
+  .note.ok{background:var(--surface-2);color:var(--muted);border:1px solid var(--line)}
+
+  .pill{font-size:.66rem;font-weight:800;padding:2px 8px;border-radius:var(--r-pill);letter-spacing:.05em;flex:none}
+  .pill.pub{background:var(--done);color:var(--done-on)}
+  .pill.draft{background:var(--gate-soft);color:var(--gate)}
+
+  .btn{font:inherit;font-family:var(--font-lat);font-size:.8rem;font-weight:700;border:0;cursor:pointer;
+       padding:6px 12px;border-radius:var(--r-pill);background:var(--done);color:var(--done-on)}
+  .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line-strong)}
+  .btn.sm{font-size:.74rem;padding:4px 9px}
+
+  .list{display:flex;flex-direction:column;gap:6px}
+  .it{display:flex;align-items:center;gap:10px;padding:9px 11px;border:1px solid var(--line);
+      border-radius:var(--r-sm);background:var(--surface)}
+  .it .nm{font-size:.87rem;font-weight:700;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .it .meta{font-size:.75rem;color:var(--muted-2);flex:none}
+  .it.dim{opacity:.62}
+  .it.chosen{background:var(--surface-2);border-color:var(--line-strong)}
+  .ord{flex:none;display:grid;place-items:center;width:23px;height:23px;border-radius:50%;
+       background:var(--done);color:var(--done-on);font-size:.72rem;font-weight:800;font-variant-numeric:tabular-nums}
+
+  /* A: the wall as it is today */
+  .wall{display:flex;flex-direction:column;gap:4px}
+  .wallrow{display:grid;grid-template-columns:1fr 92px;gap:12px;align-items:center;
+           padding:7px 9px;border-block-end:1px solid var(--line)}
+  .wallrow label{display:flex;align-items:center;gap:9px;font-size:.87rem;font-weight:600;cursor:pointer}
+  .wallrow input[type=number]{font:inherit;font-size:.82rem;width:100%;padding:5px 8px;border-radius:7px;
+    border:1px solid var(--line-strong);background:var(--surface);color:var(--ink)}
+  .wallrow .cap{font-size:.68rem;color:var(--muted-2)}
+
+  /* B: two panes */
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+  .col{display:flex;flex-direction:column;gap:8px;min-width:0}
+  .colhead{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+
+  /* C: one list, chosen promoted */
+  .grp{display:flex;flex-direction:column;gap:8px}
+  .divider{display:flex;align-items:center;gap:10px;color:var(--muted-2);font-size:.72rem;
+           font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+  .divider::after{content:"";flex:1;height:1px;background:var(--line)}
+
+  .foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-block-start:1px solid var(--line);
+        padding-block-start:14px;margin-block-start:auto}
+  .gatepill{display:inline-flex;font-size:.76rem;font-weight:700;padding:4px 11px;
+            border-radius:var(--r-pill);background:var(--gate-soft);color:var(--gate)}
+
+  .switcher{position:fixed;inset-block-end:18px;inset-inline-start:50%;transform:translateX(-50%);
+    direction:ltr;display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;
+    background:#0b1426;color:#fff;border:1px solid rgba(255,255,255,.18);padding:7px 8px;
+    border-radius:var(--r-pill);box-shadow:0 16px 40px -16px rgba(0,0,0,.65);max-width:calc(100vw - 32px);z-index:50}
+  .switcher button{font-family:var(--font-lat);font-size:.78rem;font-weight:700;background:rgba(255,255,255,.10);
+    color:#fff;border:0;padding:7px 12px;border-radius:var(--r-pill);cursor:pointer}
+  .switcher button:hover{background:rgba(255,255,255,.2)}
+  .switcher button:focus-visible{outline:2px solid #FF9823;outline-offset:2px}
+  .switcher .arrow{width:30px;padding-inline:0}
+  .switcher .label{font-size:.78rem;font-weight:700;padding-inline:10px;min-width:190px;text-align:center}
+  .switcher .sep{width:1px;align-self:stretch;background:rgba(255,255,255,.2);margin-inline:3px}
+  .switcher button[aria-pressed="true"]{background:#FF9823;color:#3d2000}
+
+  @media (max-width:760px){.frame-body{grid-template-columns:1fr}.two{grid-template-columns:1fr}}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="page">
+  <div class="preamble">
+    <span class="tag">Prototype · issue 42</span>
+    <h1>Picking the projects in a client story</h1>
+    <p>
+      This is the gate for a collection: it needs <strong>at least one published project</strong>. The order
+      chosen here is the order visitors read. The scenario worth staring at is <strong>“Only a draft”</strong> —
+      the picker looks full, and the collection still cannot publish. These are the studio's real eight projects.
+    </p>
+  </div>
+
+  <div class="frame">
+    <div class="frame-top">
+      <div class="dot-row"><i class="dot"></i><i class="dot"></i><i class="dot"></i></div>
+      <span>Qatra admin</span><span class="crumb" id="crumb"></span>
+    </div>
+    <div class="frame-body" id="body" dir="ltr">
+      <div id="railSlot"></div>
+      <div class="pane" id="pane"></div>
+    </div>
+  </div>
+</div>
+
+<div class="switcher">
+  <button class="arrow" id="prev" aria-label="Previous variant">←</button>
+  <span class="label" id="vlabel"></span>
+  <button class="arrow" id="next" aria-label="Next variant">→</button>
+  <i class="sep"></i>
+  <button id="scen"></button>
+  <i class="sep"></i>
+  <button id="dir" aria-pressed="false">English</button>
+</div>
+
+<script>
+const PROJECTS = [
+  {id:"gwf",  en:"Global Women Forum", ar:"المنتدى العالمي للنساء", client:"Global Women Forum", year:2025, pub:true},
+  {id:"gym",  en:"GymBrain",           ar:"جيم برين",              client:"GymBrain",           year:2026, pub:true},
+  {id:"abr",  en:"Abrag",              ar:"أبراج",                 client:"Abrag",              year:2026, pub:true},
+  {id:"job",  en:"Smart Job Portal",   ar:"بوابة الوظائف الذكية",   client:"Smart Job Portal",   year:2026, pub:true},
+  {id:"taco", en:"Taco Box",           ar:"تاكو بوكس",             client:"Taco Box",           year:2026, pub:true},
+  {id:"rank", en:"Ready Rank",         ar:"ريدي رانك",             client:"Ready Rank",         year:2026, pub:false},
+  {id:"has",  en:"Haseeela",           ar:"حصيلة",                 client:"FlowLedger",         year:2026, pub:true},
+  {id:"elk",  en:"Elktab Platform",    ar:"منصة الكتاب",           client:"Elktab",             year:2025, pub:true}
+];
+
+const T = {
+  en:{crumb:"Content › Client stories › New › Projects", dir:"English",
+    steps:["The story","Projects","Arabic","Review"],
+    h:"Projects in this story", sub:"Pick the projects this story is about. Visitors read them in this order.",
+    available:"All projects", chosen:"In this story", none:"Nothing chosen yet",
+    gateNone:"Choose at least one published project to publish this story",
+    gateDraft:"Only drafts chosen — a story needs at least one published project",
+    ready:"Nothing left to publish",
+    pub:"PUBLISHED", draft:"DRAFT", add:"Add", remove:"Remove", up:"↑", down:"↓",
+    order:"Order", back:"Back", next:"Next", chosenCount:n=>n+" chosen",
+    draftWhy:"Drafts can be chosen, but they stay invisible on the story page until they are published."},
+  ar:{crumb:"المحتوى ‹ قصص العملاء ‹ جديدة ‹ المشاريع", dir:"العربية",
+    steps:["الحكاية","المشاريع","العربي","المراجعة"],
+    h:"مشاريع القصة دي", sub:"اختار المشاريع اللي القصة بتتكلم عنها. الزوار بيقروها بالترتيب ده.",
+    available:"كل المشاريع", chosen:"في القصة", none:"مفيش حاجة متختارة لسه",
+    gateNone:"اختار مشروع منشور واحد على الأقل عشان تقدر تنشر القصة",
+    gateDraft:"كل المختار مسودات — القصة محتاجة مشروع منشور واحد على الأقل",
+    ready:"مفيش حاجة ناقصة للنشر",
+    pub:"منشور", draft:"مسودة", add:"ضيف", remove:"شيل", up:"↑", down:"↓",
+    order:"الترتيب", back:"السابق", next:"التالي", chosenCount:n=>n+" متختار",
+    draftWhy:"تقدر تختار مسودة، بس هتفضل مش ظاهرة في صفحة القصة لحد ما تتنشر."}
+};
+
+const SCEN = [
+  {key:"Nothing chosen", picked:[]},
+  {key:"Only a draft",   picked:["rank"]},
+  {key:"Three, ordered", picked:["abr","taco","has"]}
+];
+const VAR = [{k:"A",n:"Checklist as-is"},{k:"B",n:"Two panes"},{k:"C",n:"One list, chosen on top"}];
+
+let vi=0, si=0, lang="en";
+const P = id => PROJECTS.find(p=>p.id===id);
+const gateOk = sc => sc.picked.some(id=>P(id).pub);
+const gateMsg = (t,sc) => !sc.picked.length ? t.gateNone : (gateOk(sc) ? null : t.gateDraft);
+
+function nm(p){ return lang==="ar" ? p.ar : p.en; }
+function pill(t,p){ return '<span class="pill '+(p.pub?'pub':'draft')+'">'+(p.pub?t.pub:t.draft)+'</span>'; }
+
+function rail(t,sc){
+  const ok=gateOk(sc);
+  return '<div class="rail">'+t.steps.map((n,i)=>{
+    if(i===0) return '<div class="row done"><span class="g">✓</span><span class="nm">'+n+'</span></div>';
+    if(i===1) return '<div class="row cur '+(ok?'done':'gate')+'"><span class="g">'+(ok?'✓':'!')+'</span><span class="nm">'+n+'</span></div>';
+    return '<div class="row"><span class="g">'+(i+1)+'</span><span class="nm">'+n+'</span></div>';
+  }).join('')+'</div>';
+}
+
+function foot(t,sc){
+  const g=gateMsg(t,sc);
+  return '<div class="foot"><button class="btn ghost">'+t.back+'</button><button class="btn">'+t.next+'</button>'
+    + (g?'<span class="gatepill">'+g+'</span>':'<span class="note ok" style="padding:4px 11px">'+t.ready+'</span>')
+    + '</div>';
+}
+
+/* A — today: checkbox + a number field for every project, chosen or not */
+function A(t,sc){
+  let h='<h2>'+t.h+'</h2><p class="sub">'+t.sub+'</p>';
+  h+='<div class="wall"><div class="wallrow"><span class="cap">'+t.available+'</span><span class="cap">'+t.order+'</span></div>';
+  PROJECTS.forEach(p=>{
+    const on=sc.picked.includes(p.id);
+    h+='<div class="wallrow"><label><input type="checkbox" '+(on?'checked':'')+'> '+nm(p)+' '+pill(t,p)+'</label>'
+      +'<input type="number" value="'+(on?sc.picked.indexOf(p.id):0)+'"></div>';
+  });
+  h+='</div>';
+  const g=gateMsg(t,sc); if(g) h+='<div class="note gate">'+g+'</div>';
+  return h+foot(t,sc);
+}
+
+/* B — two panes: all on one side, chosen and ordered on the other */
+function B(t,sc){
+  let h='<h2>'+t.h+'</h2><p class="sub">'+t.sub+'</p>';
+  const g=gateMsg(t,sc); if(g) h+='<div class="note gate">'+g+'</div>';
+  h+='<div class="two"><div class="col"><div class="colhead"><span class="lbl">'+t.available+'</span></div><div class="list">';
+  PROJECTS.filter(p=>!sc.picked.includes(p.id)).forEach(p=>{
+    h+='<div class="it'+(p.pub?'':' dim')+'"><span class="nm">'+nm(p)+'</span>'+pill(t,p)
+      +'<span class="meta">'+p.year+'</span><button class="btn ghost sm">'+t.add+'</button></div>';
+  });
+  h+='</div></div><div class="col"><div class="colhead"><span class="lbl">'+t.chosen+'</span>'
+    +'<span class="meta" style="font-size:.75rem;color:var(--muted-2)">'+t.chosenCount(sc.picked.length)+'</span></div>';
+  if(!sc.picked.length){ h+='<div class="note ok">'+t.none+'</div>'; }
+  else{
+    h+='<div class="list">';
+    sc.picked.forEach((id,i)=>{ const p=P(id);
+      h+='<div class="it chosen"><span class="ord">'+(i+1)+'</span><span class="nm">'+nm(p)+'</span>'+pill(t,p)
+        +'<button class="btn ghost sm">'+t.up+'</button><button class="btn ghost sm">'+t.down+'</button>'
+        +'<button class="btn ghost sm">'+t.remove+'</button></div>';
+    });
+    h+='</div>';
+  }
+  h+='</div></div>';
+  if(sc.picked.some(id=>!P(id).pub)) h+='<p class="sub" style="font-size:.8rem">'+t.draftWhy+'</p>';
+  return h+foot(t,sc);
+}
+
+/* C — one list; chosen float to an ordered group on top */
+function C(t,sc){
+  let h='<h2>'+t.h+'</h2><p class="sub">'+t.sub+'</p>';
+  const g=gateMsg(t,sc); if(g) h+='<div class="note gate">'+g+'</div>';
+  h+='<div class="grp">';
+  if(sc.picked.length){
+    h+='<div class="divider">'+t.chosen+'</div><div class="list">';
+    sc.picked.forEach((id,i)=>{ const p=P(id);
+      h+='<div class="it chosen"><span class="ord">'+(i+1)+'</span><span class="nm">'+nm(p)+'</span>'+pill(t,p)
+        +'<button class="btn ghost sm">'+t.up+'</button><button class="btn ghost sm">'+t.down+'</button>'
+        +'<button class="btn ghost sm">'+t.remove+'</button></div>';
+    });
+    h+='</div>';
+  }
+  h+='<div class="divider">'+t.available+'</div><div class="list">';
+  PROJECTS.filter(p=>!sc.picked.includes(p.id)).forEach(p=>{
+    h+='<div class="it dim"><span class="nm">'+nm(p)+'</span>'+pill(t,p)
+      +'<span class="meta">'+p.client+' · '+p.year+'</span><button class="btn ghost sm">'+t.add+'</button></div>';
+  });
+  h+='</div></div>';
+  if(sc.picked.some(id=>!P(id).pub)) h+='<p class="sub" style="font-size:.8rem">'+t.draftWhy+'</p>';
+  return h+foot(t,sc);
+}
+
+function draw(){
+  const t=T[lang], sc=SCEN[si], v=VAR[vi];
+  const body=document.getElementById("body");
+  body.setAttribute("dir",lang==="ar"?"rtl":"ltr");
+  body.innerHTML='<div id="railSlot"></div><div class="pane" id="pane"></div>';
+  document.getElementById("railSlot").outerHTML=rail(t,sc);
+  document.getElementById("pane").innerHTML = v.k==="A"?A(t,sc):v.k==="B"?B(t,sc):C(t,sc);
+  document.getElementById("crumb").textContent=t.crumb;
+  document.getElementById("vlabel").textContent=v.k+" · "+v.n;
+  document.getElementById("scen").textContent=sc.key;
+  document.getElementById("dir").textContent=t.dir;
+  document.getElementById("dir").setAttribute("aria-pressed",lang==="ar");
+}
+document.getElementById("prev").onclick=()=>{vi=(vi+VAR.length-1)%VAR.length;draw()};
+document.getElementById("next").onclick=()=>{vi=(vi+1)%VAR.length;draw()};
+document.getElementById("scen").onclick=()=>{si=(si+1)%SCEN.length;draw()};
+document.getElementById("dir").onclick=()=>{lang=lang==="en"?"ar":"en";draw()};
+addEventListener("keydown",e=>{
+  const tag=(e.target.tagName||"").toLowerCase();
+  if(tag==="input"||tag==="textarea"||e.target.isContentEditable) return;
+  if(e.key==="ArrowLeft"){vi=(vi+VAR.length-1)%VAR.length;draw()}
+  if(e.key==="ArrowRight"){vi=(vi+1)%VAR.length;draw()}
+});
+draw();
+</script>
