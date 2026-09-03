@@ -3,6 +3,7 @@ import type { PublishedPackage } from "@/lib/public/queries";
 
 export type PricingCardContent = Readonly<{
   id: string;
+  slug: string;
   name: string;
   description: string;
   priceLabel: string;
@@ -23,6 +24,7 @@ export function localizedPricingPackages(
 ): PricingCardContent[] {
   return packages.map((pricingPackage) => ({
     id: pricingPackage.id,
+    slug: pricingPackage.slug,
     name: pickLocalized(locale, pricingPackage.name_en, pricingPackage.name_ar),
     description: pickLocalized(
       locale,

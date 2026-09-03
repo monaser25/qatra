@@ -689,6 +689,7 @@
       "description": "Clear starting points for every stage. Need something tailored? Every plan can be customized — just ask."
     },
     "cta": "Request a proposal",
+    "viewPackage": "View package",
     "scopeLabel": "Pricing package scope",
     "delivery": "Delivery",
     "dayCount": "{count, plural, one {# day} other {# days}}",
@@ -726,6 +727,24 @@
     "crumbs": {
       "home": "Home",
       "current": "Pricing"
+    }
+  },
+  "Package": {
+    "metaTitle": "{name} package | Qatra",
+    "eyebrow": "Service package",
+    "details": "Package details",
+    "included": "What's included",
+    "services": "Included services",
+    "projects": "Related work",
+    "delivery": "Delivery",
+    "revisions": "Revisions",
+    "dayCount": "{count, plural, one {# day} other {# days}}",
+    "revisionsCount": "{count, plural, one {# revision} other {# revisions}}",
+    "revisionsUnlimited": "Unlimited revisions",
+    "revisionsNone": "No revisions included",
+    "crumbs": {
+      "home": "Home",
+      "pricing": "Pricing"
     }
   },
   "Contact": {

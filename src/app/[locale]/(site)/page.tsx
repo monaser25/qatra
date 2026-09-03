@@ -522,6 +522,7 @@ export default async function Home({
             <PricingCards
               carouselLabel={t("pricing.carouselLabel")}
               ctaLabel={t("pricing.viewPlan")}
+              detailLabel={t("pricing.viewPlan")}
               featureLimit={3}
               packages={pricingPackages}
               preview

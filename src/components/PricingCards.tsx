@@ -22,6 +22,7 @@ type Props = Readonly<{
   carouselLabel?: string;
   packages: PricingCardContent[];
   ctaLabel: string;
+  detailLabel: string;
   featureLimit: number | null;
   preview?: boolean;
   scopeLabel: string;
@@ -31,6 +32,7 @@ type Props = Readonly<{
 export function PricingCards({
   carouselLabel,
   ctaLabel,
+  detailLabel,
   featureLimit,
   meta,
   packages,
@@ -54,6 +56,7 @@ export function PricingCards({
       {packages.map((pricingPackage, index) => (
         <PricingCard
           ctaLabel={ctaLabel}
+          detailLabel={detailLabel}
           featureLimit={featureLimit}
           key={pricingPackage.id}
           meta={meta}
@@ -68,6 +71,7 @@ export function PricingCards({
 
 function PricingCard({
   ctaLabel,
+  detailLabel,
   featureLimit,
   meta,
   pricingPackage,
@@ -75,6 +79,7 @@ function PricingCard({
   scopeLabel,
 }: Readonly<{
   ctaLabel: string;
+  detailLabel: string;
   featureLimit: number | null;
   meta: PricingMetaPresenter | undefined;
   pricingPackage: PricingCardContent;
@@ -134,11 +139,16 @@ function PricingCard({
           {pricingPackage.projectNames.map((name) => <span key={`project:${name}`}>{name}</span>)}
         </div>
       ) : null}
-      <PricingLink
-        className={pricingPackage.featured ? "btn btn-primary" : "btn btn-ghost"}
-        href={pricingPackage.ctaUrl}
-        label={ctaLabel}
-      />
+      <div className="price-card-actions">
+        <PricingLink
+          className={pricingPackage.featured ? "btn btn-primary" : "btn btn-ghost"}
+          href={pricingPackage.ctaUrl}
+          label={ctaLabel}
+        />
+        <Link className="btn btn-ghost package-detail-link" href={`/packages/${pricingPackage.slug}`}>
+          {detailLabel}
+        </Link>
+      </div>
     </div>
   );
 }
