@@ -2006,6 +2006,7 @@
         "notAuthorized": "You do not have permission to manage content.",
         "confirmDelete": "Type DELETE exactly before deleting permanently.",
         "ratingRange": "Rating must be between 1 and 5.",
+        "coverUrl": "Use a secure HTTPS URL for the client story cover.",
         "ctaUrl": "Use a site path beginning with / or a secure HTTPS checkout URL.",
         "projectCoverRequired": "Save this project as a draft, then upload a 1600 × 1200px cover and add English alt text before publishing.",
         "collectionProjectsRequired": "Choose at least one published project before publishing this client story.",
@@ -2094,6 +2095,46 @@
           "orderSaved": "Media order saved.",
           "deleted": "Media deleted.",
           "deletedWithWarning": "Media deleted, but storage cleanup needs administrator attention."
+        }
+      },
+      "collectionCover": {
+        "title": "Client story cover",
+        "help": "Upload a PNG, JPEG or WebP image at exactly {width} × {height}px. Its alt text is saved with the image.",
+        "chooseFile": "Choose cover image",
+        "replaceFile": "Choose replacement image",
+        "formats": "PNG, JPEG or WebP · Maximum 50 MB",
+        "currentPreviewAlt": "Current client story cover",
+        "selectedPreviewAlt": "Selected client story cover preview",
+        "altTextTitle": "Cover alt text",
+        "saveAlt": "Save alt text",
+        "savingAlt": "Saving alt text…",
+        "verified": "Dimensions verified: {width} × {height}px.",
+        "upload": "Upload cover",
+        "replace": "Replace cover",
+        "uploading": "Uploading…",
+        "remove": "Remove cover",
+        "removeConfirm": "Remove this cover? The story will use its first linked project cover when one is available.",
+        "confirmRemove": "Yes, remove cover",
+        "removing": "Removing…",
+        "errors": {
+          "notAuthorized": "You do not have permission to manage client story covers.",
+          "notFound": "This client story no longer exists.",
+          "noFile": "Choose an image to upload.",
+          "unsupportedType": "Use a PNG, JPEG or WebP image.",
+          "fileTooLarge": "The image exceeds the 50 MB limit.",
+          "dimensionsUnreadable": "The image dimensions could not be read.",
+          "wrongDimensions": "Required: {requiredWidth} × {requiredHeight}px. Selected: {actualWidth} × {actualHeight}px.",
+          "upload": "The image could not be uploaded. Try again.",
+          "database": "The cover could not be saved. Try again.",
+          "noCover": "This client story does not have a cover to change.",
+          "invalidUrl": "The uploaded image did not produce a secure URL, so the cover was not saved."
+        },
+        "success": {
+          "uploaded": "Cover uploaded successfully.",
+          "uploadedWithCleanupWarning": "Cover uploaded, but the previous image could not be removed from storage.",
+          "altUpdated": "Cover alt text saved.",
+          "removed": "Cover removed.",
+          "removedWithCleanupWarning": "Cover removed, but its stored image could not be removed."
         }
       },
       "projectServices": {
