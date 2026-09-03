@@ -13,12 +13,19 @@ import {
   type ServiceCategory,
 } from "@/lib/content/config";
 import { getCurrentProfileWithCapabilities } from "@/lib/auth/capabilities";
+import {
+  composeCollectionWizardPatch,
+  type CollectionWizardPatch,
+} from "@/lib/content/collection-wizard-patch";
 import { PROJECT_MEDIA_PRESETS } from "@/lib/content/media-rules";
 import {
   composeProjectWizardPatch,
   type ProjectWizardPatch,
 } from "@/lib/content/project-wizard-patch";
-import { projectPublishIssueHref } from "@/lib/content/project-publish-navigation";
+import {
+  collectionPublishIssueHref,
+  projectPublishIssueHref,
+} from "@/lib/content/project-publish-navigation";
 import { evaluatePublishability } from "@/lib/content/publishability";
 import type { Database, Json } from "@/lib/supabase/database.types";
 import { createClient } from "@/lib/supabase/server";
@@ -37,6 +44,13 @@ export type ProjectDraftActionState = Readonly<{
   messageKey: string | null;
   fieldErrors: FieldErrors;
   projectId: string | null;
+}>;
+
+export type CollectionDraftActionState = Readonly<{
+  status: "idle" | "error" | "success";
+  messageKey: string | null;
+  fieldErrors: FieldErrors;
+  collectionId: string | null;
 }>;
 
 type ProjectsInsert = Database["public"]["Tables"]["projects"]["Insert"];
@@ -59,7 +73,7 @@ type ProjectInlinePayloadResult =
 
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const PROJECT_MEDIA_BUCKET = "project-media";
-const PROJECT_WIZARD_SAVE_ERROR =
+const WIZARD_SAVE_ERROR =
   "Admin.content.wizard.saveStates.notSaved";
 const PROJECT_INLINE_COLUMNS = [
   "title_en",
@@ -134,6 +148,39 @@ export async function createProjectDraft(
     messageKey: null,
     fieldErrors: {},
     projectId: createdProject.id,
+  };
+}
+
+export async function createCollectionDraft(
+  _prevState: CollectionDraftActionState,
+  formData: FormData,
+): Promise<CollectionDraftActionState> {
+  const authorization = await contentAuthorization();
+  if (!authorization.canManageContent) {
+    return collectionDraftError("content.errors.notAuthorized");
+  }
+
+  const fieldErrors: FieldErrors = {};
+  const title = requiredText(formData, "title_en", fieldErrors);
+  const slug = slugField(formData, fieldErrors);
+  const summary = requiredText(formData, "summary_en", fieldErrors);
+  if (hasErrors(fieldErrors)) {
+    return collectionDraftValidationError(fieldErrors);
+  }
+
+  const supabase = await createClient();
+  const { data: createdCollection, error } = await supabase
+    .from("project_collections")
+    .insert({ slug, summary_en: summary, title_en: title })
+    .select("id")
+    .single();
+  if (error) return collectionDraftDatabaseError(error);
+
+  return {
+    status: "success",
+    messageKey: null,
+    fieldErrors: {},
+    collectionId: createdCollection.id,
   };
 }
 
@@ -354,12 +401,12 @@ export async function updateProjectWizardDraft(
 ): Promise<{ ok: true } | { ok: false; error: string }> {
   const { capabilities } = await getCurrentProfileWithCapabilities();
   if (!capabilities.canManageContent || !projectId) {
-    return { ok: false, error: PROJECT_WIZARD_SAVE_ERROR };
+    return { ok: false, error: WIZARD_SAVE_ERROR };
   }
 
   const payloadResult = composeProjectWizardPatch(partial);
   if (!payloadResult.ok) {
-    return { ok: false, error: PROJECT_WIZARD_SAVE_ERROR };
+    return { ok: false, error: WIZARD_SAVE_ERROR };
   }
 
   if (Object.keys(payloadResult.payload).length === 0) {
@@ -382,9 +429,89 @@ export async function updateProjectWizardDraft(
         error.message,
       );
     }
-    return { ok: false, error: PROJECT_WIZARD_SAVE_ERROR };
+    return { ok: false, error: WIZARD_SAVE_ERROR };
   }
 
+  return { ok: true };
+}
+
+export async function updateCollectionWizardDraft(
+  collectionId: string,
+  partial: CollectionWizardPatch,
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  const { capabilities } = await getCurrentProfileWithCapabilities();
+  if (!capabilities.canManageContent || !collectionId) {
+    return { ok: false, error: WIZARD_SAVE_ERROR };
+  }
+
+  const payloadResult = composeCollectionWizardPatch(partial);
+  if (!payloadResult.ok) {
+    return { ok: false, error: WIZARD_SAVE_ERROR };
+  }
+  if (Object.keys(payloadResult.payload).length === 0) {
+    return { ok: true };
+  }
+
+  const supabase = await createClient();
+  const { data: updatedCollection, error } = await supabase
+    .from("project_collections")
+    .update(payloadResult.payload)
+    .eq("id", collectionId)
+    .eq("state", "draft")
+    .select("id")
+    .maybeSingle();
+  if (error || !updatedCollection) {
+    if (error) {
+      console.error(
+        "[updateCollectionWizardDraft] DB error:",
+        error.code,
+        error.message,
+      );
+    }
+    return { ok: false, error: WIZARD_SAVE_ERROR };
+  }
+
+  return { ok: true };
+}
+
+export async function updateCollectionWizardProjects(
+  collectionId: string,
+  orderedProjectIds: unknown,
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  const { capabilities } = await getCurrentProfileWithCapabilities();
+  if (
+    !capabilities.canManageContent ||
+    !collectionId ||
+    !areValidOrderedProjectIds(orderedProjectIds)
+  ) {
+    return { ok: false, error: WIZARD_SAVE_ERROR };
+  }
+
+  const supabase = await createClient();
+  const { data: collection, error: collectionError } = await supabase
+    .from("project_collections")
+    .select("id")
+    .eq("id", collectionId)
+    .eq("state", "draft")
+    .maybeSingle();
+  if (collectionError || !collection) {
+    logCollectionWizardProjectError(collectionError);
+    return { ok: false, error: WIZARD_SAVE_ERROR };
+  }
+
+  if (!(await projectIdsExist(orderedProjectIds, supabase))) {
+    return { ok: false, error: WIZARD_SAVE_ERROR };
+  }
+
+  const relationError = await replaceCollectionWizardProjects(
+    collectionId,
+    orderedProjectIds,
+    supabase,
+  );
+  if (relationError) {
+    logCollectionWizardProjectError(relationError);
+    return { ok: false, error: WIZARD_SAVE_ERROR };
+  }
   return { ok: true };
 }
 
@@ -443,6 +570,61 @@ export async function publishProjectFromWizard(
   });
 }
 
+export async function publishCollectionFromWizard(
+  collectionId: string,
+  locale: Locale,
+): Promise<void> {
+  const authorization = await contentAuthorization();
+  if (!authorization.canManageContent) {
+    redirect({ href: "/admin", locale });
+  }
+
+  const supabase = await createClient();
+  const snapshot = await collectionPublishingSnapshot(collectionId, supabase);
+  const collection = snapshot.collection;
+  if (!collection) {
+    redirect({ href: "/admin/content/collections", locale });
+    return;
+  }
+  if (collection.state === "published") {
+    redirect({
+      href: `/admin/content/collections/${collectionId}/wizard/published`,
+      locale,
+    });
+    return;
+  }
+  if (collection.state !== "draft") {
+    redirect({ href: "/admin/content/collections", locale });
+    return;
+  }
+
+  const publishability = evaluatePublishability({
+    entity: "collections",
+    fields: collection,
+    linkedProjects: snapshot.linkedProjects,
+  });
+  const firstGate = publishability.gates[0];
+  if (firstGate) {
+    redirect({
+      href: collectionPublishIssueHref(collectionId, firstGate),
+      locale,
+    });
+  }
+
+  if (!(await setCollectionPublished(collectionId, supabase))) {
+    redirect({
+      href: `/admin/content/collections/${collectionId}/wizard/review`,
+      locale,
+    });
+  }
+
+  revalidateContentEntityPaths("collections");
+  redirect({
+    href: `/admin/content/collections/${collectionId}/wizard/published`,
+    locale,
+  });
+}
+
 async function projectPublishingSnapshot(
   projectId: string,
   supabase: SupabaseServerClient,
@@ -473,6 +655,53 @@ async function setProjectPublished(
     .maybeSingle();
   if (error) throw error;
   return Boolean(publishedProject);
+}
+
+async function collectionPublishingSnapshot(
+  collectionId: string,
+  supabase: SupabaseServerClient,
+) {
+  const [collectionResult, relationResult] = await Promise.all([
+    supabase
+      .from("project_collections")
+      .select("*")
+      .eq("id", collectionId)
+      .maybeSingle(),
+    supabase
+      .from("project_collection_items")
+      .select("project_id")
+      .eq("collection_id", collectionId),
+  ]);
+  if (collectionResult.error) throw collectionResult.error;
+  if (relationResult.error) throw relationResult.error;
+
+  const projectIds = (relationResult.data ?? []).map((row) => row.project_id);
+  if (projectIds.length === 0) {
+    return { collection: collectionResult.data, linkedProjects: [] };
+  }
+
+  const { data: linkedProjects, error } = await supabase
+    .from("projects")
+    .select("id,state")
+    .in("id", projectIds);
+  if (error) throw error;
+  return { collection: collectionResult.data, linkedProjects: linkedProjects ?? [] };
+}
+
+async function setCollectionPublished(
+  collectionId: string,
+  supabase: SupabaseServerClient,
+) {
+  const publishedAt = new Date().toISOString();
+  const { data: publishedCollection, error } = await supabase
+    .from("project_collections")
+    .update({ state: "published", published_at: publishedAt })
+    .eq("id", collectionId)
+    .eq("state", "draft")
+    .select("id")
+    .maybeSingle();
+  if (error) throw error;
+  return Boolean(publishedCollection);
 }
 
 export async function updateServiceInline(
@@ -1004,6 +1233,88 @@ async function collectionHasPublishedProject(
   return (count ?? 0) > 0;
 }
 
+function areValidOrderedProjectIds(
+  orderedProjectIds: unknown,
+): orderedProjectIds is string[] {
+  if (!Array.isArray(orderedProjectIds)) return false;
+  if (
+    !orderedProjectIds.every(
+      (projectId) =>
+        typeof projectId === "string" &&
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+          projectId,
+        ),
+    )
+  ) {
+    return false;
+  }
+  return new Set(orderedProjectIds).size === orderedProjectIds.length;
+}
+
+async function projectIdsExist(
+  projectIds: string[],
+  supabase: SupabaseServerClient,
+) {
+  if (projectIds.length === 0) return true;
+  const { data: projects, error } = await supabase
+    .from("projects")
+    .select("id")
+    .in("id", projectIds);
+  if (error) {
+    logCollectionWizardProjectError(error);
+    return false;
+  }
+  return projects.length === projectIds.length;
+}
+
+async function replaceCollectionWizardProjects(
+  collectionId: string,
+  orderedProjectIds: string[],
+  supabase: SupabaseServerClient,
+) {
+  const { data: existingRows, error: readError } = await supabase
+    .from("project_collection_items")
+    .select("project_id")
+    .eq("collection_id", collectionId);
+  if (readError) return readError;
+
+  if (orderedProjectIds.length > 0) {
+    const rows = orderedProjectIds.map((projectId, sortOrder) => ({
+      collection_id: collectionId,
+      project_id: projectId,
+      sort_order: sortOrder,
+    }));
+    const { error: upsertError } = await supabase
+      .from("project_collection_items")
+      .upsert(rows, { onConflict: "collection_id,project_id" });
+    if (upsertError) return upsertError;
+  }
+
+  const chosenIds = new Set(orderedProjectIds);
+  const removedIds = (existingRows ?? [])
+    .map((row) => row.project_id)
+    .filter((projectId) => !chosenIds.has(projectId));
+  if (removedIds.length === 0) return null;
+
+  const { error: deleteError } = await supabase
+    .from("project_collection_items")
+    .delete()
+    .eq("collection_id", collectionId)
+    .in("project_id", removedIds);
+  return deleteError;
+}
+
+function logCollectionWizardProjectError(
+  error: { code?: string; message?: string } | null,
+) {
+  if (!error) return;
+  console.error(
+    "[updateCollectionWizardProjects] DB error:",
+    error.code,
+    error.message,
+  );
+}
+
 async function projectHasPublishableCover(
   projectId: string,
   supabase: SupabaseServerClient,
@@ -1498,6 +1809,35 @@ function projectDraftDatabaseError(
     };
   }
   return projectDraftError("content.errors.database");
+}
+
+function collectionDraftError(messageKey: string): CollectionDraftActionState {
+  return { status: "error", messageKey, fieldErrors: {}, collectionId: null };
+}
+
+function collectionDraftValidationError(
+  fieldErrors: FieldErrors,
+): CollectionDraftActionState {
+  return {
+    status: "error",
+    messageKey: "content.errors.validation",
+    fieldErrors,
+    collectionId: null,
+  };
+}
+
+function collectionDraftDatabaseError(
+  error: { code?: string },
+): CollectionDraftActionState {
+  if (error.code === "23505") {
+    return {
+      status: "error",
+      messageKey: null,
+      fieldErrors: { slug: "slugTaken" },
+      collectionId: null,
+    };
+  }
+  return collectionDraftError("content.errors.database");
 }
 
 function databaseError(error: { code?: string }): ContentActionState {

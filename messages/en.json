@@ -1646,6 +1646,7 @@
           "open": "Not finished"
         },
         "heading": "Build your project",
+        "collectionHeading": "Build your client story",
         "next": "Next",
         "saveStates": {
           "saving": "Saving…",
@@ -1674,13 +1675,21 @@
               "ar": "Arabic"
             },
             "openFullSize": "Open full size",
-            "frameTitle": "Project page preview in {language}"
+            "frameTitle": "Project page preview in {language}",
+            "storyFrameTitle": "Client story page preview in {language}"
           },
           "back": "Back",
           "publish": "Publish project",
           "publishing": "Publishing…",
           "blockedHint": "Publishing takes you to the first thing that needs doing.",
           "readyHint": "This publishes both languages at once."
+        },
+        "collectionReview": {
+          "heading": "Ready to publish this client story?",
+          "blockedIntro": "There is still something to do before this client story can go live.",
+          "publish": "Publish client story",
+          "publishing": "Publishing…",
+          "readyHint": "This publishes the client story in both languages at once."
         },
         "confirmation": {
           "eyebrow": "Published",
@@ -1689,6 +1698,25 @@
           "viewLive": "View live project",
           "edit": "Edit project",
           "startAnother": "Start another project"
+        },
+        "collectionConfirmation": {
+          "eyebrow": "Published",
+          "heading": "{title} is live.",
+          "body": "The client story is now available to visitors in both languages.",
+          "viewLive": "View live client story",
+          "edit": "Edit client story",
+          "startAnother": "Start another client story"
+        },
+        "projectsPicker": {
+          "heading": "Projects in this client story",
+          "intro": "Choose the projects this story is about. Visitors see them in this order.",
+          "chosen": "In this story",
+          "available": "All projects",
+          "add": "Add",
+          "remove": "Remove",
+          "unpublishedNote": "A chosen project that is not published stays invisible on the client story page until it is published.",
+          "allChosen": "Every project is already in this client story.",
+          "noProjects": "There are no projects to choose yet."
         },
         "images": {
           "heading": "Images",
@@ -1734,6 +1762,10 @@
           "story": {
             "name": "The story",
             "hint": "Shape the challenge, approach and result."
+          },
+          "projects": {
+            "name": "Projects",
+            "hint": "Choose the work included in this client story."
           },
           "images": {
             "name": "Images",

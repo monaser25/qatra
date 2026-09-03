@@ -33,6 +33,7 @@ export default async function NewProjectPage({ params }: Props) {
   return (
     <ProjectWizardShell
       currentStep="basics"
+      entity="projects"
       locale={locale}
       steps={PRE_DRAFT_PROJECT_STEPS}
     >

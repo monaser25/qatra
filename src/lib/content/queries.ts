@@ -1,5 +1,6 @@
 import "server-only";
 
+import type { CollectionWizardProject } from "@/lib/content/collection-project-order";
 import type { ContentEntity, PublishState } from "@/lib/content/config";
 import type { Database } from "@/lib/supabase/database.types";
 import { createClient } from "@/lib/supabase/server";
@@ -36,10 +37,12 @@ export type CollectionRelationLinks = Readonly<{
 export type ContentCounts = Record<ContentEntity, number>;
 
 type ProjectRow = Database["public"]["Tables"]["projects"]["Row"];
+type CollectionRow =
+  Database["public"]["Tables"]["project_collections"]["Row"];
 
 export type EditRecord =
   | ProjectRow
-  | Database["public"]["Tables"]["project_collections"]["Row"]
+  | CollectionRow
   | Database["public"]["Tables"]["services"]["Row"]
   | Database["public"]["Tables"]["service_packages"]["Row"]
   | Database["public"]["Tables"]["blog_posts"]["Row"]
@@ -196,6 +199,10 @@ export function getEditRecord(
   entity: "projects",
   id: string,
 ): Promise<ProjectRow | null>;
+export function getEditRecord(
+  entity: "collections",
+  id: string,
+): Promise<CollectionRow | null>;
 export function getEditRecord(
   entity: ContentEntity,
   id: string,
@@ -369,6 +376,20 @@ export async function getProjectOptions(): Promise<RelationOption[]> {
   if (error) throw error;
 
   return (rows ?? []).map((row) => ({ id: row.id, label: row.title_en }));
+}
+
+export async function getCollectionWizardProjects(): Promise<
+  CollectionWizardProject[]
+> {
+  const supabase = await createClient();
+  const { data: rows, error } = await supabase
+    .from("projects")
+    .select("id,title_en,title_ar,client_name,year,state")
+    .order("sort_order", { ascending: true })
+    .order("title_en", { ascending: true });
+
+  if (error) throw error;
+  return rows ?? [];
 }
 
 async function countRows(

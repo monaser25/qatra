@@ -61,10 +61,11 @@ export default async function ProjectWizardPage({ params }: Props) {
   return (
     <ProjectWizardShell
       currentStep={rawStep}
+      entity="projects"
+      entityId={id}
       initialFields={project}
       initialMedia={media}
       locale={locale}
-      projectId={id}
       steps={publishability.steps}
     >
       {rawStep === "review" ? (

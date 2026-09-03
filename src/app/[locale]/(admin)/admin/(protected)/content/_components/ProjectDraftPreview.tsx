@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 type Locale = "en" | "ar";
 
 type Props = Readonly<{
+  kind?: "project" | "story";
   locale: Locale;
   slug: string;
 }>;
@@ -13,12 +14,12 @@ type Props = Readonly<{
 const DESKTOP_WIDTH = 1440;
 const DESKTOP_HEIGHT = 900;
 
-export function ProjectDraftPreview({ locale, slug }: Props) {
+export function ProjectDraftPreview({ kind = "project", locale, slug }: Props) {
   const t = useTranslations("Admin.content.wizard.review.preview");
   const viewportRef = useRef<HTMLDivElement>(null);
   const [previewLocale, setPreviewLocale] = useState<Locale>(locale);
   const [scale, setScale] = useState(0.5);
-  const href = previewHref(slug, previewLocale);
+  const href = previewHref(kind, slug, previewLocale);
 
   useEffect(() => {
     const viewport = viewportRef.current;
@@ -83,7 +84,7 @@ export function ProjectDraftPreview({ locale, slug }: Props) {
           key={href}
           src={href}
           style={{ transform: `scale(${scale})` }}
-          title={t("frameTitle", {
+          title={t(kind === "project" ? "frameTitle" : "storyFrameTitle", {
             language: t(`languages.${previewLocale}`),
           })}
         />
@@ -92,9 +93,13 @@ export function ProjectDraftPreview({ locale, slug }: Props) {
   );
 }
 
-function previewHref(slug: string, locale: Locale) {
+function previewHref(
+  kind: "project" | "story",
+  slug: string,
+  locale: Locale,
+) {
   const searchParams = new URLSearchParams({
-    kind: "project",
+    kind,
     locale,
     slug,
   });

@@ -4,62 +4,101 @@ import { getTranslations } from "next-intl/server";
 import { contentConfigs, type ContentField } from "@/lib/content/config";
 import type { Database } from "@/lib/supabase/database.types";
 import {
+  COLLECTION_WIZARD_STEPS,
   PROJECT_WIZARD_STEPS,
+  type CollectionWizardStepId,
   type ProjectWizardStepId,
+  type WizardStepId,
 } from "@/lib/content/wizard-steps";
 
 import {
   ProjectWizardRail,
   type TranslatedWizardStep,
+  type WizardLinkedProject,
   type WizardMediaItem,
 } from "./ProjectWizardRail";
 
 type StepState = "complete" | "blocking" | "open";
+type WizardEntity = "collections" | "projects";
+type WizardFieldValues = Partial<
+  | Database["public"]["Tables"]["projects"]["Row"]
+  | Database["public"]["Tables"]["project_collections"]["Row"]
+>;
 
-export type ProjectWizardStepState = Readonly<{
-  step: ProjectWizardStepId;
+export type WizardStepState = Readonly<{
+  step: WizardStepId;
   state: StepState;
 }>;
 
 type Props = Readonly<{
   children: ReactNode;
-  currentStep: ProjectWizardStepId;
-  initialFields?: Partial<
-    Database["public"]["Tables"]["projects"]["Row"]
-  >;
+  currentStep: WizardStepId;
+  entity: WizardEntity;
+  entityId?: string;
+  initialFields?: WizardFieldValues;
+  initialLinkedProjects?: WizardLinkedProject[];
   initialMedia?: WizardMediaItem[];
   locale: "en" | "ar";
-  projectId?: string;
-  steps: readonly ProjectWizardStepState[];
+  steps: readonly WizardStepState[];
 }>;
 
-const projectFieldByName = new Map(
-  contentConfigs.projects.fields.map((fieldConfig) => [fieldConfig.name, fieldConfig]),
-);
+const fieldByEntity = {
+  collections: new Map(
+    contentConfigs.collections.fields.map((fieldConfig) => [
+      fieldConfig.name,
+      fieldConfig,
+    ]),
+  ),
+  projects: new Map(
+    contentConfigs.projects.fields.map((fieldConfig) => [
+      fieldConfig.name,
+      fieldConfig,
+    ]),
+  ),
+};
 
 export const PRE_DRAFT_PROJECT_STEPS = PROJECT_WIZARD_STEPS.map(({ id }) => ({
   step: id,
   state: "open" as const,
 }));
 
+export const PRE_DRAFT_COLLECTION_STEPS = COLLECTION_WIZARD_STEPS.map(
+  ({ id }) => ({
+    step: id,
+    state: "open" as const,
+  }),
+);
+
 // The pre-draft screen collects exactly the columns `createProjectDraft` writes,
 // which are the only two the projects table insists on. Naming them here rather
 // than filtering on `required` keeps the two lists tied together: marking another
 // field required would otherwise put it on screen, where what the author typed
 // into it would be silently discarded on submit.
-const DRAFT_FIELD_NAMES: readonly string[] = ["title_en", "slug"];
+const PROJECT_DRAFT_FIELD_NAMES: readonly string[] = ["title_en", "slug"];
 
 export const PROJECT_DRAFT_FIELDS = projectFieldsForStep("basics").filter(
-  (fieldConfig) => DRAFT_FIELD_NAMES.includes(fieldConfig.name),
+  (fieldConfig) => PROJECT_DRAFT_FIELD_NAMES.includes(fieldConfig.name),
+);
+
+const COLLECTION_DRAFT_FIELD_NAMES: readonly string[] = [
+  "title_en",
+  "slug",
+  "summary_en",
+];
+
+export const COLLECTION_DRAFT_FIELDS = collectionFieldsForStep("story").filter(
+  (fieldConfig) => COLLECTION_DRAFT_FIELD_NAMES.includes(fieldConfig.name),
 );
 
 export async function ProjectWizardShell({
   children,
   currentStep,
+  entity,
+  entityId,
   initialFields = {},
+  initialLinkedProjects = [],
   initialMedia = [],
   locale,
-  projectId,
   steps,
 }: Props) {
   const t = await getTranslations({ locale, namespace: "Admin.content.wizard" });
@@ -83,14 +122,18 @@ export async function ProjectWizardShell({
       aria-labelledby="project-wizard-title"
     >
       <header className="project-wizard-header">
-        <h1 id="project-wizard-title">{t("heading")}</h1>
+        <h1 id="project-wizard-title">
+          {t(entity === "collections" ? "collectionHeading" : "heading")}
+        </h1>
       </header>
       <ProjectWizardRail
         currentStep={currentStep}
+        entity={entity}
+        entityId={entityId}
         initialFields={initialFields}
+        initialLinkedProjects={initialLinkedProjects}
         initialMedia={initialMedia}
         initialSteps={translatedSteps}
-        projectId={projectId}
         stateLabels={stateLabels}
       >
         {children}
@@ -102,11 +145,31 @@ export async function ProjectWizardShell({
 export function projectFieldsForStep(
   stepId: ProjectWizardStepId,
 ): ContentField[] {
-  const fieldNames = PROJECT_WIZARD_STEPS.find(({ id }) => id === stepId)!.fields;
+  return wizardFieldsForStep("projects", stepId);
+}
+
+export function collectionFieldsForStep(
+  stepId: CollectionWizardStepId,
+): ContentField[] {
+  return wizardFieldsForStep("collections", stepId);
+}
+
+function wizardFieldsForStep(
+  entity: WizardEntity,
+  stepId: WizardStepId,
+): ContentField[] {
+  const wizardSteps: readonly Readonly<{
+    id: WizardStepId;
+    fields: readonly string[];
+  }>[] = entity === "projects" ? PROJECT_WIZARD_STEPS : COLLECTION_WIZARD_STEPS;
+  const fieldNames = wizardSteps.find(({ id }) => id === stepId)!.fields;
+  const configuredFields = fieldByEntity[entity];
   return fieldNames.map((fieldName) => {
-    const fieldConfig = projectFieldByName.get(fieldName);
+    const fieldConfig = configuredFields.get(fieldName);
     if (!fieldConfig) {
-      throw new Error(`Project wizard field is not configured: ${fieldName}`);
+      throw new Error(
+        `${entity} wizard field is not configured: ${fieldName}`,
+      );
     }
     return fieldConfig;
   });

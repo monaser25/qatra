@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 
 import { evaluatePublishability } from "@/lib/content/publishability";
-import { projectPublishIssueHref } from "@/lib/content/project-publish-navigation";
+import {
+  collectionPublishIssueHref,
+  projectPublishIssueHref,
+} from "@/lib/content/project-publish-navigation";
 import type { Database } from "@/lib/supabase/database.types";
 
 type ProjectFields = Partial<Database["public"]["Tables"]["projects"]["Row"]>;
@@ -284,6 +287,22 @@ describe("projectPublishIssueHref", () => {
       }),
     ).toBe(
       "/admin/content/projects/project-1/wizard/review#content-seo_description_en",
+    );
+  });
+});
+
+describe("collectionPublishIssueHref", () => {
+  it.each([
+    "content.publish.gates.collectionProjectsRequired",
+    "content.publish.gates.collectionPublishedProjectRequired",
+  ])("links the %s gate to the project picker", (messageKey) => {
+    expect(
+      collectionPublishIssueHref("collection-1", {
+        step: "projects",
+        messageKey,
+      }),
+    ).toBe(
+      "/admin/content/collections/collection-1/wizard/projects#collection-project-picker",
     );
   });
 });

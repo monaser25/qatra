@@ -54,7 +54,9 @@ export async function ContentTable({ entity, locale, rows }: Props) {
             </tr>
           ) : (
             rows.map((row) => {
-              const isDraftProject = entity === "projects" && row.state === "draft";
+              const isWizardDraft =
+                (entity === "projects" || entity === "collections") &&
+                row.state === "draft";
 
               return (
                 <tr key={row.id} className={row.state === "archived" ? "is-archived" : undefined}>
@@ -73,12 +75,12 @@ export async function ContentTable({ entity, locale, rows }: Props) {
                     <ContentRowActions
                       canDelete={capabilities.isAdmin}
                       primaryActionHref={
-                        isDraftProject
+                        isWizardDraft
                           ? `${config.href}/${row.id}/wizard`
                           : `${config.href}/${row.id}`
                       }
                       primaryActionLabel={
-                        isDraftProject
+                        isWizardDraft
                           ? t("content.common.continue")
                           : t("content.common.edit")
                       }
