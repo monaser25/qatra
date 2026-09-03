@@ -1634,6 +1634,19 @@
       }
     },
     "content": {
+      "publish": {
+        "gates": {
+          "projectCoverRequired": "Add a correctly sized cover image with English alt text before publishing.",
+          "collectionProjectsRequired": "Choose at least one project for this client story before publishing.",
+          "collectionPublishedProjectRequired": "This client story needs at least one published project before publishing."
+        },
+        "warnings": {
+          "arabicTitleEmpty": "The Arabic title is empty.",
+          "arabicStoryIncomplete": "The Arabic content is incomplete.",
+          "galleryAltMissing": "{count, plural, one {# gallery image is missing English alt text} other {# gallery images are missing English alt text}}",
+          "seoDescriptionMissing": "The English SEO description is empty."
+        }
+      },
       "entities": {
         "projects": "Projects",
         "collections": "Client stories",
