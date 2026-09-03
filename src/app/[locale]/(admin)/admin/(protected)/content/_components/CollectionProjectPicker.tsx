@@ -12,6 +12,7 @@ import {
 } from "@/lib/content/collection-project-order";
 
 import { useCollectionWizardState } from "./ProjectWizardRail";
+import { WizardStepNav } from "./WizardStepNav";
 
 type SaveStatus = "saving" | "saved" | "failed";
 
@@ -179,14 +180,22 @@ export function CollectionProjectPicker({
               : `saveStates.${status}`,
           )}
         </span>
-        <button
-          className="btn btn-ghost btn-sm"
-          disabled={status !== "saved"}
-          onClick={() => router.push("/admin/content/collections")}
-          type="button"
-        >
-          {wizardT("finishLater")}
-        </button>
+        <div className="project-wizard-footer-actions">
+          <button
+            className="btn btn-ghost btn-sm"
+            disabled={status !== "saved"}
+            onClick={() => router.push("/admin/content/collections")}
+            type="button"
+          >
+            {wizardT("finishLater")}
+          </button>
+          <WizardStepNav
+            beforeLeave={async () => status !== "saving"}
+            currentStep="projects"
+            entity="collections"
+            entityId={collectionId}
+          />
+        </div>
       </footer>
     </div>
   );

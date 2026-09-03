@@ -103,6 +103,7 @@ export default async function CollectionWizardPage({ params }: Props) {
           fields={collectionFieldsForStep(rawStep)}
           legend={t(`steps.${rawStep}.name`)}
           locale={locale}
+          step={rawStep}
           values={collection}
         />
       )}

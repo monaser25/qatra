@@ -1,3 +1,4 @@
+import { cookies } from "next/headers";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { Link, redirect } from "@/i18n/navigation";
@@ -5,6 +6,13 @@ import { routing } from "@/i18n/routing";
 import { capabilitiesFor } from "@/lib/auth/capabilities";
 import { getCurrentProfile, getCurrentUser } from "@/lib/supabase/auth";
 import { signOut, signOutAndRedirect } from "@/lib/supabase/actions";
+
+import { AdminIcon } from "./_components/AdminIcon";
+import {
+  ADMIN_SIDEBAR_COOKIE,
+  AdminShell,
+  isAdminSidebarCollapsed,
+} from "./_components/AdminShell";
 
 import "../admin.css";
 
@@ -36,37 +44,53 @@ export default async function ProtectedAdminLayout({ children, params }: Props) 
 
   const capabilities = capabilitiesFor(profile.role);
   const logoutAction = signOutAndRedirect.bind(null, locale);
+  const sidebarCollapsed = isAdminSidebarCollapsed(
+    (await cookies()).get(ADMIN_SIDEBAR_COOKIE)?.value,
+  );
 
   return (
-    <div className="admin-shell">
-      <header className="admin-header">
-        <div className="admin-header-inner">
+    <AdminShell
+      collapseLabel={t("shell.collapseSidebar")}
+      defaultCollapsed={sidebarCollapsed}
+      expandLabel={t("shell.expandSidebar")}
+      sidebar={
+        <>
           <div className="admin-brand">
-            <span>{t("brand")}</span>
-            <strong>{t("shell.title")}</strong>
+            <span aria-hidden="true" className="admin-brand-mark">
+              Q
+            </span>
+            <span className="admin-brand-copy">
+              <span>{t("brand")}</span>
+              <strong>{t("shell.title")}</strong>
+            </span>
           </div>
           <nav className="admin-nav" aria-label={t("shell.title")}>
             <Link className="admin-nav-link" href="/admin">
-              {t("nav.home")}
+              <AdminIcon name="home" />
+              <span className="admin-nav-label">{t("nav.home")}</span>
             </Link>
             {capabilities.canManageContent && (
               <Link className="admin-nav-link" href="/admin/content">
-                {t("nav.content")}
+                <AdminIcon name="content" />
+                <span className="admin-nav-label">{t("nav.content")}</span>
               </Link>
             )}
             {capabilities.canManageInquiries && (
               <Link className="admin-nav-link" href="/admin/inquiries">
-                {t("nav.inquiries")}
+                <AdminIcon name="inquiries" />
+                <span className="admin-nav-label">{t("nav.inquiries")}</span>
               </Link>
             )}
             {capabilities.canManageUsers && (
               <Link className="admin-nav-link" href="/admin/users">
-                {t("nav.users")}
+                <AdminIcon name="users" />
+                <span className="admin-nav-label">{t("nav.users")}</span>
               </Link>
             )}
             {capabilities.isAdmin && (
               <Link className="admin-nav-link" href="/admin/settings">
-                {t("nav.settings")}
+                <AdminIcon name="settings" />
+                <span className="admin-nav-label">{t("nav.settings")}</span>
               </Link>
             )}
           </nav>
@@ -75,18 +99,24 @@ export default async function ProtectedAdminLayout({ children, params }: Props) 
               <span>{user.email}</span>
               <small className="admin-badge">{t(`roles.${profile.role}`)}</small>
             </div>
-            <Link className="btn btn-ghost btn-sm" href="/">
-              {t("nav.viewSite")}
+            <Link className="btn btn-ghost btn-sm admin-account-action" href="/">
+              <AdminIcon name="viewSite" />
+              <span className="admin-account-label">{t("nav.viewSite")}</span>
             </Link>
             <form action={logoutAction}>
-              <button className="btn btn-ghost btn-sm" type="submit">
-                {t("logout")}
+              <button
+                className="btn btn-ghost btn-sm admin-account-action"
+                type="submit"
+              >
+                <AdminIcon name="logout" />
+                <span className="admin-account-label">{t("logout")}</span>
               </button>
             </form>
           </div>
-        </div>
-      </header>
-      <main className="admin-main">{children}</main>
-    </div>
+        </>
+      }
+    >
+      {children}
+    </AdminShell>
   );
 }

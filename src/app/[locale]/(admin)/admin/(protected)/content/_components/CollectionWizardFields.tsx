@@ -11,6 +11,7 @@ import {
 } from "@/lib/content/actions";
 import type { ContentField } from "@/lib/content/config";
 import type { RelationOption } from "@/lib/content/queries";
+import type { CollectionWizardStepId } from "@/lib/content/wizard-steps";
 
 import {
   FieldSection,
@@ -20,12 +21,14 @@ import {
 } from "./ContentFields";
 import { CollectionCoverUploader } from "./CollectionCoverUploader";
 import { useCollectionWizardAutosave } from "./useCollectionWizardAutosave";
+import { WizardStepNav } from "./WizardStepNav";
 
 type FieldsProps = Readonly<{
   collectionId: string;
   fields: readonly ContentField[];
   legend: string;
   locale: "en" | "ar";
+  step: CollectionWizardStepId;
   values: FormRecord;
 }>;
 
@@ -121,6 +124,7 @@ export function CollectionWizardFields({
   fields,
   legend,
   locale,
+  step,
   values,
 }: FieldsProps) {
   const t = useTranslations("Admin");
@@ -132,6 +136,7 @@ export function CollectionWizardFields({
   const {
     isSafeToLeave,
     queueTextFieldChange,
+    saveBeforeLeaving,
     status,
   } = useCollectionWizardAutosave(collectionId);
 
@@ -183,16 +188,24 @@ export function CollectionWizardFields({
               : `saveStates.${status}`,
           )}
         </span>
-        <button
-          className="btn btn-ghost btn-sm"
-          disabled={status !== "saved"}
-          onClick={() => {
-            if (isSafeToLeave()) router.push("/admin/content/collections");
-          }}
-          type="button"
-        >
-          {wizardT("finishLater")}
-        </button>
+        <div className="project-wizard-footer-actions">
+          <button
+            className="btn btn-ghost btn-sm"
+            disabled={status !== "saved"}
+            onClick={() => {
+              if (isSafeToLeave()) router.push("/admin/content/collections");
+            }}
+            type="button"
+          >
+            {wizardT("finishLater")}
+          </button>
+          <WizardStepNav
+            beforeLeave={saveBeforeLeaving}
+            currentStep={step}
+            entity="collections"
+            entityId={collectionId}
+          />
+        </div>
       </footer>
     </div>
   );
