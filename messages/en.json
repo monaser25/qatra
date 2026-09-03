@@ -2143,6 +2143,27 @@
         "displayOrder": "Display order",
         "empty": "Create services before linking them to this project."
       },
+      "arabicDraft": {
+        "eyebrow": "Translation draft",
+        "title": "Draft the Arabic from this project’s English",
+        "description": "Copy the current English project copy into your preferred AI assistant, then review its Arabic draft before anything is filled.",
+        "promptLabel": "1. Copy the translation prompt",
+        "responseLabel": "2. Paste the Arabic JSON reply",
+        "copy": "Copy prompt",
+        "copied": "Copied",
+        "copyFailed": "The prompt could not be copied. Select it and copy it manually.",
+        "responsePlaceholder": "Paste the Arabic JSON reply here…",
+        "review": "Review draft",
+        "previewTitle": "Review what this draft will change",
+        "previewDescription": "Apply only after checking these fields. You can edit every draft in the form below.",
+        "fillFields": "Arabic fields to fill",
+        "overwriteFields": "Existing Arabic fields this draft will replace",
+        "apply": "Fill fields for review",
+        "applied": "The Arabic draft is now in the form. Review and edit it before publishing.",
+        "invalid": "This reply is not valid Qatra Arabic-draft JSON. Ask for only the requested JSON and try again.",
+        "empty": "This reply contains no Arabic fields from this step to fill.",
+        "safety": "Nothing is filled until you review the draft and choose to fill the listed fields."
+      },
       "aiIntake": {
         "title": "AI project handoff",
         "description": "Copy the interview prompt into any AI assistant, answer its questions, then paste the final JSON here to fill the project form.",

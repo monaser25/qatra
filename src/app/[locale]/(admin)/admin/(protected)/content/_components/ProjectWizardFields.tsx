@@ -4,6 +4,7 @@ import {
   useActionState,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 import { useTranslations } from "next-intl";
@@ -23,6 +24,7 @@ import {
   stringValue,
   type FormRecord,
 } from "./ContentFields";
+import { ProjectArabicDraft } from "./ProjectArabicDraft";
 import { useProjectWizardAutosave } from "./useProjectWizardAutosave";
 
 type FieldsProps = Readonly<{
@@ -30,6 +32,7 @@ type FieldsProps = Readonly<{
   legend: string;
   locale: "en" | "ar";
   projectId: string;
+  showArabicDraft: boolean;
   values: FormRecord;
 }>;
 
@@ -122,6 +125,7 @@ export function ProjectWizardFields({
   legend,
   locale,
   projectId,
+  showArabicDraft,
   values,
 }: FieldsProps) {
   const t = useTranslations("Admin");
@@ -130,6 +134,7 @@ export function ProjectWizardFields({
   const initialSlug = stringValue(values.slug);
   const [slug, setSlug] = useState(initialSlug);
   const [slugEdited, setSlugEdited] = useState(Boolean(initialSlug));
+  const fieldsRootRef = useRef<HTMLDivElement>(null);
   const {
     isSafeToLeave,
     queueTextFieldChange,
@@ -157,7 +162,15 @@ export function ProjectWizardFields({
     <div
       className="project-wizard-fields"
       dir={locale === "ar" ? "rtl" : "ltr"}
+      ref={fieldsRootRef}
     >
+      {showArabicDraft ? (
+        <ProjectArabicDraft
+          fieldsRootRef={fieldsRootRef}
+          locale={locale}
+          values={values}
+        />
+      ) : null}
       {fields.length ? (
         <FieldSection
           fields={fields}
