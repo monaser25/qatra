@@ -587,6 +587,8 @@ function packagePayload(
     cta_url: ctaUrlField(formData, fieldErrors),
     featured: checkboxField(formData, "featured"),
     sort_order: integerWithDefault(formData, "sort_order", fieldErrors),
+    delivery_days: deliveryDaysField(formData, fieldErrors),
+    revisions: revisionsField(formData, fieldErrors),
     state: publishStateField(formData, fieldErrors),
   };
 }
@@ -1132,6 +1134,28 @@ function integerWithDefault(formData: FormData, name: string, fieldErrors: Field
 
 function nullableInteger(formData: FormData, name: string, fieldErrors: FieldErrors) {
   return integerInputWithError(formData, name, fieldErrors);
+}
+
+// Blank stays null for both, because null is a meaning rather than an absence:
+// `revisions` null renders "Unlimited revisions" where 0 renders "No revisions
+// included", and `delivery_days` null hides the delivery row, which is what an
+// ongoing retainer wants. The bounds mirror the table's check constraints so a
+// value outside them is named on its own field instead of coming back as a
+// database error with nothing to point at.
+function deliveryDaysField(formData: FormData, fieldErrors: FieldErrors) {
+  const deliveryDays = nullableInteger(formData, "delivery_days", fieldErrors);
+  if (deliveryDays !== null && deliveryDays < 1) {
+    fieldErrors.delivery_days = "deliveryDaysRange";
+  }
+  return deliveryDays;
+}
+
+function revisionsField(formData: FormData, fieldErrors: FieldErrors) {
+  const revisions = nullableInteger(formData, "revisions", fieldErrors);
+  if (revisions !== null && revisions < 0) {
+    fieldErrors.revisions = "revisionsRange";
+  }
+  return revisions;
 }
 
 function ratingField(formData: FormData, fieldErrors: FieldErrors) {

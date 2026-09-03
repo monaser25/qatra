@@ -1818,7 +1818,9 @@
         "ratingRange": "Rating must be between 1 and 5.",
         "ctaUrl": "Use a site path beginning with / or a secure HTTPS checkout URL.",
         "projectCoverRequired": "Save this project as a draft, then upload a 1600 × 1200px cover and add English alt text before publishing.",
-        "collectionProjectsRequired": "Choose at least one published project before publishing this client story."
+        "collectionProjectsRequired": "Choose at least one published project before publishing this client story.",
+        "deliveryDaysRange": "Delivery time must be at least 1 working day, or blank.",
+        "revisionsRange": "Revision rounds cannot be negative. Leave blank for unlimited."
       },
       "media": {
         "header": {
