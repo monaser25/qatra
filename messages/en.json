@@ -69,13 +69,6 @@
     "copyright": "© 2026 Qatra. All rights reserved.",
     "developedBy": "Developed by"
   },
-  "Cookie": {
-    "messagePrefix": "We use cookies to improve your experience and measure traffic. See our",
-    "policyLink": "Cookie Policy",
-    "messageSuffix": ".",
-    "decline": "Decline",
-    "accept": "Accept"
-  },
   "Home": {
     "common": {
       "viewProjects": "View projects"
@@ -1314,19 +1307,19 @@
     },
     "title": "Cookie Policy",
     "updated": "Last updated: June 2026",
-    "intro": "This Cookie Policy explains how Qatra uses cookies and similar technologies on our website. We only activate non-essential cookies after you accept via our cookie banner.",
+    "intro": "This Cookie Policy explains how Qatra uses cookies on this website. In short: we only use the cookies the site needs to function. We do not use analytics, advertising, or any other tracking cookies.",
     "h2_1": "1. What are cookies?",
     "p1": "Cookies are small text files stored on your device that help websites function and remember your preferences.",
-    "h2_2": "2. Types of cookies we use",
-    "li2_1": "<strong>Essential:</strong> required for the site to work — these are always on.",
-    "li2_2": "<strong>Analytics:</strong> help us understand traffic and improve the site (e.g. Google Analytics 4, Microsoft Clarity). Activated only with consent.",
-    "li2_3": "<strong>Marketing:</strong> measure campaign performance and attribution. Activated only with consent.",
-    "h2_3": "3. Managing your preferences",
-    "p3": "You can accept or decline non-essential cookies via the banner shown on your first visit. You can also clear cookies anytime through your browser settings.",
-    "h2_4": "4. Consent and tracking",
-    "p4": "Analytics and marketing tools respect your cookie choice and only load after consent is given. Declining will not affect core site functionality.",
+    "h2_2": "2. The cookies we use",
+    "li2_1": "<strong>Essential only.</strong> Signing in to the admin area sets a session cookie so you stay signed in while you work. Nothing else is stored.",
+    "li2_2": "<strong>No analytics.</strong> We do not run Google Analytics, Microsoft Clarity, or any comparable measurement tool.",
+    "li2_3": "<strong>No advertising.</strong> We do not set marketing, attribution, or cross-site tracking cookies, and we do not share data with ad networks.",
+    "h2_3": "3. Why you are not asked to consent",
+    "p3": "Consent is required for non-essential cookies. Because we set none, there is nothing to ask you about, so this site shows no cookie banner. Visiting the public pages sets no cookies at all.",
+    "h2_4": "4. Managing cookies",
+    "p4": "You can clear or block cookies anytime through your browser settings. Blocking them will not affect browsing the public site; it will stop you staying signed in to the admin area.",
     "h2_5": "5. Updates",
-    "p5": "We may update this policy as our practices evolve. Questions? Email "
+    "p5": "If we ever add analytics or any other non-essential cookie, we will update this policy and ask for your consent before it loads. Questions? Email "
   },
   "Terms": {
     "crumbs": {
