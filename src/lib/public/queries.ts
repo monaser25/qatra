@@ -3,6 +3,10 @@ import "server-only";
 import { unstable_cache } from "next/cache";
 
 import { PUBLIC_CONTENT_CACHE_TAGS } from "@/lib/content/config";
+import {
+  slugRedirectTargetTable,
+  type SlugRedirectEntity,
+} from "@/lib/public/slug-redirects";
 import { createClient } from "@/lib/supabase/public";
 import type { Enums, Tables } from "@/lib/supabase/database.types";
 
@@ -271,6 +275,41 @@ const PROJECT_SELECT = `
 
 const TESTIMONIAL_SELECT =
   "id,quote_en,quote_ar,client_name,client_title_en,client_title_ar,company_name,rating,avatar_url,featured,sort_order,created_at";
+
+export const resolvePublishedSlugRedirect = unstable_cache(
+  async (entity: SlugRedirectEntity, oldSlug: string): Promise<string | null> => {
+    const supabase = createClient();
+    const { data: redirect, error: redirectError } = await supabase
+      .from("slug_redirects")
+      .select("target_id")
+      .eq("entity", entity)
+      .eq("old_slug", oldSlug)
+      .maybeSingle();
+
+    if (redirectError) throw redirectError;
+    if (!redirect) return null;
+
+    const { data: target, error: targetError } = await supabase
+      .from(slugRedirectTargetTable(entity))
+      .select("slug")
+      .eq("id", redirect.target_id)
+      .eq("state", "published")
+      .maybeSingle();
+
+    if (targetError) throw targetError;
+    return target?.slug ?? null;
+  },
+  ["public-slug-redirect"],
+  {
+    tags: [
+      PUBLIC_CONTENT_CACHE_TAGS.projects,
+      PUBLIC_CONTENT_CACHE_TAGS.collections,
+      PUBLIC_CONTENT_CACHE_TAGS.blog,
+      PUBLIC_CONTENT_CACHE_TAGS.packages,
+    ],
+    revalidate: 600,
+  },
+);
 
 export const getPublishedServices = unstable_cache(
   async (): Promise<PublishedService[]> => {

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { draftMode } from "next/headers";
-import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { buildAlternates } from "@/i18n/metadata";
@@ -19,6 +18,7 @@ import {
   getPublishedProjects,
   getPublishedTestimonialByProjectId,
 } from "@/lib/public/queries";
+import { redirectOldSlugOrNotFound } from "@/lib/public/slug-redirect-navigation";
 import { creativeWorkJsonLd } from "@/lib/seo/jsonLd";
 
 export const revalidate = 600;
@@ -82,7 +82,7 @@ export default async function WorkDetailPage({ params }: Props) {
   const project = await getProjectForRequest(slug);
 
   if (!project) {
-    notFound();
+    return redirectOldSlugOrNotFound("projects", locale, slug);
   }
 
   const [publishedProjects, projectTestimonial] = await Promise.all([
