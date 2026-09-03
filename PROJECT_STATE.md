@@ -2,7 +2,7 @@
 
 > **This file is the shared source of truth between the two orchestrators working this repo: Claude Code and OpenCode.**
 > Whoever is driving MUST keep this file current (state, PRs, migrations, next steps) so the other can resume cold.
-> Last updated: **2026-08-25** · main = **`4225c75`** · deploy branch = **`main`** · hosted Supabase migrations last verified = **22**.
+> Last updated: **2026-09-03** · main = **`4225c75`** · deploy branch = **`main`** · hosted Supabase migrations last verified = **22**.
 
 ---
 
@@ -18,7 +18,7 @@
 
 ## 2. ⚠️ Hard rules (read before touching code)
 - **This is NOT the Next.js you know** (`web/AGENTS.md`). Read `node_modules/next/dist/docs/` before any routing/metadata/cache code. Middleware is **`src/proxy.ts`**, NOT `middleware.ts`.
-- **Gates are ONLY:** `npm run build` and `npm run lint` (in `web/`). "Verified" = BOTH pass. There is no test script.
+- **Gates are ONLY:** `npm run build`, `npm run lint` and `npm test` (in `web/`). "Verified" = all three pass. **The repo now has tests** (Vitest, 41 of them, added with the publish wizard); the older line saying "there is no test script" is out of date.
 - **NEVER run** `next dev` / `next start` / `npm run dev` / `npm run start` — they hang with `spawn EPERM` in the agent sandbox. No browser/runtime smoke checks; rely on build+lint. (The human CAN run `npm run dev` on their own machine for visual QA.)
 - **i18n:** every user-facing string goes in **both** `messages/en.json` AND `messages/ar.json`. `setRequestLocale(locale)` before next-intl server APIs or SSG drops to dynamic. Action `messageKey`s are FULL paths (e.g. `Admin.settings.success`) → render them with a **root** `useTranslations()` translator, NOT a namespaced one (double-prefix bug).
 - **Secrets out of git:** `.env.local` + `.env.admin-test.local` are git-ignored and must stay so. Never print/commit the service-role key or the admin test password.
@@ -31,7 +31,29 @@
 5. **Orchestrator ↔ worker model (see global `~/.config/opencode/AGENTS.md`):** for a substantial bounded slice, delegate implementation to **agy** or **codex**; pick the model knob by difficulty; **re-run the gates yourself on the host**; review the diff vs the brief; **you commit (the worker never commits)**.
 6. **Worker quota caveat:** agy `--task security/critical` (Claude) can hit quota and silently fall back to Gemini Flash → review EXTRA strictly (build-invisible bugs like i18n keys / runtime-only paths slip through).
 
-## 4. Where we are NOW (2026-08-25)
+## 4. Where we are NOW (2026-09-03)
+
+### The guided publish flow — built, unmerged
+The admin publish flow is now a **step-by-step wizard**. All of it is written, gated and reviewed; **none of it is on `main`**. It sits in a stack of four PRs that must merge in order:
+
+| Order | PR | Branch | Base |
+| --- | --- | --- | --- |
+| 1 | [#43](https://github.com/monaser25/qatra/pull/43) glossary + ADR 0001 | `docs/publish-flow-glossary` | `main` |
+| 2 | [#58](https://github.com/monaser25/qatra/pull/58) publishability composer | `feat/publishability-composer` | #43 |
+| 3 | [#59](https://github.com/monaser25/qatra/pull/59) shared field renderers | `feat/shared-field-renderers` | #43 |
+| 4 | [#60](https://github.com/monaser25/qatra/pull/60) the wizard itself | `feat/publish-wizard` | #43 |
+
+Four older PRs (#27, #28, #29, #30) still target `main` and predate this stack; **#30 carries an unapplied migration** (`20260831120000_service_package_slugs.sql`) and is therefore approval-gated.
+
+**What it does:** draft-first creation (the row appears when the first step is submitted, not when the wizard opens), autosave, free navigation between steps, an images step, a review step that separates **gates** (block publishing) from **warnings** (inform only), preview of the real page via Next.js draft mode, the same guided path for client stories, and an optional pasted-brief intake as step zero.
+
+**Two invariants worth not breaking:** publishing is impossible from every path except the publish action, enforced by `Exclude<keyof …, "state">` on the autosave and intake column lists; and the pure composer `src/lib/content/publishability.ts` has no framework or database imports, which is why the same function decides on the server and keeps the step rail live in the browser without a round trip.
+
+**Tracker:** map #35, specs #44 and #47, and tickets #48–#57 are all closed. Still open: #61 (one invalid field stops the whole autosave batch) — a contract change, deliberately surfaced rather than absorbed.
+
+**To see it running:** check out `feat/publish-wizard`, install, and run the dev server on the human's own machine, or open the Vercel preview on PR #60. Note the branch reads the **hosted** database the live site reads, so anything actually published from it is published for real.
+
+### Older state (2026-08-25)
 - **`main` = `4225c75`** (PR #25 squash-merge, 2026-08-25), deployed to production the same day. Earlier line: `9d12e71` (PR #24), `64c50cd` (PR #23), PRs #16 + #17 merged 2026-07-31, PR #17 merge was `078c419`.
 - ⚠️ **The branch `docs/state-after-pr24` is superseded** — it carries one commit bumping this header to `9d12e71`, which is already two merges stale. Delete it rather than opening a PR for it.
 - ⚠️ **The whole site sits behind Vercel SSO** (`ssoProtection: all_except_custom_domains`, no custom domain bought yet), so `qatra-monaser.vercel.app` 302s to a Vercel login for anyone not signed in. Nothing is publicly reachable yet, and `curl` cannot be used to verify a deploy — check the prerendered HTML under `.next/server/app/**` instead.
