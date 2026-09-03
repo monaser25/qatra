@@ -540,6 +540,112 @@
 .project-ai-status.is-imported { color: #9ee6bd; }
 .project-ai-status.is-error { color: #ffb8a8; }
 
+.project-arabic-draft {
+  background: #f3f7fa;
+  border: 1px solid #b7c8d3;
+  border-inline-start: 4px solid #28556f;
+  border-radius: var(--r-sm);
+  box-shadow: var(--shadow-sm);
+  padding: 24px;
+}
+
+.project-arabic-draft-heading h2 {
+  color: var(--ink);
+  font-size: clamp(1.25rem, 2vw, 1.55rem);
+  margin: 5px 0 7px;
+}
+
+.project-arabic-draft-heading p {
+  color: #314b5b;
+  margin: 0;
+  max-width: 66ch;
+}
+
+.project-arabic-draft-kicker {
+  color: #28556f;
+  font-size: .74rem;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.project-arabic-draft-grid {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 22px;
+}
+
+.project-arabic-draft-label-row {
+  align-items: center;
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+  margin-bottom: 9px;
+}
+
+.project-arabic-draft .admin-field textarea {
+  background: var(--white);
+  border-color: #b7c8d3;
+  color: var(--ink);
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: .78rem;
+  line-height: 1.6;
+  min-height: 290px;
+}
+
+.project-arabic-draft .admin-field textarea:focus {
+  border-color: #28556f;
+  box-shadow: 0 0 0 3px rgba(40, 85, 111, .16);
+  outline: none;
+}
+
+.project-arabic-draft-review,
+.project-arabic-draft-apply {
+  background: #183d56;
+  box-shadow: none;
+  color: #fff;
+}
+
+.project-arabic-draft-preview {
+  display: grid;
+  gap: 14px;
+  margin-top: 18px;
+  padding: 18px;
+  border: 1px solid #b7c8d3;
+  border-radius: var(--r-sm);
+  background: #fff;
+}
+
+.project-arabic-draft-preview p {
+  color: #314b5b;
+  margin: 4px 0 0;
+}
+
+.project-arabic-draft-fill,
+.project-arabic-draft-overwrite {
+  border-inline-start: 3px solid #52758a;
+  color: #243849;
+  padding-inline-start: 12px;
+}
+
+.project-arabic-draft-fill ul,
+.project-arabic-draft-overwrite ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 7px 0 0;
+  padding-inline-start: 18px;
+}
+
+.project-arabic-draft-status {
+  color: #314b5b;
+  font-size: .82rem;
+  margin: 14px 0 0;
+}
+
+.project-arabic-draft-status.is-error { color: #9c3528; }
+
 .project-wizard-intake {
   display: grid;
   gap: 18px;
@@ -1914,6 +2020,10 @@ a.project-wizard-rail-row:focus-visible {
   }
 
   .project-ai-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .project-arabic-draft-grid {
     grid-template-columns: 1fr;
   }
 

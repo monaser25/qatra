@@ -86,6 +86,7 @@ export default async function ProjectWizardPage({ params }: Props) {
           legend={t(`steps.${rawStep}.name`)}
           locale={locale}
           projectId={id}
+          showArabicDraft={rawStep === "arabic"}
           values={project}
         />
       )}
