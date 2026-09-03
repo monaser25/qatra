@@ -2,7 +2,7 @@
 
 > **This file is the shared source of truth between the two orchestrators working this repo: Claude Code and OpenCode.**
 > Whoever is driving MUST keep this file current (state, PRs, migrations, next steps) so the other can resume cold.
-> Last updated: **2026-09-03** · main = **`b2646aa`** (nine PRs merged, deployed) · deploy branch = **`main`** · hosted Supabase migrations last verified = **22**.
+> Last updated: **2026-09-03** · main = **`b2646aa`** (nine PRs merged, deployed) · deploy branch = **`main`** · hosted Supabase migrations last verified = **26** (ledger reconciled 2026-09-03, see #63).
 
 ---
 
@@ -18,7 +18,7 @@
 
 ## 2. ⚠️ Hard rules (read before touching code)
 - **This is NOT the Next.js you know** (`web/AGENTS.md`). Read `node_modules/next/dist/docs/` before any routing/metadata/cache code. Middleware is **`src/proxy.ts`**, NOT `middleware.ts`.
-- **Gates are ONLY:** `npm run build`, `npm run lint` and `npm test` (in `web/`). "Verified" = all three pass. **The repo now has tests** (Vitest, 41 of them, added with the publish wizard); the older line saying "there is no test script" is out of date.
+- **Gates are ONLY:** `npm run build`, `npm run lint` and `npm test` (in `web/`). "Verified" = all three pass. **The repo now has tests** (Vitest, 51 of them, added with the publish wizard); the older line saying "there is no test script" is out of date.
 - **NEVER run** `next dev` / `next start` / `npm run dev` / `npm run start` — they hang with `spawn EPERM` in the agent sandbox. No browser/runtime smoke checks; rely on build+lint. (The human CAN run `npm run dev` on their own machine for visual QA.)
 - **i18n:** every user-facing string goes in **both** `messages/en.json` AND `messages/ar.json`. `setRequestLocale(locale)` before next-intl server APIs or SSG drops to dynamic. Action `messageKey`s are FULL paths (e.g. `Admin.settings.success`) → render them with a **root** `useTranslations()` translator, NOT a namespaced one (double-prefix bug).
 - **Secrets out of git:** `.env.local` + `.env.admin-test.local` are git-ignored and must stay so. Never print/commit the service-role key or the admin test password.
@@ -55,11 +55,15 @@ Admin authors now open **New project**, optionally paste a brief, type a title, 
 ### Gates changed
 The repo now has **Vitest**: `npm test`, 51 tests. "Verified" is three commands, not two, and `AGENTS.md` on `main` already says so. Older notes in this file that say "there is no test script" are stale.
 
-### ⚠️ Open hazard: migration ledger drift (#63)
-The hosted ledger and `supabase/migrations/` disagree in **five** places — three applied by hand and never recorded, two recorded under different version stamps. **The schema is correct and complete**; only the record is wrong. A `supabase db push` would try to re-run all five, and their `add constraint` statements are not idempotent, so it fails mid-push. Reconcile before anyone pushes.
+### ✅ Migration ledger drift — reconciled 2026-09-03 (#63)
+The hosted ledger and `supabase/migrations/` had disagreed in **five** places: three migrations applied by hand and never recorded (`service_packages`, `qatra_dynamic_content`, `project_collections`), and two recorded under their application time rather than their filename version (`package_delivery_terms`, `service_package_slugs`). A `supabase db push` would have tried to re-run all five, and their `add constraint` statements are not idempotent, so it would have failed mid-push.
+
+**Reconciled with user approval**, ledger-only — two `update`s and three `insert`s inside one transaction, touching `supabase_migrations.schema_migrations` and nothing else. No schema change, no data change. The three inserts were verified truthful first: all five tables those migrations create exist, each with its full set of policies and indexes. **Ledger and files now name the same 26 versions, diffed exactly.**
+
+⚠️ **The pattern that caused it will recur.** Applying through the dashboard or MCP stamps the ledger with the time of application, not the filename version. Every hand-applied migration needs its ledger row corrected straight after, or the drift comes back.
 
 ### Still open
-`#63` ledger drift · `#32` collection cover bypasses image validation (needs a design decision + migration) · `#34` slug changes 404 old links (needs 4 decisions + migration) · `#33` AI-assisted Arabic translation (needs a decision on manual round-trip vs server-side call).
+`#32` collection cover bypasses image validation — **in progress**, and it needs **no migration**: `project_collections` already has `cover_url`/`cover_alt_en`/`cover_alt_ar`, and the bucket's storage policies carry no path predicate · `#34` slug changes 404 old links (needs 4 decisions + a migration) · `#33` AI-assisted Arabic translation (needs a decision on manual round-trip vs server-side call).
 
 The four `prototype/*` branches are primary sources for design decisions and **must never be merged**.
 
