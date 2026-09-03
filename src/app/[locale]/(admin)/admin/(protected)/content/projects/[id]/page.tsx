@@ -3,7 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { redirect } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { getCurrentProfileWithCapabilities } from "@/lib/auth/capabilities";
-import { createClient } from "@/lib/supabase/server";
+import { getProjectMedia } from "@/lib/content/queries";
 
 import { EditContentFormPage } from "../../_components/ContentFormPage";
 import {
@@ -35,27 +35,7 @@ export default async function EditProjectPage({ params }: Props) {
     return null;
   }
 
-  // Fetch existing media using the staff-scoped server client (RLS lets staff
-  // read all project_media regardless of publish state).
-  const supabase = await createClient();
-  const { data: mediaRows, error: mediaError } = await supabase
-    .from("project_media")
-    .select(
-      "id,type,storage_path,alt_en,alt_ar,caption_en,caption_ar,is_cover,sort_order,mime_type,size_bytes,width,height",
-    )
-    .eq("project_id", id)
-    .order("sort_order", { ascending: true })
-    .order("created_at", { ascending: true });
-
-  if (mediaError) throw mediaError;
-
-  // Build public URLs (synchronous — no network, SSG-safe).
-  const mediaItems: MediaItem[] = (mediaRows ?? []).map((row) => {
-    const { data } = supabase.storage
-      .from("project-media")
-      .getPublicUrl(row.storage_path);
-    return { ...row, publicUrl: data.publicUrl };
-  });
+  const mediaItems = await getProjectMedia(id);
 
   return (
     <div style={{ display: "grid", gap: "32px" }}>

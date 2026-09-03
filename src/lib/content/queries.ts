@@ -1,5 +1,6 @@
 import "server-only";
 
+import type { CollectionWizardProject } from "@/lib/content/collection-project-order";
 import type { ContentEntity, PublishState } from "@/lib/content/config";
 import type { Database } from "@/lib/supabase/database.types";
 import { createClient } from "@/lib/supabase/server";
@@ -35,13 +36,34 @@ export type CollectionRelationLinks = Readonly<{
 
 export type ContentCounts = Record<ContentEntity, number>;
 
+type ProjectRow = Database["public"]["Tables"]["projects"]["Row"];
+type CollectionRow =
+  Database["public"]["Tables"]["project_collections"]["Row"];
+
 export type EditRecord =
-  | Database["public"]["Tables"]["projects"]["Row"]
-  | Database["public"]["Tables"]["project_collections"]["Row"]
+  | ProjectRow
+  | CollectionRow
   | Database["public"]["Tables"]["services"]["Row"]
   | Database["public"]["Tables"]["service_packages"]["Row"]
   | Database["public"]["Tables"]["blog_posts"]["Row"]
   | Database["public"]["Tables"]["testimonials"]["Row"];
+
+export type ProjectMediaItem = Pick<
+  Database["public"]["Tables"]["project_media"]["Row"],
+  | "id"
+  | "type"
+  | "storage_path"
+  | "alt_en"
+  | "alt_ar"
+  | "caption_en"
+  | "caption_ar"
+  | "is_cover"
+  | "sort_order"
+  | "mime_type"
+  | "size_bytes"
+  | "width"
+  | "height"
+> & { publicUrl: string };
 
 export async function getContentCounts(): Promise<ContentCounts> {
   const [projects, collections, services, packages, blog, testimonials] = await Promise.all([
@@ -173,6 +195,18 @@ export async function getContentListRows(
   }));
 }
 
+export function getEditRecord(
+  entity: "projects",
+  id: string,
+): Promise<ProjectRow | null>;
+export function getEditRecord(
+  entity: "collections",
+  id: string,
+): Promise<CollectionRow | null>;
+export function getEditRecord(
+  entity: ContentEntity,
+  id: string,
+): Promise<EditRecord | null>;
 export async function getEditRecord(entity: ContentEntity, id: string) {
   const supabase = await createClient();
 
@@ -239,6 +273,29 @@ export async function getEditRecord(entity: ContentEntity, id: string) {
     .maybeSingle();
   if (error) throw error;
   return row;
+}
+
+export async function getProjectMedia(
+  projectId: string,
+): Promise<ProjectMediaItem[]> {
+  const supabase = await createClient();
+  const { data: mediaRows, error } = await supabase
+    .from("project_media")
+    .select(
+      "id,type,storage_path,alt_en,alt_ar,caption_en,caption_ar,is_cover,sort_order,mime_type,size_bytes,width,height",
+    )
+    .eq("project_id", projectId)
+    .order("sort_order", { ascending: true })
+    .order("created_at", { ascending: true });
+
+  if (error) throw error;
+
+  return (mediaRows ?? []).map((mediaRow) => {
+    const { data: publicUrlResult } = supabase.storage
+      .from("project-media")
+      .getPublicUrl(mediaRow.storage_path);
+    return { ...mediaRow, publicUrl: publicUrlResult.publicUrl };
+  });
 }
 
 export async function getProjectServiceLinks(
@@ -319,6 +376,20 @@ export async function getProjectOptions(): Promise<RelationOption[]> {
   if (error) throw error;
 
   return (rows ?? []).map((row) => ({ id: row.id, label: row.title_en }));
+}
+
+export async function getCollectionWizardProjects(): Promise<
+  CollectionWizardProject[]
+> {
+  const supabase = await createClient();
+  const { data: rows, error } = await supabase
+    .from("projects")
+    .select("id,title_en,title_ar,client_name,year,state")
+    .order("sort_order", { ascending: true })
+    .order("title_en", { ascending: true });
+
+  if (error) throw error;
+  return rows ?? [];
 }
 
 async function countRows(

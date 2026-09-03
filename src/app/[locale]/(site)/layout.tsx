@@ -1,5 +1,7 @@
-import { setRequestLocale } from "next-intl/server";
+import { draftMode } from "next/headers";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 
+import { DraftModeBanner } from "@/components/DraftModeBanner";
 import { EditModeProvider } from "@/components/admin-edit/EditModeProvider";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -34,12 +36,17 @@ export default async function SiteLayout({ children, params }: Props) {
   // but linking to them while their tables are empty sends visitors to a dead
   // page. Each link appears only once its section has published content. All
   // four reads are `unstable_cache`-wrapped, so this costs one cached lookup.
-  const [contact, publishedPosts, publishedPackages, publishedCollections] = await Promise.all([
-    getPublicContact(),
-    getPublishedPosts(),
-    getPublishedPackages(),
-    getPublishedCollections(),
-  ]);
+  const [draft, contact, publishedPosts, publishedPackages, publishedCollections] =
+    await Promise.all([
+      draftMode(),
+      getPublicContact(),
+      getPublishedPosts(),
+      getPublishedPackages(),
+      getPublishedCollections(),
+    ]);
+  const previewT = draft.isEnabled
+    ? await getTranslations("DraftPreview")
+    : null;
   const sections = {
     blog: publishedPosts.length > 0,
     pricing: publishedPackages.length > 0,
@@ -49,6 +56,12 @@ export default async function SiteLayout({ children, params }: Props) {
   return (
     <>
       <JsonLd data={[organizationJsonLd(locale, contact), websiteJsonLd(locale)]} />
+      {previewT ? (
+        <DraftModeBanner
+          exitLabel={previewT("exit")}
+          message={previewT("message")}
+        />
+      ) : null}
       <EditModeProvider>
         <SiteNav sections={sections} />
         {children}

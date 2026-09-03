@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 
 import { evaluatePublishability } from "@/lib/content/publishability";
+import {
+  collectionPublishIssueHref,
+  projectPublishIssueHref,
+} from "@/lib/content/project-publish-navigation";
+import type { Database } from "@/lib/supabase/database.types";
+
+type ProjectFields = Partial<Database["public"]["Tables"]["projects"]["Row"]>;
 
 const completeProjectFields = {
   title_en: "Northstar",
@@ -78,7 +85,7 @@ function cover(overrides = {}) {
 }
 
 function project(
-  fields = completeProjectFields,
+  fields: ProjectFields = completeProjectFields,
   media: ReadonlyArray<{
     type: "image";
     is_cover: boolean;
@@ -108,6 +115,30 @@ function stateFor(
 }
 
 describe("evaluatePublishability", () => {
+  it("resumes a title-and-slug-only project at its incomplete basics step", () => {
+    const evaluation = project({
+      title_en: "Northstar",
+      slug: "northstar",
+    }, []);
+
+    expect(evaluation.resumeStep).toBe("basics");
+  });
+
+  it("resumes at the first incomplete step instead of skipping a later filled step", () => {
+    const evaluation = project({
+      ...completeProjectFields,
+      goal_en: null,
+    });
+
+    expect(evaluation.resumeStep).toBe("story");
+  });
+
+  it("resumes a complete project at the final review step", () => {
+    const evaluation = project();
+
+    expect(evaluation.resumeStep).toBe("review");
+  });
+
   it("blocks a project without media because it has no publishable cover", () => {
     const evaluation = project(completeProjectFields, []);
 
@@ -233,5 +264,45 @@ describe("evaluatePublishability", () => {
     expect(evaluation.warnings).toEqual([]);
     expect(evaluation.steps.every((step) => step.state === "complete")).toBe(true);
     expect(evaluation.canPublish).toBe(true);
+  });
+});
+
+describe("projectPublishIssueHref", () => {
+  it("marks the combined cover requirement when publishing is blocked", () => {
+    expect(
+      projectPublishIssueHref("project-1", {
+        step: "images",
+        messageKey: "content.publish.gates.projectCoverRequired",
+      }),
+    ).toBe(
+      "/admin/content/projects/project-1/wizard/images#project-cover-title",
+    );
+  });
+
+  it("links a review warning to its autosaved field", () => {
+    expect(
+      projectPublishIssueHref("project-1", {
+        step: "review",
+        messageKey: "content.publish.warnings.seoDescriptionMissing",
+      }),
+    ).toBe(
+      "/admin/content/projects/project-1/wizard/review#content-seo_description_en",
+    );
+  });
+});
+
+describe("collectionPublishIssueHref", () => {
+  it.each([
+    "content.publish.gates.collectionProjectsRequired",
+    "content.publish.gates.collectionPublishedProjectRequired",
+  ])("links the %s gate to the project picker", (messageKey) => {
+    expect(
+      collectionPublishIssueHref("collection-1", {
+        step: "projects",
+        messageKey,
+      }),
+    ).toBe(
+      "/admin/content/collections/collection-1/wizard/projects#collection-project-picker",
+    );
   });
 });

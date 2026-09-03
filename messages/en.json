@@ -31,6 +31,10 @@
     },
     "menu": "Menu"
   },
+  "DraftPreview": {
+    "message": "Draft preview is on. Unpublished work may appear.",
+    "exit": "Exit preview"
+  },
   "Footer": {
     "staffLogin": "Staff login",
     "brandName": "Qatra",
@@ -1647,6 +1651,159 @@
           "seoDescriptionMissing": "The English SEO description is empty."
         }
       },
+      "wizard": {
+        "states": {
+          "complete": "Complete",
+          "blocking": "Blocking publication",
+          "open": "Not finished"
+        },
+        "heading": "Build your project",
+        "collectionHeading": "Build your client story",
+        "intake": {
+          "eyebrow": "Optional start",
+          "title": "Have a project brief already?",
+          "description": "Use this handoff to shape it into a full draft, then review every step of the wizard.",
+          "apply": "Fill draft and review",
+          "applying": "Filling draft…",
+          "blankTitle": "Starting from scratch?",
+          "blankDescription": "Skip the handoff and begin with the usual empty first step.",
+          "blankAction": "Start blank"
+        },
+        "next": "Next",
+        "saveStates": {
+          "saving": "Saving…",
+          "saved": "Saved",
+          "held": "Finish editing to save",
+          "notSaved": "Not saved"
+        },
+        "finishLater": "Finish later",
+        "review": {
+          "heading": "Ready to publish?",
+          "blockedIntro": "There is still something to do before this project can go live.",
+          "warningsIntro": "Nothing is stopping you. A few things are worth knowing first.",
+          "cleanIntro": "Everything is in place.",
+          "blockingHeading": "What blocks publishing",
+          "warningsHeading": "What is worth knowing",
+          "nothingOutstanding": "Nothing is outstanding.",
+          "fixedIn": "Fix in {step}",
+          "goToStep": "Take me there",
+          "seoHeading": "Search listing",
+          "preview": {
+            "heading": "Page preview",
+            "description": "The real public page at desktop width, scaled to fit here.",
+            "desktopViewport": "Desktop · 1440 px",
+            "languageLabel": "Preview language",
+            "languages": {
+              "en": "English",
+              "ar": "Arabic"
+            },
+            "openFullSize": "Open full size",
+            "frameTitle": "Project page preview in {language}",
+            "storyFrameTitle": "Client story page preview in {language}"
+          },
+          "back": "Back",
+          "publish": "Publish project",
+          "publishing": "Publishing…",
+          "blockedHint": "Publishing takes you to the first thing that needs doing.",
+          "readyHint": "This publishes both languages at once."
+        },
+        "collectionReview": {
+          "heading": "Ready to publish this client story?",
+          "blockedIntro": "There is still something to do before this client story can go live.",
+          "publish": "Publish client story",
+          "publishing": "Publishing…",
+          "readyHint": "This publishes the client story in both languages at once."
+        },
+        "confirmation": {
+          "eyebrow": "Published",
+          "heading": "{title} is live.",
+          "body": "The project is now available to visitors in both languages.",
+          "viewLive": "View live project",
+          "edit": "Edit project",
+          "startAnother": "Start another project"
+        },
+        "collectionConfirmation": {
+          "eyebrow": "Published",
+          "heading": "{title} is live.",
+          "body": "The client story is now available to visitors in both languages.",
+          "viewLive": "View live client story",
+          "edit": "Edit client story",
+          "startAnother": "Start another client story"
+        },
+        "projectsPicker": {
+          "heading": "Projects in this client story",
+          "intro": "Choose the projects this story is about. Visitors see them in this order.",
+          "chosen": "In this story",
+          "available": "All projects",
+          "add": "Add",
+          "remove": "Remove",
+          "unpublishedNote": "A chosen project that is not published stays invisible on the client story page until it is published.",
+          "allChosen": "Every project is already in this client story.",
+          "noProjects": "There are no projects to choose yet."
+        },
+        "images": {
+          "heading": "Images",
+          "intro": "Set the publication cover first, then build the project gallery below.",
+          "cover": {
+            "eyebrow": "Required to publish",
+            "title": "Cover image",
+            "requiredSize": "Exactly {width} × {height}px",
+            "reason": "This is the one image the project cannot publish without. Its English alt text completes the same requirement.",
+            "chooseInstruction": "Choose the cover image",
+            "emptyHelp": "The required size is shown above so you can prepare the right file before uploading.",
+            "chooseFile": "Cover file",
+            "formats": "PNG, JPEG or WebP · Maximum 50 MB",
+            "previewAlt": "Current cover preview",
+            "selectedPreviewAlt": "Selected cover preview",
+            "verified": "Cover size verified: {width} × {height}px.",
+            "sizeUnverified": "This cover's size could not be verified. Replace it with an image that is exactly {width} × {height}px.",
+            "computerOnly": "Uploading a cover needs a computer because its size must be exact. You can keep writing the rest of the project on your phone.",
+            "replace": "Replace cover",
+            "deleteConfirm": "Delete the cover? The project will be blocked from publishing until you add another.",
+            "altRequired": "Add English alt text to complete this publication requirement.",
+            "altHelp": "English alt text is required to publish.",
+            "saveAlt": "Save alt text",
+            "upload": "Upload cover",
+            "uploading": "Uploading cover…"
+          },
+          "gallery": {
+            "eyebrow": "Optional",
+            "title": "More images",
+            "help": "Shown in the project's gallery, in this order. Add square images, wide images or video.",
+            "count": "Gallery items: {count}",
+            "empty": "No other images or video yet. A project can publish with the cover alone.",
+            "add": "Add to gallery",
+            "upload": "Upload to gallery",
+            "deleteConfirm": "Delete this gallery item? This cannot be undone."
+          }
+        },
+        "steps": {
+          "basics": {
+            "name": "What it is",
+            "hint": "Name the project and define its essentials."
+          },
+          "story": {
+            "name": "The story",
+            "hint": "Shape the challenge, approach and result."
+          },
+          "projects": {
+            "name": "Projects",
+            "hint": "Choose the work included in this client story."
+          },
+          "images": {
+            "name": "Images",
+            "hint": "Add the cover and project gallery."
+          },
+          "arabic": {
+            "name": "Arabic",
+            "hint": "Add the Arabic version when it is ready."
+          },
+          "review": {
+            "name": "Review & publish",
+            "hint": "Check the draft before publishing."
+          }
+        }
+      },
       "entities": {
         "projects": "Projects",
         "collections": "Client stories",
@@ -1681,6 +1838,7 @@
       "common": {
         "new": "New",
         "edit": "Edit",
+        "continue": "Continue",
         "create": "Create",
         "save": "Save changes",
         "saving": "Saving...",
@@ -1949,9 +2107,10 @@
         "description": "Copy the interview prompt into any AI assistant, answer its questions, then paste the final JSON here to fill the project form.",
         "promptLabel": "1. Copy the interview prompt",
         "responseLabel": "2. Paste the AI response",
-        "copy": "Copy prompt",
-        "copied": "Copied",
-        "import": "Fill project form",
+          "copy": "Copy prompt",
+          "copied": "Copied",
+          "copyFailed": "The prompt could not be copied. Select it and copy it manually.",
+          "import": "Fill project form",
         "responsePlaceholder": "Paste the final JSON response here…",
         "imported": "Project fields filled. Review every claim and metric before saving.",
         "invalid": "The response is not valid Qatra project JSON. Ask the AI to return only the requested JSON and try again.",

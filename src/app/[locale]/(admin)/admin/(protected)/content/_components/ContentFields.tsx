@@ -9,7 +9,10 @@ import {
 } from "@/lib/content/config";
 import type { ContentActionState } from "@/lib/content/actions";
 import type { RelationOption } from "@/lib/content/queries";
+import { slugify } from "@/lib/content/slugify";
 import type { Json } from "@/lib/supabase/database.types";
+
+export { slugify } from "@/lib/content/slugify";
 
 export type FormRecordValue = Json | boolean | number | string | string[] | null;
 export type FormRecord = Record<string, FormRecordValue | undefined>;
@@ -20,6 +23,7 @@ export function FieldSection({
   fields,
   legend,
   locale,
+  onFieldChange,
   onSlugChange,
   onTitleChange,
   projectOptions,
@@ -33,6 +37,7 @@ export function FieldSection({
   fields: readonly ContentField[];
   legend: string;
   locale: "en" | "ar";
+  onFieldChange?: (name: string, fieldValue: string) => void;
   onSlugChange: (slug: string) => void;
   onTitleChange: (title: string) => void;
   projectOptions: RelationOption[];
@@ -54,6 +59,7 @@ export function FieldSection({
             fieldConfig={fieldConfig}
             key={fieldConfig.name}
             locale={locale}
+            onFieldChange={onFieldChange}
             projectOptions={projectOptions}
             serviceOptions={serviceOptions}
             slug={slug}
@@ -73,6 +79,7 @@ function FieldControl({
   currentId,
   fieldConfig,
   locale,
+  onFieldChange,
   onSlugChange,
   onTitleChange,
   projectOptions,
@@ -85,6 +92,7 @@ function FieldControl({
   currentId?: string;
   fieldConfig: ContentField;
   locale: "en" | "ar";
+  onFieldChange?: (name: string, fieldValue: string) => void;
   onSlugChange: (slug: string) => void;
   onTitleChange: (title: string) => void;
   projectOptions: RelationOption[];
@@ -122,6 +130,7 @@ function FieldControl({
         fieldConfig,
         fieldDirection,
         fieldId,
+        onFieldChange,
         onSlugChange,
         onTitleChange,
         projectOptions,
@@ -142,6 +151,7 @@ function renderFieldInput({
   fieldConfig,
   fieldDirection,
   fieldId,
+  onFieldChange,
   onSlugChange,
   onTitleChange,
   projectOptions,
@@ -154,6 +164,7 @@ function renderFieldInput({
   fieldConfig: ContentField;
   fieldDirection: "ltr" | "rtl";
   fieldId: string;
+  onFieldChange?: (name: string, fieldValue: string) => void;
   onSlugChange: (slug: string) => void;
   onTitleChange: (title: string) => void;
   projectOptions: RelationOption[];
@@ -169,6 +180,12 @@ function renderFieldInput({
         dir={fieldDirection}
         id={fieldId}
         name={fieldConfig.name}
+        onChange={
+          onFieldChange
+            ? (event) =>
+                onFieldChange(fieldConfig.name, event.currentTarget.value)
+            : undefined
+        }
         required={fieldConfig.required}
         rows={fieldConfig.rows ?? 4}
       />
@@ -181,6 +198,12 @@ function renderFieldInput({
         defaultValue={stringValue(values[fieldConfig.name])}
         id={fieldId}
         name={fieldConfig.name}
+        onChange={
+          onFieldChange
+            ? (event) =>
+                onFieldChange(fieldConfig.name, event.currentTarget.value)
+            : undefined
+        }
         required={fieldConfig.required}
       >
         {!fieldConfig.required && <option value="">{t("content.common.none")}</option>}
@@ -201,6 +224,15 @@ function renderFieldInput({
         <input
           defaultChecked={Boolean(values[fieldConfig.name])}
           name={fieldConfig.name}
+          onChange={
+            onFieldChange
+              ? (event) =>
+                  onFieldChange(
+                    fieldConfig.name,
+                    event.currentTarget.checked ? "true" : "",
+                  )
+              : undefined
+          }
           type="checkbox"
         />
         {t(fieldConfig.labelKey)}
@@ -214,7 +246,11 @@ function renderFieldInput({
         dir="ltr"
         id={fieldId}
         name={fieldConfig.name}
-        onChange={(event) => onSlugChange(slugify(event.currentTarget.value))}
+        onChange={(event) => {
+          const nextSlug = slugify(event.currentTarget.value);
+          onSlugChange(nextSlug);
+          onFieldChange?.(fieldConfig.name, nextSlug);
+        }}
         required
         type="text"
         value={slug}
@@ -230,8 +266,14 @@ function renderFieldInput({
       name={fieldConfig.name}
       onChange={
         fieldConfig.name === "title_en"
-          ? (event) => onTitleChange(event.currentTarget.value)
-          : undefined
+          ? (event) => {
+              onTitleChange(event.currentTarget.value);
+              onFieldChange?.(fieldConfig.name, event.currentTarget.value);
+            }
+          : onFieldChange
+            ? (event) =>
+                onFieldChange(fieldConfig.name, event.currentTarget.value)
+            : undefined
       }
       required={fieldConfig.required}
       type={inputType(fieldConfig)}
@@ -309,12 +351,4 @@ function inputType(fieldConfig: ContentField) {
   if (fieldConfig.type === "number") return "number";
   if (fieldConfig.type === "url") return "url";
   return "text";
-}
-
-export function slugify(text: string) {
-  return text
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
 }

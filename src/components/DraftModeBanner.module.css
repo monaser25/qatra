@@ -1,0 +1,58 @@
+.banner {
+  align-items: center;
+  background: #13203c;
+  border: 1px solid rgba(255, 255, 255, .28);
+  border-radius: 14px;
+  box-shadow: 0 18px 46px rgba(4, 10, 24, .3);
+  color: #fff;
+  display: flex;
+  gap: 14px;
+  inset-block-end: 16px;
+  inset-inline: clamp(12px, 3vw, 28px);
+  justify-content: space-between;
+  margin-inline: auto;
+  max-inline-size: 760px;
+  padding-block: 11px;
+  padding-inline: 14px;
+  position: fixed;
+  z-index: 1000;
+}
+
+.banner p {
+  color: inherit;
+  font-size: .88rem;
+  font-weight: 700;
+  line-height: 1.45;
+  margin: 0;
+}
+
+.banner button {
+  background: #fff;
+  border: 0;
+  border-radius: 999px;
+  color: #13203c;
+  cursor: pointer;
+  flex: none;
+  font: inherit;
+  font-size: .8rem;
+  font-weight: 800;
+  min-block-size: 38px;
+  padding-block: 8px;
+  padding-inline: 14px;
+}
+
+.banner button:focus-visible {
+  outline: 3px solid #ffb15c;
+  outline-offset: 3px;
+}
+
+@media (max-width: 520px) {
+  .banner {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .banner button {
+    inline-size: 100%;
+  }
+}
