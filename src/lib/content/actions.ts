@@ -1033,9 +1033,12 @@ function packagePayload(
     features_ar: linesField(formData, "features_ar"),
     badge_en: nullableText(formData, "badge_en"),
     badge_ar: nullableText(formData, "badge_ar"),
+    slug: slugField(formData, fieldErrors),
     cta_url: ctaUrlField(formData, fieldErrors),
     featured: checkboxField(formData, "featured"),
     sort_order: integerWithDefault(formData, "sort_order", fieldErrors),
+    delivery_days: deliveryDaysField(formData, fieldErrors),
+    revisions: revisionsField(formData, fieldErrors),
     state: publishStateField(formData, fieldErrors),
   };
 }
@@ -1680,6 +1683,28 @@ function nullableInteger(formData: FormData, name: string, fieldErrors: FieldErr
   return integerInputWithError(formData, name, fieldErrors);
 }
 
+// Blank stays null for both, because null is a meaning rather than an absence:
+// `revisions` null renders "Unlimited revisions" where 0 renders "No revisions
+// included", and `delivery_days` null hides the delivery row, which is what an
+// ongoing retainer wants. The bounds mirror the table's check constraints so a
+// value outside them is named on its own field instead of coming back as a
+// database error with nothing to point at.
+function deliveryDaysField(formData: FormData, fieldErrors: FieldErrors) {
+  const deliveryDays = nullableInteger(formData, "delivery_days", fieldErrors);
+  if (deliveryDays !== null && deliveryDays < 1) {
+    fieldErrors.delivery_days = "deliveryDaysRange";
+  }
+  return deliveryDays;
+}
+
+function revisionsField(formData: FormData, fieldErrors: FieldErrors) {
+  const revisions = nullableInteger(formData, "revisions", fieldErrors);
+  if (revisions !== null && revisions < 0) {
+    fieldErrors.revisions = "revisionsRange";
+  }
+  return revisions;
+}
+
 function ratingField(formData: FormData, fieldErrors: FieldErrors) {
   const rating = nullableInteger(formData, "rating", fieldErrors);
   if (rating !== null && (rating < 1 || rating > 5)) {
@@ -1934,6 +1959,9 @@ function revalidateContentEntityPaths(entity: ContentEntity) {
     }
     if (entity === "collections") {
       revalidatePath(`/${locale}/stories/[slug]`, "page");
+    }
+    if (entity === "packages") {
+      revalidatePath(`/${locale}/packages/[slug]`, "page");
     }
     if (entity === "blog") {
       revalidatePath(`/${locale}/blog/[slug]`, "page");

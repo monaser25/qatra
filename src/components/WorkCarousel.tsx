@@ -19,6 +19,7 @@ type Props = {
   direction: "ltr" | "rtl";
   heading: string;
   nextLabel: string;
+  onActiveIndexChange: (index: number) => void;
   previousLabel: string;
   projects: WorkCarouselProject[];
 };
@@ -44,6 +45,7 @@ export function WorkCarousel({
   direction,
   heading,
   nextLabel,
+  onActiveIndexChange,
   previousLabel,
   projects,
 }: Props) {
@@ -59,6 +61,7 @@ export function WorkCarousel({
   const copyMode = projects.length >= 3 ? "cloned" : "single";
 
   useCarouselLoop(refs, projects.length);
+  useActiveCarouselProject(refs, projects.length, onActiveIndexChange);
 
   return (
     <div
@@ -100,7 +103,10 @@ function CarouselHeader({
   nextLabel,
   previousLabel,
   refs,
-}: Omit<Props, "ariaLabel" | "projects"> & { copyMode: "cloned" | "single"; refs: CarouselRefs }) {
+}: Omit<Props, "ariaLabel" | "onActiveIndexChange" | "projects"> & {
+  copyMode: "cloned" | "single";
+  refs: CarouselRefs;
+}) {
   return (
     <div className="work-carousel-header">
       <h2 className="related-more-heading">{heading}</h2>
@@ -152,6 +158,49 @@ function CarouselTrack({
 
 function useCarouselLoop(refs: CarouselRefs, projectCount: number) {
   useLayoutEffect(() => startCarouselLoop(refs, projectCount), [projectCount, refs]);
+}
+
+function useActiveCarouselProject(
+  refs: CarouselRefs,
+  projectCount: number,
+  onActiveIndexChange: (index: number) => void,
+) {
+  useLayoutEffect(() => {
+    const root = refs.root.current;
+    const viewport = refs.viewport.current;
+    if (!root || !viewport || !projectCount) return;
+
+    const cards = carouselCards(root);
+    if (!cards.length) return;
+
+    let activeIndex: number | undefined;
+    let updateFrame: number | undefined;
+    const updateActiveProject = () => {
+      updateFrame = undefined;
+      const direction = getComputedStyle(viewport).direction;
+      const cardIndex = closestCardIndex(cards, direction, viewportStartCoordinate(viewport, direction));
+      const projectIndex = cardIndex % projectCount;
+      if (projectIndex === activeIndex) return;
+
+      activeIndex = projectIndex;
+      onActiveIndexChange(projectIndex);
+    };
+    const scheduleUpdate = () => {
+      if (updateFrame !== undefined) return;
+      updateFrame = window.requestAnimationFrame(updateActiveProject);
+    };
+
+    updateActiveProject();
+    viewport.addEventListener("scroll", scheduleUpdate, { passive: true });
+    const resizeObserver = new ResizeObserver(scheduleUpdate);
+    resizeObserver.observe(viewport);
+
+    return () => {
+      if (updateFrame !== undefined) window.cancelAnimationFrame(updateFrame);
+      viewport.removeEventListener("scroll", scheduleUpdate);
+      resizeObserver.disconnect();
+    };
+  }, [onActiveIndexChange, projectCount, refs]);
 }
 
 function startCarouselLoop(refs: CarouselRefs, projectCount: number) {
@@ -277,7 +326,7 @@ function scrollOneCard(refs: CarouselRefs, move: "next" | "previous") {
   const root = refs.root.current;
   const viewport = refs.viewport.current;
   if (!root || !viewport) return;
-  const cards = [...root.querySelectorAll<HTMLElement>(".related-card-shell")];
+  const cards = carouselCards(root);
   if (cards.length < 2) return;
 
   const direction = getComputedStyle(viewport).direction;
@@ -290,6 +339,10 @@ function scrollOneCard(refs: CarouselRefs, move: "next" | "previous") {
     behavior: reducedMotion ? "auto" : "smooth",
     left: offsetFromViewportStart(viewport, target),
   });
+}
+
+function carouselCards(root: HTMLDivElement) {
+  return [...root.querySelectorAll<HTMLElement>(".related-card-shell")];
 }
 
 function closestCardIndex(cards: HTMLElement[], direction: string, viewportStart: number) {
