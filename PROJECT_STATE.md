@@ -2,7 +2,7 @@
 
 > **This file is the shared source of truth between the two orchestrators working this repo: Claude Code and OpenCode.**
 > Whoever is driving MUST keep this file current (state, PRs, migrations, next steps) so the other can resume cold.
-> Last updated: **2026-09-03** · main = **`4225c75`** · deploy branch = **`main`** · hosted Supabase migrations last verified = **22**.
+> Last updated: **2026-09-03** · main = **`b2646aa`** (nine PRs merged, deployed) · deploy branch = **`main`** · hosted Supabase migrations last verified = **22**.
 
 ---
 
@@ -31,27 +31,37 @@
 5. **Orchestrator ↔ worker model (see global `~/.config/opencode/AGENTS.md`):** for a substantial bounded slice, delegate implementation to **agy** or **codex**; pick the model knob by difficulty; **re-run the gates yourself on the host**; review the diff vs the brief; **you commit (the worker never commits)**.
 6. **Worker quota caveat:** agy `--task security/critical` (Claude) can hit quota and silently fall back to Gemini Flash → review EXTRA strictly (build-invisible bugs like i18n keys / runtime-only paths slip through).
 
-## 4. Where we are NOW (2026-09-03)
+## 4. Where we are NOW (2026-09-03, after the nine-PR merge)
 
-### The guided publish flow — built, unmerged
-The admin publish flow is now a **step-by-step wizard**. All of it is written, gated and reviewed; **none of it is on `main`**. It sits in a stack of four PRs that must merge in order:
+**`main` = `b2646aa`**, deployed to production the same day (deploy state `success`). `https://qatra-ten.vercel.app` returns 200 on `/en`, `/ar` and the new `/en/packages/launch` — so the site is **publicly reachable now**; the Vercel SSO gate described in older notes is no longer in front of it.
 
-| Order | PR | Branch | Base |
-| --- | --- | --- | --- |
-| 1 | [#43](https://github.com/monaser25/qatra/pull/43) glossary + ADR 0001 | `docs/publish-flow-glossary` | `main` |
-| 2 | [#58](https://github.com/monaser25/qatra/pull/58) publishability composer | `feat/publishability-composer` | #43 |
-| 3 | [#59](https://github.com/monaser25/qatra/pull/59) shared field renderers | `feat/shared-field-renderers` | #43 |
-| 4 | [#60](https://github.com/monaser25/qatra/pull/60) the wizard itself | `feat/publish-wizard` | #43 |
+### Nine PRs landed together
+`#27` gallery/count docs · `#28` cookie banner dropped, policy corrected · `#29` carousel drives the Next-project card · `#62` package delivery days + revisions actually save · `#30` `/packages/<slug>` detail pages · `#43` glossary + ADR 0001 · `#58` publishability composer · `#59` shared field renderers · `#60` the guided publish flow.
 
-Four older PRs (#27, #28, #29, #30) still target `main` and predate this stack; **#30 carries an unapplied migration** (`20260831120000_service_package_slugs.sql`) and is therefore approval-gated.
+Squash for the five independent ones; **merge commits for the `#43 → #58/#59 → #60` stack**, because `feat/publish-wizard` already contained `#58` and `#59`'s commits and squashing would have duplicated them into artificial conflicts.
 
-**What it does:** draft-first creation (the row appears when the first step is submitted, not when the wizard opens), autosave, free navigation between steps, an images step, a review step that separates **gates** (block publishing) from **warnings** (inform only), preview of the real page via Next.js draft mode, the same guided path for client stories, and an optional pasted-brief intake as step zero.
+**Two traps a repeat of this would hit again:**
+1. After `#43` merged, its branch still existed on the remote, so `#58`/`#59`/`#60` kept pointing at it. Merging them then would have landed them **on the glossary branch, not `main`**. They had to be retargeted first.
+2. `#60` conflicted in `src/app/[locale]/(site)/layout.tsx`: `#28` deleted `CookieBanner`, and the wizard branch had forked before that so it still imported it — a dangling import nothing rendered. Resolution was deleting the import line.
 
-**Two invariants worth not breaking:** publishing is impossible from every path except the publish action, enforced by `Exclude<keyof …, "state">` on the autosave and intake column lists; and the pure composer `src/lib/content/publishability.ts` has no framework or database imports, which is why the same function decides on the server and keeps the step rail live in the browser without a round trip.
+### The publish wizard is live
+Admin authors now open **New project**, optionally paste a brief, type a title, and the draft exists. Five steps (basics, story, images, Arabic, review) with free navigation and autosave; a review step separating **gates** (block publishing) from **warnings** (inform); preview of the real page via draft mode; the same guided path for client stories.
 
-**Tracker:** map #35, specs #44 and #47, and tickets #48–#57 are all closed. Still open: #61 (one invalid field stops the whole autosave batch) — a contract change, deliberately surfaced rather than absorbed.
+**Invariants worth not breaking:**
+- Publishing is impossible from any path except the publish action — the autosave and intake column lists are typed `Exclude<keyof …, "state">`, so `state` is not a column they can write.
+- `src/lib/content/publishability.ts` is pure, with no framework or database imports, which is why the same function decides on the server and keeps the step rail live in the browser.
+- Autosave holds back an invalid field rather than failing the batch. `held` is benign, `failed` is the alarm — do not collapse them back into one state, and do not loosen `isSafeToLeave` or the Finish-later guard to let a held field through.
 
-**To see it running:** check out `feat/publish-wizard`, install, and run the dev server on the human's own machine, or open the Vercel preview on PR #60. Note the branch reads the **hosted** database the live site reads, so anything actually published from it is published for real.
+### Gates changed
+The repo now has **Vitest**: `npm test`, 51 tests. "Verified" is three commands, not two. `AGENTS.md` on `main` still says otherwise in one place — fix when convenient.
+
+### ⚠️ Open hazard: migration ledger drift (#63)
+The hosted ledger and `supabase/migrations/` disagree in **five** places — three applied by hand and never recorded, two recorded under different version stamps. **The schema is correct and complete**; only the record is wrong. A `supabase db push` would try to re-run all five, and their `add constraint` statements are not idempotent, so it fails mid-push. Reconcile before anyone pushes.
+
+### Still open
+`#63` ledger drift · `#32` collection cover bypasses image validation (needs a design decision + migration) · `#34` slug changes 404 old links (needs 4 decisions + migration) · `#33` AI-assisted Arabic translation (needs a decision on manual round-trip vs server-side call).
+
+The four `prototype/*` branches are primary sources for design decisions and **must never be merged**.
 
 ### Older state (2026-08-25)
 - **`main` = `4225c75`** (PR #25 squash-merge, 2026-08-25), deployed to production the same day. Earlier line: `9d12e71` (PR #24), `64c50cd` (PR #23), PRs #16 + #17 merged 2026-07-31, PR #17 merge was `078c419`.
@@ -59,7 +69,7 @@ Four older PRs (#27, #28, #29, #30) still target `main` and predate this stack; 
 - ⚠️ **The whole site sits behind Vercel SSO** (`ssoProtection: all_except_custom_domains`, no custom domain bought yet), so `qatra-monaser.vercel.app` 302s to a Vercel login for anyone not signed in. Nothing is publicly reachable yet, and `curl` cannot be used to verify a deploy — check the prerendered HTML under `.next/server/app/**` instead.
 - **Deploy branch = `main`.** Feature branch → PR → merge to `main` → Vercel deploys production. `opencode/qatra-rebrand-wip` is historical and is no longer served (reconciled around PR #18).
 - ✅ **Correction (verified 2026-07-31):** the three migrations below (`service_packages`, `qatra_dynamic_content`, `project_collections`) **ARE applied** to the hosted DB — `service_packages` and `project_collections` both exist and respond over REST. Earlier notes in this file said "not applied"; that is outdated. Do **not** re-apply them.
-- **Hosted Supabase** (`rxdfrzzebbetsnzbdsvi`): **22 migrations** applied (`20260628120001`–`20260824`, the latest being `20260824_package_delivery_terms`). MCP access and the hosted ledger were verified on 2026-07-17; the 22nd was applied 2026-08-24.
+- **Hosted Supabase** (`rxdfrzzebbetsnzbdsvi`): the ledger holds **23 entries** (`20260628120001` … `20260831143514_service_package_slugs`), verified 2026-09-03. ⚠️ That is **not** the same set as `supabase/migrations/`, which holds 26 files — see the drift table in §4 and issue #63. The hosted **schema** is complete and correct; only the record of it is wrong, so nothing needs applying.
 - **Buckets:** `project-media` (PUBLIC), `inquiry-files` (PRIVATE).
 - **Public-read allowlist functions:** `get_public_site_settings()` → only `public_contact`; `get_public_marketing_settings()` → `public_hero`, `public_marquee`, `public_stats`, plus `public_about` after the pending Qatra migration.
 - **Content:** 6 published **services** seeded; **8 real projects** seeded 2026-08-21, **7 published** (`test-project` is gone — the table was empty before this seed); **blog_posts / testimonials = empty**.
