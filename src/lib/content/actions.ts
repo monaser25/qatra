@@ -18,6 +18,7 @@ import {
   type CollectionWizardPatch,
 } from "@/lib/content/collection-wizard-patch";
 import { PROJECT_MEDIA_PRESETS } from "@/lib/content/media-rules";
+import { composeProjectIntakeDraft } from "@/lib/content/project-ai-intake";
 import {
   composeProjectWizardPatch,
   type ProjectWizardPatch,
@@ -142,6 +143,45 @@ export async function createProjectDraft(
     .select("id")
     .single();
   if (error) return projectDraftDatabaseError(error);
+
+  return {
+    status: "success",
+    messageKey: null,
+    fieldErrors: {},
+    projectId: createdProject.id,
+  };
+}
+
+export async function createProjectIntakeDraft(
+  untrustedProject: unknown,
+): Promise<ProjectDraftActionState> {
+  const authorization = await contentAuthorization();
+  if (!authorization.canManageContent) {
+    return projectDraftError("content.errors.notAuthorized");
+  }
+
+  const intakeDraft = composeProjectIntakeDraft(untrustedProject);
+  if (!intakeDraft.ok) {
+    return projectDraftError("content.aiIntake.invalid");
+  }
+
+  const supabase = await createClient();
+  const { data: createdProject, error } = await supabase
+    .from("projects")
+    .insert(intakeDraft.payload)
+    .select("id")
+    .single();
+  if (error) return projectDraftDatabaseError(error);
+
+  const relationError = await insertProjectIntakeServices(
+    createdProject.id,
+    intakeDraft.serviceIds,
+    supabase,
+  );
+  if (relationError) {
+    await supabase.from("projects").delete().eq("id", createdProject.id);
+    return projectDraftDatabaseError(relationError);
+  }
 
   return {
     status: "success",
@@ -1420,6 +1460,21 @@ async function syncProjectServices(projectId: string, formData: FormData) {
   if (updateError) return updateError;
 
   return null;
+}
+
+async function insertProjectIntakeServices(
+  projectId: string,
+  serviceIds: string[],
+  supabase: SupabaseServerClient,
+) {
+  if (serviceIds.length === 0) return null;
+  const rows = serviceIds.map((serviceId, sortOrder) => ({
+    project_id: projectId,
+    service_id: serviceId,
+    sort_order: sortOrder,
+  }));
+  const { error } = await supabase.from("project_services").insert(rows);
+  return error;
 }
 
 async function syncPackageRelations(packageId: string, formData: FormData) {

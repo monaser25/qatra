@@ -3,8 +3,9 @@ import { setRequestLocale } from "next-intl/server";
 import { redirect } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { getCurrentProfileWithCapabilities } from "@/lib/auth/capabilities";
+import { getServiceOptions } from "@/lib/content/queries";
 
-import { ProjectDraftForm } from "../../_components/ProjectWizardFields";
+import { ProjectWizardIntake } from "../../_components/ProjectWizardIntake";
 import {
   PRE_DRAFT_PROJECT_STEPS,
   PROJECT_DRAFT_FIELDS,
@@ -29,6 +30,7 @@ export default async function NewProjectPage({ params }: Props) {
     redirect({ href: "/admin", locale });
     return null;
   }
+  const serviceOptions = await getServiceOptions();
 
   return (
     <ProjectWizardShell
@@ -37,7 +39,11 @@ export default async function NewProjectPage({ params }: Props) {
       locale={locale}
       steps={PRE_DRAFT_PROJECT_STEPS}
     >
-      <ProjectDraftForm fields={PROJECT_DRAFT_FIELDS} locale={locale} />
+      <ProjectWizardIntake
+        fields={PROJECT_DRAFT_FIELDS}
+        locale={locale}
+        serviceOptions={serviceOptions}
+      />
     </ProjectWizardShell>
   );
 }

@@ -9,7 +9,10 @@ import {
 } from "@/lib/content/config";
 import type { ContentActionState } from "@/lib/content/actions";
 import type { RelationOption } from "@/lib/content/queries";
+import { slugify } from "@/lib/content/slugify";
 import type { Json } from "@/lib/supabase/database.types";
+
+export { slugify } from "@/lib/content/slugify";
 
 export type FormRecordValue = Json | boolean | number | string | string[] | null;
 export type FormRecord = Record<string, FormRecordValue | undefined>;
@@ -348,12 +351,4 @@ function inputType(fieldConfig: ContentField) {
   if (fieldConfig.type === "number") return "number";
   if (fieldConfig.type === "url") return "url";
   return "text";
-}
-
-export function slugify(text: string) {
-  return text
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
 }

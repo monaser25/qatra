@@ -513,6 +513,19 @@
   border-color: #ff9568;
 }
 
+.project-ai-intake .btn-ghost {
+  border-color: rgba(255, 255, 255, .42);
+  color: #fff;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .project-ai-intake .btn-ghost:hover {
+    background: #fff;
+    border-color: #fff;
+    color: #071a2c;
+  }
+}
+
 .project-ai-label-row {
   align-items: center;
   margin-bottom: 9px;
@@ -526,6 +539,37 @@
 
 .project-ai-status.is-imported { color: #9ee6bd; }
 .project-ai-status.is-error { color: #ffb8a8; }
+
+.project-wizard-intake {
+  display: grid;
+  gap: 18px;
+}
+
+.project-wizard-intake-skip {
+  align-items: center;
+  background: var(--off);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  display: flex;
+  gap: 20px;
+  justify-content: space-between;
+  padding: 18px 20px;
+}
+
+.project-wizard-intake-skip strong {
+  color: var(--ink);
+}
+
+.project-wizard-intake-skip p {
+  color: var(--slate);
+  font-size: .9rem;
+  margin: 4px 0 0;
+  max-width: 58ch;
+}
+
+.project-wizard-intake-skip .btn {
+  flex: none;
+}
 
 .content-field-grid {
   display: grid;
@@ -1863,6 +1907,15 @@ a.project-wizard-rail-row:focus-visible {
 
   .content-link-row {
     grid-template-columns: 1fr;
+  }
+
+  .project-ai-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .project-wizard-intake-skip {
+    align-items: stretch;
+    flex-direction: column;
   }
 
   .admin-dashboard-hero,.admin-section-heading{align-items:flex-start;flex-direction:column}
