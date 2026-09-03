@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { draftMode } from "next/headers";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
@@ -10,6 +11,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { RelatedProjects } from "@/components/RelatedProjects";
 import { SolidNavFlag } from "@/components/SolidNavFlag";
 import { updateProjectInline } from "@/lib/content/actions";
+import { getDraftProjectBySlug } from "@/lib/public/draft-queries";
 import { pickLocalized, pickLocalizedList } from "@/lib/public/i18n-content";
 import { projectThemeStyle } from "@/lib/public/project-theme";
 import {
@@ -41,7 +43,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
-  const project = await getPublishedProjectBySlug(slug);
+  const project = await getProjectForRequest(slug);
 
   if (!project) {
     return {};
@@ -77,7 +79,7 @@ export default async function WorkDetailPage({ params }: Props) {
   const t = await getTranslations("WorkMiso");
   const inlineT = await getTranslations("Admin.inlineEdit");
   const fieldT = await getTranslations("Admin.content.fields");
-  const project = await getPublishedProjectBySlug(slug);
+  const project = await getProjectForRequest(slug);
 
   if (!project) {
     notFound();
@@ -752,6 +754,13 @@ export default async function WorkDetailPage({ params }: Props) {
       </section>
     </main>
   );
+}
+
+async function getProjectForRequest(slug: string) {
+  const { isEnabled } = await draftMode();
+  return isEnabled
+    ? getDraftProjectBySlug(slug)
+    : getPublishedProjectBySlug(slug);
 }
 
 type ResultMetric = {

@@ -73,6 +73,7 @@ export default async function ProjectWizardPage({ params }: Props) {
           gates={publishability.gates}
           locale={locale}
           projectId={id}
+          projectSlug={project.slug}
           values={project}
           warnings={publishability.warnings}
         />

@@ -13,6 +13,7 @@ import {
 } from "@/lib/content/project-publish-navigation";
 
 import { FieldSection, type FormRecord } from "./ContentFields";
+import { ProjectDraftPreview } from "./ProjectDraftPreview";
 import { useProjectWizardAutosave } from "./useProjectWizardAutosave";
 
 type Props = Readonly<{
@@ -20,6 +21,7 @@ type Props = Readonly<{
   gates: readonly ProjectPublishIssue[];
   locale: "en" | "ar";
   projectId: string;
+  projectSlug: string;
   values: FormRecord;
   warnings: readonly ProjectPublishIssue[];
 }>;
@@ -37,6 +39,7 @@ export function ProjectWizardReview({
   gates,
   locale,
   projectId,
+  projectSlug,
   values,
   warnings,
 }: Props) {
@@ -70,40 +73,49 @@ export function ProjectWizardReview({
         <p>{t(introKey)}</p>
       </header>
 
-      {gates.length ? (
-        <IssueGroup
-          issues={gates}
-          kind="gate"
-          label={t("review.blockingHeading")}
-          projectId={projectId}
-        />
-      ) : null}
-      {warnings.length ? (
-        <IssueGroup
-          issues={warnings}
-          kind="warning"
-          label={t("review.warningsHeading")}
-          projectId={projectId}
-        />
-      ) : null}
-      {!gates.length && !warnings.length ? (
-        <p className="project-review-clear">{t("review.nothingOutstanding")}</p>
-      ) : null}
+      <div className="project-review-body">
+        <div className="project-review-checks">
+          {gates.length ? (
+            <IssueGroup
+              issues={gates}
+              kind="gate"
+              label={t("review.blockingHeading")}
+              projectId={projectId}
+            />
+          ) : null}
+          {warnings.length ? (
+            <IssueGroup
+              issues={warnings}
+              kind="warning"
+              label={t("review.warningsHeading")}
+              projectId={projectId}
+            />
+          ) : null}
+          {!gates.length && !warnings.length ? (
+            <p className="project-review-clear">{t("review.nothingOutstanding")}</p>
+          ) : null}
 
-      <FieldSection
-        fields={fields}
-        legend={t("review.seoHeading")}
-        locale={locale}
-        onFieldChange={queueTextFieldChange}
-        onSlugChange={doNothing}
-        onTitleChange={doNothing}
-        projectOptions={emptyOptions}
-        serviceOptions={emptyOptions}
-        slug=""
-        state={emptyContentState}
-        t={adminT}
-        values={values}
-      />
+          <FieldSection
+            fields={fields}
+            legend={t("review.seoHeading")}
+            locale={locale}
+            onFieldChange={queueTextFieldChange}
+            onSlugChange={doNothing}
+            onTitleChange={doNothing}
+            projectOptions={emptyOptions}
+            serviceOptions={emptyOptions}
+            slug=""
+            state={emptyContentState}
+            t={adminT}
+            values={values}
+          />
+        </div>
+
+        <ProjectDraftPreview
+          locale={locale}
+          slug={projectSlug}
+        />
+      </div>
 
       <footer className="project-review-footer">
         <span

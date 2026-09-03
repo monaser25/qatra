@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import { draftMode } from "next/headers";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { buildAlternates } from "@/i18n/metadata";
 import { Link } from "@/i18n/navigation";
 import { JsonLd } from "@/components/JsonLd";
+import { getDraftCollectionBySlug } from "@/lib/public/draft-queries";
 import { pickLocalized } from "@/lib/public/i18n-content";
 import {
   getPublishedCollectionBySlug,
@@ -26,7 +28,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
-  const story = await getPublishedCollectionBySlug(slug);
+  const story = await getStoryForRequest(slug);
   if (!story) return {};
   const title = pickLocalized(
     locale,
@@ -57,7 +59,7 @@ export default async function ClientStoryPage({ params }: Props) {
   const { locale, slug } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("Stories");
-  const story = await getPublishedCollectionBySlug(slug);
+  const story = await getStoryForRequest(slug);
   if (!story) notFound();
 
   const title = pickLocalized(locale, story.title_en, story.title_ar);
@@ -155,6 +157,13 @@ export default async function ClientStoryPage({ params }: Props) {
       </section>
     </main>
   );
+}
+
+async function getStoryForRequest(slug: string) {
+  const { isEnabled } = await draftMode();
+  return isEnabled
+    ? getDraftCollectionBySlug(slug)
+    : getPublishedCollectionBySlug(slug);
 }
 
 function StoryChapter({ index, label, text }: Readonly<{ index: string; label: string; text: string }>) {

@@ -31,6 +31,10 @@
     },
     "menu": "Menu"
   },
+  "DraftPreview": {
+    "message": "Draft preview is on. Unpublished work may appear.",
+    "exit": "Exit preview"
+  },
   "Footer": {
     "staffLogin": "Staff login",
     "brandName": "Qatra",
@@ -1660,6 +1664,18 @@
           "fixedIn": "Fix in {step}",
           "goToStep": "Take me there",
           "seoHeading": "Search listing",
+          "preview": {
+            "heading": "Page preview",
+            "description": "The real public page at desktop width, scaled to fit here.",
+            "desktopViewport": "Desktop · 1440 px",
+            "languageLabel": "Preview language",
+            "languages": {
+              "en": "English",
+              "ar": "Arabic"
+            },
+            "openFullSize": "Open full size",
+            "frameTitle": "Project page preview in {language}"
+          },
           "back": "Back",
           "publish": "Publish project",
           "publishing": "Publishing…",
