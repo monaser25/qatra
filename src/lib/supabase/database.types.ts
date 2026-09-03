@@ -1011,6 +1011,30 @@ export type Database = {
           },
         ]
       }
+      slug_redirects: {
+        Row: {
+          created_at: string
+          entity: Database["public"]["Enums"]["redirect_entity"]
+          id: string
+          old_slug: string
+          target_id: string
+        }
+        Insert: {
+          created_at?: string
+          entity: Database["public"]["Enums"]["redirect_entity"]
+          id?: string
+          old_slug: string
+          target_id: string
+        }
+        Update: {
+          created_at?: string
+          entity?: Database["public"]["Enums"]["redirect_entity"]
+          id?: string
+          old_slug?: string
+          target_id?: string
+        }
+        Relationships: []
+      }
       testimonials: {
         Row: {
           avatar_url: string | null
@@ -1107,6 +1131,7 @@ export type Database = {
         | "converted"
       media_type: "image" | "video" | "document"
       publish_state: "draft" | "published" | "hidden" | "archived"
+      redirect_entity: "projects" | "collections" | "blog" | "packages"
       service_category:
         | "web"
         | "mobile"
@@ -1257,6 +1282,7 @@ export const Constants = {
       ],
       media_type: ["image", "video", "document"],
       publish_state: ["draft", "published", "hidden", "archived"],
+      redirect_entity: ["projects", "collections", "blog", "packages"],
       service_category: [
         "web",
         "mobile",

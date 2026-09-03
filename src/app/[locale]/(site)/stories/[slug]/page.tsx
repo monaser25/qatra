@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { draftMode } from "next/headers";
-import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { buildAlternates } from "@/i18n/metadata";
@@ -12,6 +11,7 @@ import {
   getPublishedCollectionBySlug,
   getPublishedCollections,
 } from "@/lib/public/queries";
+import { redirectOldSlugOrNotFound } from "@/lib/public/slug-redirect-navigation";
 import { clientStoryJsonLd } from "@/lib/seo/jsonLd";
 
 import "./story.css";
@@ -60,7 +60,9 @@ export default async function ClientStoryPage({ params }: Props) {
   setRequestLocale(locale);
   const t = await getTranslations("Stories");
   const story = await getStoryForRequest(slug);
-  if (!story) notFound();
+  if (!story) {
+    return redirectOldSlugOrNotFound("collections", locale, slug);
+  }
 
   const title = pickLocalized(locale, story.title_en, story.title_ar);
   const eyebrow = pickLocalized(locale, story.eyebrow_en, story.eyebrow_ar) || story.client_name;

@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { buildAlternates, SITE_URL } from "@/i18n/metadata";
 import { Link } from "@/i18n/navigation";
 import { pickLocalized } from "@/lib/public/i18n-content";
 import { getPublishedPostBySlug, getPublishedPosts } from "@/lib/public/queries";
+import { redirectOldSlugOrNotFound } from "@/lib/public/slug-redirect-navigation";
 import { JsonLd } from "@/components/JsonLd";
 import { blogPostingJsonLd } from "@/lib/seo/jsonLd";
 import "../why-brands-say-less/post.css";
@@ -60,7 +60,7 @@ export default async function BlogPostDetailPage({ params }: Props) {
   const post = await getPublishedPostBySlug(slug);
 
   if (!post) {
-    notFound();
+    return redirectOldSlugOrNotFound("blog", locale, slug);
   }
 
   const title = pickLocalized(locale, post.title_en, post.title_ar);

@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { buildAlternates } from "@/i18n/metadata";
 import { Link } from "@/i18n/navigation";
 import { pickLocalized } from "@/lib/public/i18n-content";
 import { getPublishedPackages } from "@/lib/public/queries";
+import { redirectOldSlugOrNotFound } from "@/lib/public/slug-redirect-navigation";
 
 import "./package.css";
 
@@ -50,7 +50,9 @@ export default async function PackagePage({ params }: Props) {
     getPublishedPackages(),
   ]);
   const pricingPackage = packages.find((publishedPackage) => publishedPackage.slug === slug);
-  if (!pricingPackage) notFound();
+  if (!pricingPackage) {
+    return redirectOldSlugOrNotFound("packages", locale, slug);
+  }
 
   const name = pickLocalized(locale, pricingPackage.name_en, pricingPackage.name_ar);
   const description = pickLocalized(
