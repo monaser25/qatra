@@ -833,7 +833,11 @@ a.project-wizard-rail-row:focus-visible {
   color: #1c8454;
 }
 
-.project-wizard-save-status.is-unsaved {
+.project-wizard-save-status.is-held {
+  color: #315f7d;
+}
+
+.project-wizard-save-status.is-failed {
   color: #a33424;
 }
 

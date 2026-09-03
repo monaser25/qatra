@@ -23,23 +23,66 @@ describe("composeProjectWizardPatch", () => {
         result_metrics: { conversion: "25%" },
         seo_description_en: "A useful search description.",
       },
+      heldBack: [],
     });
   });
 
-  it("rejects the entire patch when it contains publish state", () => {
+  // Regression coverage for GitHub issue #61's ordinary typing cases.
+  it("holds back a half-typed slug while composing the valid fields", () => {
     expect(
-      composeProjectWizardPatch({ title_en: "Northstar", state: "published" }),
-    ).toEqual({ ok: false });
+      composeProjectWizardPatch({
+        slug: "my-",
+        goal_en: "Explain the work clearly.",
+      }),
+    ).toEqual({
+      ok: true,
+      payload: { goal_en: "Explain the work clearly." },
+      heldBack: ["slug"],
+    });
   });
 
-  it("rejects a patch whose field value did not cross the action boundary as text", () => {
-    expect(composeProjectWizardPatch({ year: 2026 })).toEqual({ ok: false });
+  it("reports success with an empty payload when every field is held back", () => {
+    expect(
+      composeProjectWizardPatch({
+        slug: "my-",
+        title_en: "",
+      }),
+    ).toEqual({
+      ok: true,
+      payload: {},
+      heldBack: ["slug", "title_en"],
+    });
   });
 
   it.each([
-    { field: "slug", patch: { slug: "north-star-" } },
-    { field: "result metrics", patch: { result_metrics: '{"lift":' } },
-  ])("rejects an invalid in-progress $field", ({ patch }) => {
-    expect(composeProjectWizardPatch(patch)).toEqual({ ok: false });
+    { request: "a non-object partial", partial: null },
+    { request: "a non-string value", partial: { year: 2026 } },
+    {
+      request: "a non-whitelisted column",
+      partial: { title_en: "Northstar", state: "published" },
+    },
+  ])("refuses $request", ({ partial }) => {
+    expect(composeProjectWizardPatch(partial)).toEqual({ ok: false });
+  });
+
+  it.each([
+    { field: "slug", patch: { slug: "north-star-" }, heldColumn: "slug" },
+    {
+      field: "result metrics",
+      patch: { result_metrics: '{"lift":' },
+      heldColumn: "result_metrics",
+    },
+    { field: "year", patch: { year: "2025.5" }, heldColumn: "year" },
+    {
+      field: "overlong prose",
+      patch: { goal_en: "x".repeat(12_001) },
+      heldColumn: "goal_en",
+    },
+  ])("holds back an invalid $field", ({ patch, heldColumn }) => {
+    expect(composeProjectWizardPatch(patch)).toEqual({
+      ok: true,
+      payload: {},
+      heldBack: [heldColumn],
+    });
   });
 });

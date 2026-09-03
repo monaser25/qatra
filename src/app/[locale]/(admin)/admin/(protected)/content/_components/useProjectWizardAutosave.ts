@@ -3,19 +3,33 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { updateProjectWizardDraft } from "@/lib/content/actions";
-import type { ProjectWizardPatch } from "@/lib/content/project-wizard-patch";
+import type {
+  ProjectWizardColumn,
+  ProjectWizardPatch,
+} from "@/lib/content/project-wizard-patch";
+
+import {
+  hasQueuedFields,
+  restoreFailedFields,
+  restoreHeldFields,
+  takeQueuedFields,
+} from "./wizard-autosave-queue";
 
 const AUTOSAVE_DELAY_MS = 800;
 const AUTOSAVE_RETRY_DELAYS_MS = [350, 800, 1_600] as const;
 
-type SaveStatus = "saving" | "saved" | "unsaved";
+type SaveStatus = "saving" | "saved" | "held" | "failed";
+type SaveOutcome =
+  | { ok: true; heldBack: ProjectWizardColumn[] }
+  | { ok: false };
 
 export function useProjectWizardAutosave(projectId: string) {
   const [status, setStatus] = useState<SaveStatus>("saved");
   const statusRef = useRef<SaveStatus>("saved");
   const dirtyFieldsRef = useRef(new Map<string, string>());
+  const heldFieldsRef = useRef(new Set<string>());
   const savingRef = useRef(false);
-  const activeSaveRef = useRef<Promise<boolean> | null>(null);
+  const activeSaveRef = useRef<Promise<SaveOutcome> | null>(null);
   const mountedRef = useRef(false);
   const timerRef = useRef<number | null>(null);
   const flushRef = useRef<() => void>(() => undefined);
@@ -43,29 +57,51 @@ export function useProjectWizardAutosave(projectId: string) {
   );
 
   const saveQueuedFields = useCallback(async () => {
-    if (savingRef.current || dirtyFieldsRef.current.size === 0) return;
+    if (
+      savingRef.current ||
+      !hasQueuedFields(dirtyFieldsRef.current, heldFieldsRef.current)
+    ) {
+      return;
+    }
 
     clearScheduledSave();
-    const batch = takeQueuedFields(dirtyFieldsRef.current);
+    const batch = takeQueuedFields<ProjectWizardColumn>(
+      dirtyFieldsRef.current,
+      heldFieldsRef.current,
+    );
     savingRef.current = true;
     setSaveStatus("saving");
 
     const activeSave = saveWithRetries(projectId, batch);
     activeSaveRef.current = activeSave;
-    const saved = await activeSave;
+    const saveOutcome = await activeSave;
     activeSaveRef.current = null;
     savingRef.current = false;
 
-    if (saved) {
-      if (dirtyFieldsRef.current.size === 0 && timerRef.current === null) {
-        setSaveStatus("saved");
+    if (saveOutcome.ok) {
+      restoreHeldFields(
+        dirtyFieldsRef.current,
+        heldFieldsRef.current,
+        batch,
+        saveOutcome.heldBack,
+      );
+
+      if (
+        !hasQueuedFields(dirtyFieldsRef.current, heldFieldsRef.current)
+      ) {
+        setSaveStatus(
+          dirtyFieldsRef.current.size === 0 ? "saved" : "held",
+        );
       } else if (timerRef.current === null) {
         scheduleSave(0);
       }
       return;
     }
 
-    const hasNewerChanges = dirtyFieldsRef.current.size > 0;
+    const hasNewerChanges = hasQueuedFields(
+      dirtyFieldsRef.current,
+      heldFieldsRef.current,
+    );
     restoreFailedFields(dirtyFieldsRef.current, batch);
     if (hasNewerChanges) {
       setSaveStatus("saving");
@@ -73,7 +109,7 @@ export function useProjectWizardAutosave(projectId: string) {
       return;
     }
 
-    setSaveStatus("unsaved");
+    setSaveStatus("failed");
   }, [clearScheduledSave, projectId, scheduleSave, setSaveStatus]);
 
   useEffect(() => {
@@ -94,13 +130,16 @@ export function useProjectWizardAutosave(projectId: string) {
   const saveBeforeLeaving = useCallback(async () => {
     clearScheduledSave();
 
-    while (activeSaveRef.current || dirtyFieldsRef.current.size > 0) {
+    while (
+      activeSaveRef.current ||
+      hasQueuedFields(dirtyFieldsRef.current, heldFieldsRef.current)
+    ) {
       if (activeSaveRef.current) {
         await activeSaveRef.current;
       } else {
         await saveQueuedFields();
       }
-      if (statusRef.current === "unsaved") return false;
+      if (statusRef.current === "failed") return false;
     }
 
     return isSafeToLeave();
@@ -109,6 +148,7 @@ export function useProjectWizardAutosave(projectId: string) {
   const markFieldDirty = useCallback(
     (name: string, nextValue: string) => {
       dirtyFieldsRef.current.set(name, nextValue);
+      heldFieldsRef.current.delete(name);
       setSaveStatus("saving");
     },
     [setSaveStatus],
@@ -168,38 +208,23 @@ export function useProjectWizardAutosave(projectId: string) {
   };
 }
 
-function takeQueuedFields(dirtyFields: Map<string, string>) {
-  const queuedPatch = Object.fromEntries(dirtyFields) as ProjectWizardPatch;
-  dirtyFields.clear();
-  return queuedPatch;
-}
-
-function restoreFailedFields(
-  dirtyFields: Map<string, string>,
-  failedPatch: ProjectWizardPatch,
-) {
-  for (const [name, failedValue] of Object.entries(failedPatch)) {
-    if (!dirtyFields.has(name)) dirtyFields.set(name, failedValue);
-  }
-}
-
 async function saveWithRetries(
   projectId: string,
   partial: ProjectWizardPatch,
-) {
+): Promise<SaveOutcome> {
   for (let attempt = 0; attempt <= AUTOSAVE_RETRY_DELAYS_MS.length; attempt += 1) {
     try {
       const saveOutcome = await updateProjectWizardDraft(projectId, partial);
-      if (saveOutcome.ok) return true;
+      if (saveOutcome.ok) return saveOutcome;
     } catch {
-      // A rejected transport call is recoverable here: retry, then mark the batch unsaved.
+      // A rejected transport call is recoverable here: retry, then mark the save failed.
     }
 
     const retryDelay = AUTOSAVE_RETRY_DELAYS_MS[attempt];
     if (retryDelay !== undefined) await waitForRetry(retryDelay);
   }
 
-  return false;
+  return { ok: false };
 }
 
 function waitForRetry(milliseconds: number) {

@@ -49,7 +49,11 @@ export type ProjectWizardUpdate = Partial<
 >;
 
 type ProjectWizardPatchResult =
-  | { ok: true; payload: ProjectWizardUpdate }
+  | {
+      ok: true;
+      payload: ProjectWizardUpdate;
+      heldBack: ProjectWizardColumn[];
+    }
   | { ok: false };
 
 const PROJECT_WIZARD_COLUMN_SET = new Set<string>(PROJECT_WIZARD_COLUMNS);
@@ -68,6 +72,7 @@ export function composeProjectWizardPatch(
   }
 
   const payload: ProjectWizardUpdate = {};
+  const heldBack: ProjectWizardColumn[] = [];
 
   for (const [column, rawValue] of Object.entries(partial)) {
     if (typeof rawValue !== "string" || !isProjectWizardColumn(column)) {
@@ -75,12 +80,15 @@ export function composeProjectWizardPatch(
     }
 
     const coercedField = coerceProjectWizardValue(column, rawValue);
-    if (!coercedField.ok) return { ok: false };
+    if (!coercedField.ok) {
+      heldBack.push(column);
+      continue;
+    }
 
     Object.assign(payload, { [column]: coercedField.patchValue });
   }
 
-  return { ok: true, payload };
+  return { ok: true, payload, heldBack };
 }
 
 function isProjectWizardColumn(column: string): column is ProjectWizardColumn {

@@ -189,11 +189,11 @@ export function ProjectWizardFields({
         <span
           aria-live="polite"
           className={`project-wizard-save-status is-${status}`}
-          role={status === "unsaved" ? "alert" : "status"}
+          role={status === "failed" ? "alert" : "status"}
         >
           <span aria-hidden="true" className="project-wizard-save-dot" />
           {wizardT(
-            status === "unsaved"
+            status === "failed"
               ? "saveStates.notSaved"
               : `saveStates.${status}`,
           )}

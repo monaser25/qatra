@@ -15,12 +15,14 @@ import {
 import { getCurrentProfileWithCapabilities } from "@/lib/auth/capabilities";
 import {
   composeCollectionWizardPatch,
+  type CollectionWizardColumn,
   type CollectionWizardPatch,
 } from "@/lib/content/collection-wizard-patch";
 import { PROJECT_MEDIA_PRESETS } from "@/lib/content/media-rules";
 import { composeProjectIntakeDraft } from "@/lib/content/project-ai-intake";
 import {
   composeProjectWizardPatch,
+  type ProjectWizardColumn,
   type ProjectWizardPatch,
 } from "@/lib/content/project-wizard-patch";
 import {
@@ -438,7 +440,10 @@ export async function updateProjectInline(
 export async function updateProjectWizardDraft(
   projectId: string,
   partial: ProjectWizardPatch,
-): Promise<{ ok: true } | { ok: false; error: string }> {
+): Promise<
+  | { ok: true; heldBack: ProjectWizardColumn[] }
+  | { ok: false; error: string }
+> {
   const { capabilities } = await getCurrentProfileWithCapabilities();
   if (!capabilities.canManageContent || !projectId) {
     return { ok: false, error: WIZARD_SAVE_ERROR };
@@ -450,7 +455,7 @@ export async function updateProjectWizardDraft(
   }
 
   if (Object.keys(payloadResult.payload).length === 0) {
-    return { ok: true };
+    return { ok: true, heldBack: payloadResult.heldBack };
   }
 
   const supabase = await createClient();
@@ -472,13 +477,16 @@ export async function updateProjectWizardDraft(
     return { ok: false, error: WIZARD_SAVE_ERROR };
   }
 
-  return { ok: true };
+  return { ok: true, heldBack: payloadResult.heldBack };
 }
 
 export async function updateCollectionWizardDraft(
   collectionId: string,
   partial: CollectionWizardPatch,
-): Promise<{ ok: true } | { ok: false; error: string }> {
+): Promise<
+  | { ok: true; heldBack: CollectionWizardColumn[] }
+  | { ok: false; error: string }
+> {
   const { capabilities } = await getCurrentProfileWithCapabilities();
   if (!capabilities.canManageContent || !collectionId) {
     return { ok: false, error: WIZARD_SAVE_ERROR };
@@ -489,7 +497,7 @@ export async function updateCollectionWizardDraft(
     return { ok: false, error: WIZARD_SAVE_ERROR };
   }
   if (Object.keys(payloadResult.payload).length === 0) {
-    return { ok: true };
+    return { ok: true, heldBack: payloadResult.heldBack };
   }
 
   const supabase = await createClient();
@@ -511,7 +519,7 @@ export async function updateCollectionWizardDraft(
     return { ok: false, error: WIZARD_SAVE_ERROR };
   }
 
-  return { ok: true };
+  return { ok: true, heldBack: payloadResult.heldBack };
 }
 
 export async function updateCollectionWizardProjects(

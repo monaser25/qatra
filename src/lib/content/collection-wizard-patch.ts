@@ -42,7 +42,11 @@ export type CollectionWizardUpdate = Partial<
 >;
 
 type CollectionWizardPatchResult =
-  | { ok: true; payload: CollectionWizardUpdate }
+  | {
+      ok: true;
+      payload: CollectionWizardUpdate;
+      heldBack: CollectionWizardColumn[];
+    }
   | { ok: false };
 
 const COLLECTION_WIZARD_COLUMN_SET = new Set<string>(
@@ -58,6 +62,7 @@ export function composeCollectionWizardPatch(
   }
 
   const payload: CollectionWizardUpdate = {};
+  const heldBack: CollectionWizardColumn[] = [];
 
   for (const [column, rawValue] of Object.entries(partial)) {
     if (typeof rawValue !== "string" || !isCollectionWizardColumn(column)) {
@@ -65,11 +70,14 @@ export function composeCollectionWizardPatch(
     }
 
     const coercedField = coerceCollectionWizardValue(column, rawValue);
-    if (!coercedField.ok) return { ok: false };
+    if (!coercedField.ok) {
+      heldBack.push(column);
+      continue;
+    }
     Object.assign(payload, { [column]: coercedField.patchValue });
   }
 
-  return { ok: true, payload };
+  return { ok: true, payload, heldBack };
 }
 
 function isCollectionWizardColumn(

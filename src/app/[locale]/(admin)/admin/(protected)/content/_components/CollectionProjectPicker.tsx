@@ -13,7 +13,7 @@ import {
 
 import { useCollectionWizardState } from "./ProjectWizardRail";
 
-type SaveStatus = "saving" | "saved" | "unsaved";
+type SaveStatus = "saving" | "saved" | "failed";
 
 type Props = Readonly<{
   collectionId: string;
@@ -58,12 +58,12 @@ export function CollectionProjectPicker({
         nextProjectIds,
       );
       if (!saveOutcome.ok) {
-        setStatus("unsaved");
+        setStatus("failed");
         return;
       }
     } catch {
       // A rejected transport call leaves the saved selection visible and retryable.
-      setStatus("unsaved");
+      setStatus("failed");
       return;
     }
 
@@ -170,11 +170,11 @@ export function CollectionProjectPicker({
         <span
           aria-live="polite"
           className={`project-wizard-save-status is-${status}`}
-          role={status === "unsaved" ? "alert" : "status"}
+          role={status === "failed" ? "alert" : "status"}
         >
           <span aria-hidden="true" className="project-wizard-save-dot" />
           {wizardT(
-            status === "unsaved"
+            status === "failed"
               ? "saveStates.notSaved"
               : `saveStates.${status}`,
           )}

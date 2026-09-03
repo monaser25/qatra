@@ -1661,6 +1661,7 @@
         "saveStates": {
           "saving": "Saving…",
           "saved": "Saved",
+          "held": "Finish editing to save",
           "notSaved": "Not saved"
         },
         "finishLater": "Finish later",
