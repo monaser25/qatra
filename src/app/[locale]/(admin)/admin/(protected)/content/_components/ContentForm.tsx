@@ -23,6 +23,7 @@ import {
   type FormRecord,
   type Translator,
 } from "./ContentFields";
+import { CollectionCoverUploader } from "./CollectionCoverUploader";
 import { ProjectAiIntake } from "./ProjectAiIntake";
 
 type ContentFormAction = (
@@ -123,7 +124,11 @@ export function ContentForm({
         {FIELD_SECTIONS.map((section) => (
           <FieldSection
             currentId={currentId}
-            fields={fields.filter((fieldConfig) => fieldConfig.section === section)}
+            fields={fields.filter(
+              (fieldConfig) =>
+                fieldConfig.section === section &&
+                !(entity === "collections" && isCollectionCoverField(fieldConfig.name)),
+            )}
             key={section}
             legend={t(`content.sections.${section}`)}
             locale={locale}
@@ -140,6 +145,15 @@ export function ContentForm({
             onTitleChange={updateTitle}
           />
         ))}
+        {entity === "collections" && currentId ? (
+          <CollectionCoverUploader
+            collectionId={currentId}
+            coverAltAr={stringValue(initialValues.cover_alt_ar)}
+            coverAltEn={stringValue(initialValues.cover_alt_en)}
+            coverUrl={stringValue(initialValues.cover_url)}
+            locale={locale}
+          />
+        ) : null}
         {entity === "projects" && (
           <ProjectServicesEditor
             linkedServiceMap={linkedServiceMap}
@@ -379,6 +393,10 @@ function RelationChecklist({
 
 function hasSlugField(fields: readonly ContentField[]) {
   return fields.some((fieldConfig) => fieldConfig.name === "slug");
+}
+
+function isCollectionCoverField(fieldName: string) {
+  return ["cover_url", "cover_alt_en", "cover_alt_ar"].includes(fieldName);
 }
 
 function initialContentState(): ContentActionState {

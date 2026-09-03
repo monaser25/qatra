@@ -2006,6 +2006,7 @@
         "notAuthorized": "ليست لديك صلاحية إدارة المحتوى.",
         "confirmDelete": "اكتب DELETE تماماً قبل الحذف النهائي.",
         "ratingRange": "يجب أن يكون التقييم بين 1 و5.",
+        "coverUrl": "استخدم رابط HTTPS آمناً لغلاف قصة العميل.",
         "ctaUrl": "استخدم مساراً يبدأ بـ / أو رابط دفع HTTPS آمناً.",
         "projectCoverRequired": "احفظ المشروع كمسودة أولاً، ثم ارفع غلافاً بمقاس 1600 × 1200 بكسل وأضف له نصاً بديلاً بالإنجليزية قبل النشر.",
         "collectionProjectsRequired": "اختر مشروعاً منشوراً واحداً على الأقل قبل نشر قصة العميل المتكاملة.",
@@ -2094,6 +2095,46 @@
           "orderSaved": "تم حفظ ترتيب الوسائط.",
           "deleted": "تم حذف الوسائط.",
           "deletedWithWarning": "تم حذف الوسائط، لكن تنظيف التخزين يحتاج تدخل المدير."
+        }
+      },
+      "collectionCover": {
+        "title": "غلاف قصة العميل",
+        "help": "ارفع صورة PNG أو JPEG أو WebP بمقاس مطابق تماماً {width} × {height} بكسل. يُحفظ النص البديل معها.",
+        "chooseFile": "اختر صورة الغلاف",
+        "replaceFile": "اختر صورة بديلة",
+        "formats": "PNG أو JPEG أو WebP · بحد أقصى 50 ميجابايت",
+        "currentPreviewAlt": "غلاف قصة العميل الحالي",
+        "selectedPreviewAlt": "معاينة غلاف قصة العميل المحدد",
+        "altTextTitle": "النص البديل للغلاف",
+        "saveAlt": "حفظ النص البديل",
+        "savingAlt": "جارٍ حفظ النص البديل…",
+        "verified": "تم التحقق من المقاس: {width} × {height} بكسل.",
+        "upload": "رفع الغلاف",
+        "replace": "استبدال الغلاف",
+        "uploading": "جارٍ الرفع…",
+        "remove": "إزالة الغلاف",
+        "removeConfirm": "إزالة هذا الغلاف؟ ستستخدم القصة غلاف أول مشروع مرتبط عندما يتوفر.",
+        "confirmRemove": "نعم، أزل الغلاف",
+        "removing": "جارٍ الإزالة…",
+        "errors": {
+          "notAuthorized": "ليست لديك صلاحية إدارة أغلفة قصص العملاء.",
+          "notFound": "قصة العميل هذه لم تعد موجودة.",
+          "noFile": "اختر صورة لرفعها.",
+          "unsupportedType": "استخدم صورة PNG أو JPEG أو WebP.",
+          "fileTooLarge": "حجم الصورة يتجاوز 50 ميجابايت.",
+          "dimensionsUnreadable": "تعذر قراءة أبعاد الصورة.",
+          "wrongDimensions": "المطلوب: {requiredWidth} × {requiredHeight} بكسل. المختار: {actualWidth} × {actualHeight} بكسل.",
+          "upload": "تعذر رفع الصورة. حاول مرة أخرى.",
+          "database": "تعذر حفظ الغلاف. حاول مرة أخرى.",
+          "noCover": "لا تملك قصة العميل هذه غلافاً لتعديله.",
+          "invalidUrl": "لم تنتج الصورة المرفوعة رابطاً آمناً، لذا لم يُحفظ الغلاف."
+        },
+        "success": {
+          "uploaded": "تم رفع الغلاف بنجاح.",
+          "uploadedWithCleanupWarning": "تم رفع الغلاف، لكن تعذر حذف الصورة السابقة من التخزين.",
+          "altUpdated": "تم حفظ النص البديل للغلاف.",
+          "removed": "تمت إزالة الغلاف.",
+          "removedWithCleanupWarning": "تمت إزالة الغلاف، لكن تعذر حذف صورته من التخزين."
         }
       },
       "projectServices": {

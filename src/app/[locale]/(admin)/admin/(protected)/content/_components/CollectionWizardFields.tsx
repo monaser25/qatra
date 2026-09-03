@@ -18,6 +18,7 @@ import {
   stringValue,
   type FormRecord,
 } from "./ContentFields";
+import { CollectionCoverUploader } from "./CollectionCoverUploader";
 import { useCollectionWizardAutosave } from "./useCollectionWizardAutosave";
 
 type FieldsProps = Readonly<{
@@ -81,7 +82,7 @@ export function CollectionDraftForm({ fields, locale }: DraftProps) {
         </p>
       ) : null}
       <FieldSection
-        fields={fields}
+        fields={fields.filter((field) => !isCollectionCoverField(field.name))}
         legend={t("content.wizard.steps.story.name")}
         locale={locale}
         onSlugChange={(nextSlug) => {
@@ -144,7 +145,7 @@ export function CollectionWizardFields({
       dir={locale === "ar" ? "rtl" : "ltr"}
     >
       <FieldSection
-        fields={fields}
+        fields={fields.filter((field) => !isCollectionCoverField(field.name))}
         legend={legend}
         locale={locale}
         onFieldChange={queueTextFieldChange}
@@ -160,6 +161,15 @@ export function CollectionWizardFields({
         t={t}
         values={values}
       />
+      {fields.some((field) => field.name === "cover_url") ? (
+        <CollectionCoverUploader
+          collectionId={collectionId}
+          coverAltAr={stringValue(values.cover_alt_ar)}
+          coverAltEn={stringValue(values.cover_alt_en)}
+          coverUrl={stringValue(values.cover_url)}
+          locale={locale}
+        />
+      ) : null}
       <footer className="project-wizard-footer">
         <span
           aria-live="polite"
@@ -186,4 +196,8 @@ export function CollectionWizardFields({
       </footer>
     </div>
   );
+}
+
+function isCollectionCoverField(fieldName: string) {
+  return ["cover_url", "cover_alt_en", "cover_alt_ar"].includes(fieldName);
 }

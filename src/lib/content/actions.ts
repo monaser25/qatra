@@ -959,6 +959,7 @@ function collectionPayload(
   currentPublishedAt?: string | null,
 ): CollectionsInsert {
   const state = publishStateField(formData, fieldErrors);
+  const coverFields = collectionCoverFields(formData, fieldErrors);
   return {
     title_en: requiredText(formData, "title_en", fieldErrors),
     title_ar: nullableText(formData, "title_ar"),
@@ -973,9 +974,7 @@ function collectionPayload(
     outcome_en: nullableText(formData, "outcome_en"),
     outcome_ar: nullableText(formData, "outcome_ar"),
     client_name: nullableText(formData, "client_name"),
-    cover_url: nullableText(formData, "cover_url"),
-    cover_alt_en: nullableText(formData, "cover_alt_en"),
-    cover_alt_ar: nullableText(formData, "cover_alt_ar"),
+    ...coverFields,
     year: nullableInteger(formData, "year", fieldErrors),
     slug: slugField(formData, fieldErrors),
     state,
@@ -986,6 +985,25 @@ function collectionPayload(
     seo_title_ar: nullableText(formData, "seo_title_ar"),
     seo_description_en: nullableText(formData, "seo_description_en"),
     seo_description_ar: nullableText(formData, "seo_description_ar"),
+  };
+}
+
+function collectionCoverFields(
+  formData: FormData,
+  fieldErrors: FieldErrors,
+): Pick<
+  CollectionsInsert,
+  "cover_url" | "cover_alt_en" | "cover_alt_ar"
+> {
+  if (!formData.has("cover_url")) return {};
+  const coverUrl = nullableText(formData, "cover_url");
+  if (coverUrl && !coverUrl.startsWith("https://")) {
+    fieldErrors.cover_url = "coverUrl";
+  }
+  return {
+    cover_url: coverUrl,
+    cover_alt_en: nullableText(formData, "cover_alt_en"),
+    cover_alt_ar: nullableText(formData, "cover_alt_ar"),
   };
 }
 
