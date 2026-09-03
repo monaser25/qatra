@@ -53,7 +53,7 @@ Admin authors now open **New project**, optionally paste a brief, type a title, 
 - Autosave holds back an invalid field rather than failing the batch. `held` is benign, `failed` is the alarm — do not collapse them back into one state, and do not loosen `isSafeToLeave` or the Finish-later guard to let a held field through.
 
 ### Gates changed
-The repo now has **Vitest**: `npm test`, 51 tests. "Verified" is three commands, not two. `AGENTS.md` on `main` still says otherwise in one place — fix when convenient.
+The repo now has **Vitest**: `npm test`, 51 tests. "Verified" is three commands, not two, and `AGENTS.md` on `main` already says so. Older notes in this file that say "there is no test script" are stale.
 
 ### ⚠️ Open hazard: migration ledger drift (#63)
 The hosted ledger and `supabase/migrations/` disagree in **five** places — three applied by hand and never recorded, two recorded under different version stamps. **The schema is correct and complete**; only the record is wrong. A `supabase db push` would try to re-run all five, and their `add constraint` statements are not idempotent, so it fails mid-push. Reconcile before anyone pushes.
