@@ -2,8 +2,12 @@
 
 import { useState, type ReactNode } from "react";
 
-export const ADMIN_SIDEBAR_COOKIE = "admin-sidebar";
-const COLLAPSED_VALUE = "collapsed";
+import {
+  ADMIN_SIDEBAR_COLLAPSED,
+  ADMIN_SIDEBAR_COOKIE,
+  ADMIN_SIDEBAR_EXPANDED,
+} from "./admin-sidebar-cookie";
+
 const ONE_YEAR_IN_SECONDS = 60 * 60 * 24 * 365;
 
 type Props = Readonly<{
@@ -29,7 +33,7 @@ export function AdminShell({
     const nextCollapsed = !collapsed;
     setCollapsed(nextCollapsed);
     document.cookie = [
-      `${ADMIN_SIDEBAR_COOKIE}=${nextCollapsed ? COLLAPSED_VALUE : "expanded"}`,
+      `${ADMIN_SIDEBAR_COOKIE}=${nextCollapsed ? ADMIN_SIDEBAR_COLLAPSED : ADMIN_SIDEBAR_EXPANDED}`,
       "path=/",
       `max-age=${ONE_YEAR_IN_SECONDS}`,
       "samesite=lax",
@@ -66,8 +70,4 @@ export function AdminShell({
       <main className="admin-main">{children}</main>
     </div>
   );
-}
-
-export function isAdminSidebarCollapsed(cookieValue: string | undefined) {
-  return cookieValue === COLLAPSED_VALUE;
 }

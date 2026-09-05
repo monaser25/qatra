@@ -8,11 +8,11 @@ import { getCurrentProfile, getCurrentUser } from "@/lib/supabase/auth";
 import { signOut, signOutAndRedirect } from "@/lib/supabase/actions";
 
 import { AdminIcon } from "./_components/AdminIcon";
+import { AdminShell } from "./_components/AdminShell";
 import {
   ADMIN_SIDEBAR_COOKIE,
-  AdminShell,
   isAdminSidebarCollapsed,
-} from "./_components/AdminShell";
+} from "./_components/admin-sidebar-cookie";
 
 import "../admin.css";
 
