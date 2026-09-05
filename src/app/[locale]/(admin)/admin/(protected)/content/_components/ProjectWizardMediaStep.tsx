@@ -33,6 +33,7 @@ import {
   useProjectWizardState,
   type WizardMediaItem,
 } from "./ProjectWizardRail";
+import { WizardStepNav } from "./WizardStepNav";
 
 type GalleryPreset = Exclude<ProjectMediaPreset, "cover">;
 type MediaFileError = Readonly<{
@@ -91,9 +92,16 @@ export function ProjectWizardMediaStep({
           <span aria-hidden="true" className="project-wizard-save-dot" />
           {t("saveStates.saved")}
         </span>
-        <Link className="btn btn-ghost btn-sm" href="/admin/content/projects">
-          {t("finishLater")}
-        </Link>
+        <div className="project-wizard-footer-actions">
+          <Link className="btn btn-ghost btn-sm" href="/admin/content/projects">
+            {t("finishLater")}
+          </Link>
+          <WizardStepNav
+            currentStep="images"
+            entity="projects"
+            entityId={projectId}
+          />
+        </div>
       </footer>
     </div>
   );

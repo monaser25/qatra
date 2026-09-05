@@ -17,6 +17,7 @@ import {
 } from "@/lib/content/actions";
 import type { ContentField } from "@/lib/content/config";
 import type { RelationOption } from "@/lib/content/queries";
+import type { ProjectWizardStepId } from "@/lib/content/wizard-steps";
 
 import {
   FieldSection,
@@ -26,6 +27,7 @@ import {
 } from "./ContentFields";
 import { ProjectArabicDraft } from "./ProjectArabicDraft";
 import { useProjectWizardAutosave } from "./useProjectWizardAutosave";
+import { WizardStepNav } from "./WizardStepNav";
 
 type FieldsProps = Readonly<{
   fields: readonly ContentField[];
@@ -33,6 +35,7 @@ type FieldsProps = Readonly<{
   locale: "en" | "ar";
   projectId: string;
   showArabicDraft: boolean;
+  step: ProjectWizardStepId;
   values: FormRecord;
 }>;
 
@@ -126,6 +129,7 @@ export function ProjectWizardFields({
   locale,
   projectId,
   showArabicDraft,
+  step,
   values,
 }: FieldsProps) {
   const t = useTranslations("Admin");
@@ -138,6 +142,7 @@ export function ProjectWizardFields({
   const {
     isSafeToLeave,
     queueTextFieldChange,
+    saveBeforeLeaving,
     saveDiscreteFieldChange,
     status,
   } = useProjectWizardAutosave(projectId);
@@ -211,16 +216,24 @@ export function ProjectWizardFields({
               : `saveStates.${status}`,
           )}
         </span>
-        <button
-          className="btn btn-ghost btn-sm"
-          disabled={status !== "saved"}
-          onClick={() => {
-            if (isSafeToLeave()) router.push("/admin/content/projects");
-          }}
-          type="button"
-        >
-          {wizardT("finishLater")}
-        </button>
+        <div className="project-wizard-footer-actions">
+          <button
+            className="btn btn-ghost btn-sm"
+            disabled={status !== "saved"}
+            onClick={() => {
+              if (isSafeToLeave()) router.push("/admin/content/projects");
+            }}
+            type="button"
+          >
+            {wizardT("finishLater")}
+          </button>
+          <WizardStepNav
+            beforeLeave={saveBeforeLeaving}
+            currentStep={step}
+            entity="projects"
+            entityId={projectId}
+          />
+        </div>
       </footer>
     </div>
   );

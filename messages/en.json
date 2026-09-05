@@ -1464,7 +1464,9 @@
       "success": "Your password has been updated."
     },
     "shell": {
-      "title": "Admin"
+      "title": "Admin",
+      "collapseSidebar": "Collapse the menu",
+      "expandSidebar": "Expand the menu"
     },
     "logout": "Log out",
     "nav": {
@@ -1670,6 +1672,7 @@
           "blankAction": "Start blank"
         },
         "next": "Next",
+        "back": "Back",
         "saveStates": {
           "saving": "Saving…",
           "saved": "Saved",

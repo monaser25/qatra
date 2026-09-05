@@ -117,6 +117,53 @@
   color: rgba(255, 255, 255, .76);
 }
 
+.admin-sidebar-toggle {
+  position: absolute;
+  inset-block-start: 30px;
+  inset-inline-end: -14px;
+  z-index: 25;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--white);
+  box-shadow: var(--shadow-sm);
+  color: var(--navy);
+  cursor: pointer;
+  display: flex;
+  height: 28px;
+  justify-content: center;
+  padding: 0;
+  transition: background .25s var(--ease), color .25s var(--ease);
+  width: 28px;
+}
+
+.admin-sidebar-toggle:hover {
+  background: var(--navy);
+  color: var(--white);
+}
+
+.admin-sidebar-toggle:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
+}
+
+.admin-sidebar-toggle svg {
+  height: 16px;
+  transition: transform .25s var(--ease);
+  width: 16px;
+}
+
+/* The chevron points where the rail is about to go, in both writing
+   directions. */
+.admin-shell.is-collapsed .admin-sidebar-toggle svg,
+[dir="rtl"] .admin-sidebar-toggle svg {
+  transform: rotate(180deg);
+}
+
+[dir="rtl"] .admin-shell.is-collapsed .admin-sidebar-toggle svg {
+  transform: none;
+}
+
 .admin-header-inner {
   display: flex;
   align-items: stretch;
@@ -127,11 +174,18 @@
 }
 
 .admin-brand {
-  display: grid;
-  gap: 2px;
+  align-items: center;
+  display: flex;
+  gap: 11px;
 }
 
-.admin-brand span {
+.admin-brand-copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.admin-brand-copy span {
   color: var(--orange);
   font-size: .82rem;
   font-weight: 700;
@@ -139,9 +193,24 @@
   text-transform: uppercase;
 }
 
-.admin-brand strong {
+.admin-brand-copy strong {
   color: var(--white);
   font-size: 1.35rem;
+}
+
+/* Stands in for the wordmark once the rail is too narrow to hold it. */
+.admin-brand-mark {
+  align-items: center;
+  background: var(--orange);
+  border-radius: 11px;
+  color: var(--navy);
+  display: none;
+  flex: none;
+  font-size: 1.15rem;
+  font-weight: 800;
+  height: 36px;
+  justify-content: center;
+  width: 36px;
 }
 
 .admin-nav {
@@ -152,12 +221,23 @@
 }
 
 .admin-nav-link {
+  align-items: center;
   border: 1px solid transparent;
   border-radius: 12px;
   color: rgba(255, 255, 255, .72);
+  display: flex;
   font-size: .9rem;
   font-weight: 800;
+  gap: 11px;
   padding: 9px 13px;
+  position: relative;
+}
+
+.admin-nav-link svg,
+.admin-account-action svg {
+  flex: none;
+  height: 19px;
+  width: 19px;
 }
 
 .admin-nav-link:hover {
@@ -181,10 +261,79 @@
   text-align: start;
 }
 
+.admin-account-action {
+  gap: 10px;
+}
+
+.admin-account form {
+  display: contents;
+}
+
 .admin-account-meta span {
   color: var(--white);
   font-size: .9rem;
   font-weight: 700;
+}
+
+/* Collapsed rail. Only above the breakpoint where the sidebar is still a
+   column — below it the header is already a horizontal bar and there is
+   nothing to collapse. */
+@media (min-width: 901px) {
+  .admin-shell.is-collapsed {
+    grid-template-columns: 78px minmax(0, 1fr);
+  }
+
+  .admin-shell.is-collapsed .admin-header-inner {
+    padding-inline: 14px;
+  }
+
+  .admin-shell.is-collapsed .admin-brand-mark {
+    display: flex;
+  }
+
+  .admin-shell.is-collapsed .admin-brand,
+  .admin-shell.is-collapsed .admin-nav-link,
+  .admin-shell.is-collapsed .admin-account-action {
+    justify-content: center;
+    padding-inline: 0;
+  }
+
+  /* Hidden from the eye, kept in the accessibility tree — a rail of unlabelled
+     glyphs is unusable with a screen reader. */
+  .admin-shell.is-collapsed :is(.admin-brand-copy, .admin-account-meta, .admin-account-label) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* The nav label becomes the tooltip rather than disappearing, so the icon
+     can still say what it is on hover and on keyboard focus. */
+  .admin-shell.is-collapsed .admin-nav-label {
+    position: absolute;
+    inset-inline-start: calc(100% + 12px);
+    inset-block-start: 50%;
+    z-index: 30;
+    background: var(--ink);
+    border-radius: 10px;
+    color: var(--white);
+    font-size: .82rem;
+    opacity: 0;
+    padding: 7px 12px;
+    pointer-events: none;
+    transform: translateY(-50%);
+    transition: opacity .18s var(--ease);
+    white-space: nowrap;
+  }
+
+  .admin-shell.is-collapsed .admin-nav-link:is(:hover, :focus-visible) .admin-nav-label {
+    opacity: 1;
+  }
 }
 
 .admin-main {
@@ -192,7 +341,7 @@
   width: 100%;
   max-width: 1500px;
   margin: 0 auto;
-  padding: 40px clamp(22px, 4vw, 58px) 64px;
+  padding: 40px clamp(20px, 3vw, 48px) 64px;
 }
 
 .admin-card {
@@ -806,8 +955,8 @@
 .project-wizard-layout {
   align-items: start;
   display: grid;
-  gap: 30px;
-  grid-template-columns: minmax(250px, 310px) minmax(0, 1fr);
+  gap: 26px;
+  grid-template-columns: minmax(0, 236px) minmax(0, 1fr);
 }
 
 .project-wizard-rail {
@@ -877,18 +1026,19 @@ a.project-wizard-rail-row:focus-visible {
 
 .project-wizard-step-copy {
   color: var(--slate);
-  line-height: 1.4;
+  display: grid;
+  gap: 2px;
+  line-height: 1.35;
   min-width: 0;
 }
 
 .project-wizard-step-copy strong {
   color: var(--slate);
-  font-size: .95rem;
-  margin-inline-end: 8px;
+  font-size: .92rem;
 }
 
 .project-wizard-step-copy span {
-  font-size: .78rem;
+  font-size: .75rem;
 }
 
 .project-wizard-rail-row.is-current .project-wizard-step-copy strong,
@@ -914,9 +1064,31 @@ a.project-wizard-rail-row:focus-visible {
   align-items: center;
   border-top: 1px solid var(--line);
   display: flex;
+  flex-wrap: wrap;
   gap: 14px;
-  justify-content: flex-end;
+  justify-content: space-between;
   padding-top: 18px;
+}
+
+.project-wizard-footer-actions {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-inline-start: auto;
+}
+
+.project-wizard-nav {
+  align-items: center;
+  display: flex;
+  gap: 10px;
+}
+
+/* Finish later is the escape hatch, not a step control, so it stays quieter
+   than Back and Next rather than reading as a third equal choice. */
+.project-wizard-footer-actions > .btn-ghost {
+  border-color: transparent;
+  color: var(--slate);
 }
 
 .project-wizard-save-status {
@@ -1989,7 +2161,9 @@ a.project-wizard-rail-row:focus-visible {
 }
 
 @media (max-width: 900px) {
-  .admin-shell{display:block}
+  .admin-shell,.admin-shell.is-collapsed{display:block}
+  .admin-sidebar-toggle{display:none}
+  .admin-brand-mark{display:none}
   .admin-header{position:relative;height:auto;border-inline-end:0;border-bottom:1px solid var(--line)}
   .admin-header-inner{height:auto;flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:18px 22px}
   .admin-nav{flex-direction:row;flex:1;justify-content:center;flex-wrap:wrap}
@@ -2030,6 +2204,18 @@ a.project-wizard-rail-row:focus-visible {
   .project-wizard-intake-skip {
     align-items: stretch;
     flex-direction: column;
+  }
+
+  .project-wizard-footer,
+  .project-wizard-footer-actions,
+  .project-wizard-nav {
+    align-items: stretch;
+    flex-direction: column;
+    inline-size: 100%;
+  }
+
+  .project-wizard-footer-actions .btn {
+    justify-content: center;
   }
 
   .admin-dashboard-hero,.admin-section-heading{align-items:flex-start;flex-direction:column}
