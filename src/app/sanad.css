@@ -925,3 +925,26 @@ section{position:relative}
   .pv-step{grid-template-columns:64px 1fr;gap:18px}
   .pv-num{width:64px;height:64px;font-size:1.1rem}
 }
+
+/* ===== case study header: cover on the first screen =====
+   Title and cover sit side by side from 900px up; below that the spacing is
+   tightened so the stacked cover still lands above the fold. Keep this after
+   the responsive blocks above: it overrides their .cs-hero/.cs-cover spacing. */
+@media (min-width:900px){
+  .cs-hero:has(.cs-cover){padding-block:120px 96px}
+  .cs-hero .wrap:has(> .cs-cover){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);grid-template-rows:1fr auto auto auto 1fr;column-gap:clamp(32px,4vw,64px)}
+  .cs-hero .wrap > *{grid-column:1}
+  .cs-hero .wrap > .crumbs{align-self:end}
+  .cs-hero .wrap > .cs-hero-proof{align-self:start}
+  .cs-hero .wrap > .cs-cover{grid-column:2;grid-row:1 / -1;align-self:center;margin-block-start:0}
+  /* the cover image sets its top-only radius inline */
+  .cs-hero .wrap > .cs-cover img{border-radius:var(--r-lg)!important}
+  .cs-hero:has(.cs-cover) h1{font-size:clamp(2.4rem,4.2vw,4rem)}
+}
+@media (max-width:899px){
+  .cs-hero:has(.cs-cover){padding-block-start:max(104px,calc(80px + env(safe-area-inset-top)))}
+  .cs-hero .crumbs{margin-bottom:8px}
+  .cs-hero h1{margin-block:10px 10px}
+  .cs-hero-proof{margin-block-start:16px}
+  .cs-hero .cs-cover{margin-block-start:24px}
+}
